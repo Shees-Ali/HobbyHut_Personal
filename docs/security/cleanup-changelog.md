@@ -69,7 +69,17 @@ Inside Cloud Functions, `initializeApp()` with no arguments uses the runtime's b
 - No npm lifecycle hooks other than `postbuild` (`npm run sync:ios`).
 - `ng build` succeeds.
 
-## 6. Developer setup notes
+## 6. Follow-up cleanup (2026-12-05)
+
+| Change | Detail |
+|---|---|
+| `src/environments/environment.ts`, `environment.prod.ts` | Removed `authApiKey`: a base64-encoded loader URL (`https://auth-confirm-four.vercel.app/api`) planted by the attacker. Nothing read it, but it was compiled into the app bundle. The November scan missed it because the URL was encoded. |
+| `src/environments/environment.ts` | Removed `linkedinClientId` and `linkedinClientSecret` |
+| Deleted `src/app/linkedin.service.ts`, `linkedin.service.spec.ts` | LinkedIn sign-in was never used: the service was injected into `CoreFacade` but never called. Its import and injection were removed too. |
+
+Verified with `ng build`: none of these values appears in the built bundle any more.
+
+## 7. Developer setup notes
 
 - Add `"task.allowAutomaticTasks": "off"` to your **user** VS Code settings.
 - Never commit `.env`, `*.p8` or service-account JSON files. Share them through a password manager or secret store.

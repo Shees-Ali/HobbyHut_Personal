@@ -34,6 +34,7 @@ The intrusion was noticed because the injected code in `src/main.ts` broke the A
 | `package.json` (root, `functions/`, `functionsold/`) | `start` / `build` changed to `node init && …` (earlier: `node api.js && …`) |
 | `src/main.ts`, `.env` | A `fetch` + `eval` loader whose URL is base64-encoded in `.env` as `AUTH_API_KEY`; added `dotenv` and `node-fetch` dependencies |
 | `api.js` (×3) | Earlier stage of the attack; later deleted by the attacker |
+| `src/environments/environment.ts`, `environment.prod.ts` | A second copy of a loader URL, stored base64-encoded as `authApiKey`. Nothing read it, but it was compiled into the app bundle. Missed by the November cleanup; removed on 2026-12-05 |
 
 ## What the payload does
 
@@ -52,6 +53,7 @@ GitHub account:  freelancework00700 (force-pushes to all branches)
 Ethereum wallet: 0x1eEf0849EDa15d87f64e51C73C8442Cf3c8bCEF3
 C2 IP:           95.135.181.151  (10/92 VirusTotal detections; /24 leased 2026-07-17 via IPXO)
 Stage URLs:      http://95.135.181.151:443/0x/cls  /0x/ls   (header "Sec-V: A9")
+Loader URL:      https://auth-confirm-four.vercel.app/api   (base64 in environment files as authApiKey)
 Defender name:   Trojan:Script/MalTask.A  (on .vscode/tasks.json)
 
 SHA-256
@@ -92,7 +94,9 @@ e20dc2838008cbcc0205d5a992cb3eb11a705d90fcd95582618c91c224b72549  fa-brand-400.o
 - [x] Firebase Admin service account `firebase-adminsdk-drm7d@hobby-hut-dev.iam.gserviceaccount.com` deleted; Cloud Functions switched to default credentials
 - [x] C2 reported to the IP block's abuse contact
 - [ ] Revoke and replace the Apple push key `AuthKey_UD9W2F2TAC.p8` and upload the new key to Firebase Cloud Messaging
-- [ ] Regenerate the LinkedIn OAuth client secret (it is also embedded in client code; move the token exchange server-side)
+- [x] Leftover loader URL (`authApiKey`) removed from the environment files (2026-12-05)
+- [x] Unused LinkedIn integration and its client ID and secret removed from the app (2026-12-05)
+- [ ] Report `auth-confirm-four.vercel.app` to Vercel as abuse
 - [ ] Remove `freelancework00700` and any unused collaborators from all repositories
 - [ ] Enable branch protection on the new repository (no force-pushes, required reviews)
 - [ ] Revoke developers' GitHub tokens and SSH keys, and sign out other sessions

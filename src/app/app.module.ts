@@ -20,7 +20,6 @@ import { Geolocation } from '@ionic-native/geolocation/ngx';
 // import { Diagnostic } from '@ionic-native/diagnostic/ngx';
 import { AndroidPermissions } from '@ionic-native/android-permissions/ngx';
 // import { LocationAccuracy } from '@ionic-native/location-accuracy/ngx';
-// import { LinkedIn } from '@ionic-native/linkedin';
 import { HttpClientModule } from '@angular/common/http';
 import { Player2GameComponent } from './shared/player2-game/player2-game.component';
 import { MessageService } from './message.service';
@@ -53,7 +52,6 @@ import { GlobalErrorHandler } from './core/global-error-handler';
     // Diagnostic,
     AndroidPermissions,
     // LocationAccuracy,
-    // LinkedIn,
     MessageService,
     HTTP,
     Badge,

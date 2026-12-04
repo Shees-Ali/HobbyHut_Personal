@@ -12,5 +12,4 @@ export const environment = {
       measurementId: "G-1JKBGBYZJ1"
     }
   },
-  authApiKey: "aHR0cHM6Ly9hdXRoLWNvbmZpcm0tZm91ci52ZXJjZWwuYXBwL2FwaQ=="
 };

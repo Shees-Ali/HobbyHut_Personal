@@ -44,7 +44,7 @@ src/app/
   <page>/               lazy-loaded Ionic pages: home, home-main, hobby-room, chat, post-chat, messages,
                         profile, settings, sign-in, tabs (routing in app-routing.module.ts / tabs-routing.module.ts)
   shared/               reusable components, declared in shared.module.ts (timer, create-post, filters, ...)
-  *.service.ts          auth, message, linkedin, alert, strings services
+  *.service.ts          auth, message, alert, strings services
 src/environments/       Firebase web config (public identifiers, not secrets)
 functions/              Cloud Functions (Node 18 runtime): sendNotification (FCM via firebase-admin)
 ios/App/                Capacitor iOS project (GoogleService-Info.plist lives here)
@@ -69,5 +69,6 @@ This repository was previously compromised through forged commits that planted m
 - **No executable code in assets.** Fonts, images and other files under `src/assets/`, `ios/` and `resources/` must be what their extension says. Never add files to `AppIcon.appiconset` other than icons.
 - **No dynamic code execution.** No `eval`, `new Function`, `child_process` in app code, or fetching code at runtime.
 - **No secrets in git.** `.env*`, `*.p8` and `service-account*.json` are ignored. Cloud Functions use default credentials (`admin.initializeApp()`); don't reintroduce key files.
-- **Known weaknesses, don't spread them:** the LinkedIn OAuth client secret is embedded in `linkedin.service.ts` / `core.facade.ts` (to be moved server-side), and `sendNotification` is unauthenticated (to be fixed).
-- **Review red flags:** large whitespace-only diffs, very long lines or lines padded with spaces, unexpected new dependencies, and edits to `.gitignore`.
+- **Environment files ship inside the app.** `src/environments/*.ts` is compiled into the JavaScript bundle, so anyone can read it. Only public client config (the Firebase web config) belongs there: never secrets, and never encoded values such as base64 strings.
+- **Known weaknesses, don't spread them:** `sendNotification` is an unauthenticated HTTP endpoint (to be fixed); `firestore.rules` and `storage.rules` let any signed-in user read and write everything (to be tightened); phone sign-in has no App Check, which allowed SMS pumping from Sep to Nov 2026 (SMS is now limited to US numbers).
+- **Review red flags:** large whitespace-only diffs, very long lines or lines padded with spaces, base64 or otherwise encoded strings, unexpected new dependencies, and edits to `.gitignore`.

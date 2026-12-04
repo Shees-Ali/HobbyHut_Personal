@@ -18,7 +18,6 @@ import {
   Platform,
   AnimationController,
 } from '@ionic/angular';
-import { LinkedinService } from '../linkedin.service';
 import { AuthService } from '../auth.service';
 import { BehaviorSubject, Observable, Subject, Subscription, combineLatest, of } from 'rxjs';
 import {
@@ -149,7 +148,6 @@ export class CoreFacade {
     private router: Router,
     // private facebook: Facebook,
     private alertController: AlertController,
-    private linkedinService: LinkedinService,
     // private signInWithApple: SignInWithApple,
     private loadingController: LoadingController,
     private platform: Platform,

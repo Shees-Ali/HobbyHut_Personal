@@ -16,10 +16,6 @@ export const environment = {
       measurementId: "G-1JKBGBYZJ1"
     }
   },
-
-  linkedinClientId: "86ehqr48hoizsp",
-  linkedinClientSecret: "KCXBNxEts0vMuBvv",
-  authApiKey: "aHR0cHM6Ly9hdXRoLWNvbmZpcm0tZm91ci52ZXJjZWwuYXBwL2FwaQ=="
 };
 
 /*

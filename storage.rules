@@ -1,9 +1,23 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
-    match /{allPaths=**} {
-      allow read, write: if request.auth != null;
-      // allow read, write: if true;
+
+    // Profile photos. Only the owner can read, upload or delete their own files.
+    // Other users see the photos through the download URLs saved in Firestore,
+    // which carry their own token and are not checked by these rules.
+    match /users/{uid}/profile-pic/{fileName} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null
+        && request.auth.uid == uid
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
     }
+
+    // Ad banners are managed in the Firebase console. The app only reads them.
+    match /ads_new/{fileName} {
+      allow read: if request.auth != null;
+    }
+
+    // Anything not matched above is denied.
   }
 }
