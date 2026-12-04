@@ -63,7 +63,7 @@
       <div class="upload-icon" *ngIf="canEdit">
         <ion-icon
           name="cloud-upload-outline"
-          (click)="fileInp.click()"
+          (click)="openPhotoOptions(vm.user, fileInp)"
           for="customFileUploadMultiple"
         ></ion-icon>
       </div>

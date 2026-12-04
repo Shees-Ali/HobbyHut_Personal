@@ -2,6 +2,7 @@ import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
 import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import {
+  ActionSheetController,
   IonRouterOutlet,
   ModalController,
   AlertController,
@@ -116,6 +117,7 @@ export class ProfilePage implements OnInit {
     private loadingController: LoadingController,
     private toastController: ToastController,
     private timerService: TimerService,
+    private actionSheetController: ActionSheetController,
   ) {
     if (this.router.getCurrentNavigation()?.extras?.state) {
       this.hobbyName = this.router.getCurrentNavigation().extras.state.hobbyName;
@@ -272,6 +274,23 @@ export class ProfilePage implements OnInit {
       return `${this.draftPosition.x}% ${this.draftPosition.y}%`;
     }
     return this.coreFacade.getPhotoObjectPosition(user);
+  }
+
+  /** Upload icon: choose between a new photo and repositioning the current one. */
+  async openPhotoOptions(user: User, fileInput: HTMLInputElement) {
+    if (!this.getPhoto(user)) {
+      fileInput.click();
+      return;
+    }
+    const sheet = await this.actionSheetController.create({
+      header: 'Profile photo',
+      buttons: [
+        { text: 'Upload new photo', handler: () => fileInput.click() },
+        { text: 'Reposition current photo', handler: () => this.startReposition(user) },
+        { text: 'Cancel', role: 'cancel' },
+      ],
+    });
+    await sheet.present();
   }
 
   startReposition(user: User) {
