@@ -147,10 +147,15 @@ export class MessagesPage implements OnInit, OnDestroy {
 
   imageForUserData(chat: any) {
     return new Promise<any>((resolve, reject) => {
-      this.coreFacade.getUser(chat.participant.uid).subscribe((res: any) => {
-        const photos = res.data()?.photos || [];
-        resolve(photos.length > 0 ? photos[photos.length - 1] : '../../assets/images/palm-tree.png');
-      });
+      // The photo stored on the chat is used when the profile cannot be read.
+      const stored = chat.participant.photoUrl || '../../assets/images/palm-tree.png';
+      this.coreFacade.getUser(chat.participant.uid).subscribe(
+        (res: any) => {
+          const photos = res.data()?.photos || [];
+          resolve(photos.length > 0 ? photos[photos.length - 1] : stored);
+        },
+        () => resolve(stored),
+      );
     });
   }
 

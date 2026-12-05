@@ -14,7 +14,7 @@
     <ion-searchbar
       [(ngModel)]="searchQuery"
       (ionChange)="onSearchChange($event)"
-      placeholder="Enter Nickname"
+      placeholder="Enter exact username"
       debounce="300"
     ></ion-searchbar>
   </div>
@@ -22,7 +22,7 @@
   <ng-container *ngIf="!searchQuery || searchQuery.trim().length === 0">
     <div class="empty-state">
       <ion-text color="medium">
-        <p>Enter Nickname to start searching</p>
+        <p>Search by exact username</p>
       </ion-text>
     </div>
   </ng-container>
@@ -35,7 +35,7 @@
     <ng-container *ngIf="!isSearching && searchResults.length === 0">
       <div class="empty-state">
         <ion-text color="medium">
-          <p>No users found</p>
+          <p>No one found. Check the spelling of the username.</p>
         </ion-text>
       </div>
     </ng-container>
@@ -58,25 +58,44 @@
           />
         </ion-avatar>
         <ion-label>
-          <h2>{{ user.displayName }}</h2>
+          <h2>
+            {{ user.displayName }}
+            <ion-icon
+              *ngIf="user.isPrivate"
+              class="private-lock"
+              name="lock-closed"
+              aria-label="Private profile"
+            ></ion-icon>
+          </h2>
           <p>@{{ user.username }}</p>
         </ion-label>
         <ion-button
           class="from-contact-button"
           fill="outline"
           color="primary"
+          [disabled]="addingUid === user.uid"
           (click)="addAsFriend(user)"
-          *ngIf="!user.isInChats"
+          *ngIf="user.state === 'none' || user.state === 'incoming'"
         >
           <ion-icon name="person-add-outline"></ion-icon>
-          Add Friend
+          {{ user.state === 'incoming' ? 'Accept' : 'Add Friend' }}
         </ion-button>
         <ion-button
           class="from-contact-button"
           fill="outline"
           color="medium"
           disabled
-          *ngIf="user.isInChats"
+          *ngIf="user.state === 'requested'"
+        >
+          <ion-icon name="time-outline"></ion-icon>
+          Requested
+        </ion-button>
+        <ion-button
+          class="from-contact-button"
+          fill="outline"
+          color="medium"
+          disabled
+          *ngIf="user.state === 'friends'"
         >
           <ion-icon name="checkmark-outline"></ion-icon>
           Friends

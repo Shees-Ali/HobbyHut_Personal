@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { ModalController, ToastController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular';
 import { CoreFacade } from 'src/app/core/core.facade';
 import { SearchUser } from './models/SearchUser';
 
@@ -12,12 +12,10 @@ export class SearchFriendsComponent implements OnInit {
   searchQuery: string = '';
   searchResults: SearchUser[] = [];
   isSearching: boolean = false;
+  /** The user whose button was tapped, while it is being saved. */
+  addingUid: string | null = null;
 
-  constructor(
-    private modalCtrl: ModalController,
-    private coreFacade: CoreFacade,
-    private toastController: ToastController,
-  ) {}
+  constructor(private modalCtrl: ModalController, private coreFacade: CoreFacade) {}
 
   ngOnInit() {}
 
@@ -39,12 +37,6 @@ export class SearchFriendsComponent implements OnInit {
       // Search Firestore for the users
       this.searchResults = await this.coreFacade.searchUsersByUsername(this.searchQuery.trim());
 
-      // Filter out the current user from the search results
-      this.searchResults = this.searchResults.filter(
-        (user) => user.uid !== this.coreFacade.user?.uid,
-      );
-
-      console.log('search Results', this.searchResults);
     } catch (error) {
       console.error('Error searching users:', error);
       this.searchResults = [];
@@ -52,27 +44,24 @@ export class SearchFriendsComponent implements OnInit {
     this.isSearching = false;
   }
 
+  /** Adds a public user, asks a private one, or accepts the request they already sent. */
   async addAsFriend(user: SearchUser) {
-    if (user.isInChats) {
-      this.presentToast('You are already friends!');
+    if (this.addingUid) {
       return;
     }
-
+    this.addingUid = user.uid;
     this.coreFacade.messageUserId = null;
-    const added = await this.coreFacade.feedback.run(() => this.coreFacade.addFriend(user.uid), {
-      success: 'Added as friend successfully 🙂',
-      failure: 'Could not add this friend.',
-    });
-    if (added) {
-      user.isInChats = true;
+    let result: 'added' | 'requested';
+    const done = await this.coreFacade.feedback.run(
+      async () => (result = await this.coreFacade.addFriend(user.uid)),
+      { failure: 'Could not add this friend.' },
+    );
+    this.addingUid = null;
+    if (done) {
+      user.state = result === 'added' ? 'friends' : 'requested';
+      this.coreFacade.feedback.toast(
+        result === 'added' ? 'Added as friend successfully 🙂' : 'Friend request sent',
+      );
     }
-  }
-
-  private async presentToast(msg: string): Promise<void> {
-    const toast = await this.toastController.create({
-      message: msg,
-      duration: 2000,
-    });
-    toast.present().catch();
   }
 }

@@ -65,6 +65,7 @@ test('sign-up creates a starter user document', async () => {
   assert.equal(doc.phoneNumber, '15555550101');
   assert.deepEqual(doc.hobbies, []);
   assert.deepEqual(doc.photos, []);
+  assert.equal(doc.isPrivate, false);
   assert.equal(Object.keys(doc.pushNotificationSettings).length, 7);
 });
 
@@ -147,6 +148,16 @@ test('removing a hobby removes the membership', async () => {
   assert.equal((await memberSnap('h2', 'u1')).exists, true);
 });
 
+test('a private user is taken off hobby lists and returns when public', async () => {
+  await db.doc('users/u1').update({ isPrivate: true });
+  await waitFor('member doc h2/u1 removed', async () => !(await memberSnap('h2', 'u1')).exists);
+  await waitFor('u1 off the h2 list', async () => !(await hobbyMembers('h2')).includes('u1'));
+
+  await db.doc('users/u1').update({ isPrivate: false });
+  await waitFor('member doc h2/u1 back', async () => (await memberSnap('h2', 'u1')).exists);
+  await waitFor('u1 on the h2 list', async () => (await hobbyMembers('h2')).includes('u1'));
+});
+
 test('a profile that becomes incomplete is removed everywhere', async () => {
   await db.doc('active/u1').set({ uid: 'u1', hobby: [{ id: 'h2', name: 'h2', start: Date.now() }] });
   await db.doc('users/u1').update({ photos: [] });
@@ -154,6 +165,42 @@ test('a profile that becomes incomplete is removed everywhere', async () => {
   assert.deepEqual(await hobbyMembers('h2'), []);
   await waitFor('active/u1 removed', async () => !(await db.doc('active/u1').get()).exists);
   await waitFor('profileComplete=false on u1', async () => (await userDoc('u1')).profileComplete === false);
+});
+
+test('sendNotification refuses callers who are not signed in or not involved', async () => {
+  const url = `http://127.0.0.1:5001/${projectId}/us-central1/sendNotification`;
+  const post = (body, idToken) =>
+    fetch(url, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(idToken ? { Authorization: `Bearer ${idToken}` } : {}),
+      },
+      body: JSON.stringify(body),
+    });
+
+  assert.equal((await post({ type: 'message', id: 'x' })).status, 401);
+
+  await auth.createUser({ uid: 'n1', email: 'n1@example.test', password: 'emulator-only-1' });
+  const signIn = await fetch(
+    `http://${process.env.FIREBASE_AUTH_EMULATOR_HOST}/identitytoolkit.googleapis.com/v1/` +
+      'accounts:signInWithPassword?key=emulator',
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: 'n1@example.test',
+        password: 'emulator-only-1',
+        returnSecureToken: true,
+      }),
+    },
+  );
+  const { idToken } = await signIn.json();
+
+  await db.doc('chats/n-chat').set({ participants: [{ uid: 'u1' }, { uid: 'u2' }], meta: {} });
+  assert.equal((await post({ type: 'nope', id: 'n-chat' }, idToken)).status, 400);
+  assert.equal((await post({ type: 'message', id: 'a/b' }, idToken)).status, 400);
+  assert.equal((await post({ type: 'message', id: 'n-chat' }, idToken)).status, 403);
 });
 
 test('deleting an account removes everything that pointed at it', async () => {

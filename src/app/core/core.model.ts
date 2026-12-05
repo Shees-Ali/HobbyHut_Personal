@@ -3,7 +3,7 @@
  * stored in Firestore; the others are view models the app builds on top of them.
  *
  * Collections: users, usernames, hobbies, hobbies/{id}/members, active, chats, games,
- * posts, posts-chat.
+ * posts, posts-chat, devices, cards.
  */
 
 // ---------------------------------------------------------------------------
@@ -148,6 +148,8 @@ export interface ActiveEntry {
 
 /** active/{uid}: users who currently have at least one timer running. */
 export interface ActiveDoc {
+  /** Copied from the owner: private entries are for friends only. */
+  isPrivate?: boolean;
   uid: string;
   hobby: ActiveEntry[];
 }
@@ -184,6 +186,10 @@ export interface User {
   profileVersion?: number;
   /** Mirror of the completeness check, maintained by the Cloud Function. */
   profileComplete?: boolean;
+  /** Only friends may see the profile. Missing means public. */
+  isPrivate?: boolean;
+  /** Not stored. Set when a private profile is not open to the viewer: only the card is known. */
+  restricted?: boolean;
 
   email?: string;
   /** Digits only, including country code. */
@@ -202,8 +208,6 @@ export interface User {
   friend: string[];
   blockedUsers: string[];
 
-  /** FCM device tokens. */
-  device: string[];
   pushNotificationSettings: PushNotificationSettings;
 
   info?: UserInfo;

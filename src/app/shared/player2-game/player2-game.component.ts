@@ -56,14 +56,14 @@ export class Player2GameComponent implements OnInit {
   async ngOnInit() {
     this.hobby = await this.coreFacade.getDocument('hobbies', this.game.hobby['id']) as Hobby;
     this.hobby.hobbyID = this.game.hobby['id'];
-    this.player1 = await this.coreFacade.getDocument('users', this.game.player1['id']) as User;
-    this.player2 = await this.coreFacade.getDocument('users', this.game.player2['id']) as User;
+    this.player1 = await this.coreFacade.getUserObj(this.game.player1['id']);
+    this.player2 = await this.coreFacade.getUserObj(this.game.player2['id']);
 
     this.player1["photoUrl"] = this.getPhoto(this.player1);
     this.player2["photoUrl"] = this.getPhoto(this.player2);
 
     const player1Hobby = this.player1.hobbies.find(hobby => hobby.hobbyID === this.hobby.hobbyID);
-    this.player1SkillLevel = player1Hobby.skillLevel;
+    this.player1SkillLevel = player1Hobby?.skillLevel;
     this.subscribeProGameRequestCollection();
   }
   ionViewWillEnter() {

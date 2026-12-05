@@ -1,8 +1,227 @@
 rules_version = '2';
+
+// Everything not matched here is denied. Cloud Functions use the Admin SDK and skip rules.
+//
+// Private profiles (users/{uid}.isPrivate) are for the people on that user's friend list.
+// Documents that repeat parts of a profile carry their own `isPrivate`, so that list
+// queries can ask for the public ones only. See docs/private-profiles/.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if request.auth != null;
+    function signedIn() {
+      return request.auth != null;
     }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function isMe(uid) {
+      return signedIn() && me() == uid;
+    }
+
+    function userPath(uid) {
+      return /databases/$(database)/documents/users/$(uid);
+    }
+
+    // True if this user is public, or has the caller as a friend.
+    function showsMe(uid) {
+      let user = get(userPath(uid)).data;
+      return user.get('isPrivate', false) != true || me() in user.get('friend', []);
+    }
+
+    // True if the only thing added to or removed from this list field is the caller's uid.
+    function onlyMyUidChanges(field) {
+      let before = resource.data.get(field, []).toSet();
+      let after = request.resource.data.get(field, []).toSet();
+      return after.difference(before).hasOnly([me()]) && before.difference(after).hasOnly([me()]);
+    }
+
+    // True if this chat is a request that `sender` made to the caller and is still pending.
+    function isPendingRequest(chatId, sender) {
+      let path = /databases/$(database)/documents/chats/$(chatId);
+      return exists(path)
+        && get(path).data.meta.isMessageRequest == true
+        && get(path).data.meta.lastSenderID == sender
+        && me() in get(path).data.participantIds;
+    }
+
+    // May the caller add themselves to this user's friends? Not if blocked. A private user
+    // has to have asked first: the caller is accepting their request.
+    function mayBefriend(uid) {
+      return !(me() in resource.data.get('blockedUsers', []))
+        && (resource.data.get('isPrivate', false) != true
+          || isPendingRequest(me() + '_' + uid, uid)
+          || isPendingRequest(uid + '_' + me(), uid));
+    }
+
+    // The only change the app makes to someone else's profile: linking or unlinking the
+    // caller.
+    function isLinkUpdate(uid) {
+      let changed = request.resource.data.diff(resource.data).affectedKeys();
+      let addsMe = me() in request.resource.data.get('friend', [])
+        && !(me() in resource.data.get('friend', []));
+      return changed.hasOnly(['friend', 'chats'])
+        && onlyMyUidChanges('friend')
+        && onlyMyUidChanges('chats')
+        && (!addsMe || mayBefriend(uid));
+    }
+
+    match /users/{uid} {
+      // `resource == null`: the app checks whether a user exists.
+      allow get: if signedIn()
+        && (resource == null
+          || me() == uid
+          || resource.data.get('isPrivate', false) != true
+          || me() in resource.data.get('friend', []));
+      // Queries (phone contacts) must ask for public users.
+      allow list: if signedIn() && resource.data.isPrivate == false;
+      allow create: if isMe(uid);
+      allow update: if isMe(uid) || (signedIn() && isLinkUpdate(uid));
+      // Deleted by the cleanupUser function when the account is deleted.
+      allow delete: if false;
+    }
+
+    // Name, username and photo, for the locked profile of a private user. Fetched by id
+    // only; refused to people the user has blocked.
+    match /cards/{uid} {
+      allow get: if signedIn()
+        && (me() == uid || !(me() in get(userPath(uid)).data.get('blockedUsers', [])));
+      allow write: if isMe(uid);
+    }
+
+    // Push tokens. Only the owner; the sendNotification function reads them.
+    match /devices/{uid} {
+      allow read, write: if isMe(uid);
+    }
+
+    match /usernames/{name} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == me();
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
+    match /hobbies/{hobbyId} {
+      allow read: if signedIn();
+      allow write: if false;
+
+      // Written by the syncUserProfile function; the app only refreshes its own location.
+      match /members/{uid} {
+        allow read: if signedIn();
+        allow update: if isMe(uid)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coordinates', 'g']);
+      }
+    }
+
+    match /active/{uid} {
+      allow get: if signedIn()
+        && (resource == null
+          || me() == uid
+          || resource.data.get('isPrivate', false) != true
+          || showsMe(uid));
+      allow list: if signedIn() && resource.data.isPrivate == false;
+      allow create, update: if isMe(uid) && request.resource.data.uid == uid;
+      allow delete: if isMe(uid);
+    }
+
+    match /chats/{chatId} {
+      // `resource == null`: the app checks whether a chat exists before creating it.
+      allow get: if signedIn() && (resource == null || me() in resource.data.participantIds);
+      allow list: if signedIn() && me() in resource.data.participantIds;
+
+      allow create: if signedIn() && isNewChat();
+      allow update: if signedIn() && me() in resource.data.participantIds && keepsRequestHonest();
+      allow delete: if signedIn() && (resource == null || me() in resource.data.participantIds);
+
+      function isNewChat() {
+        let ids = request.resource.data.participantIds;
+        let other = ids[0] == me() ? ids[1] : ids[0];
+        return ids.size() == 2
+          && me() in ids
+          && request.resource.data.meta.lastSenderID == me()
+          && !(me() in get(userPath(other)).data.get('blockedUsers', []));
+      }
+
+      // Participants stay the same, nobody can claim the other person sent something, and
+      // an accepted chat cannot be turned back into a request.
+      function keepsRequestHonest() {
+        let before = resource.data.meta;
+        let after = request.resource.data.meta;
+        return request.resource.data.participantIds.toSet() == resource.data.participantIds.toSet()
+          && (after.get('lastSenderID', '') == before.get('lastSenderID', '')
+            || after.get('lastSenderID', '') == me())
+          && (before.get('isMessageRequest', false) == true
+            || after.get('isMessageRequest', false) != true);
+      }
+    }
+
+    match /games/{gameId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.player1 == userPath(me());
+      allow update: if signedIn()
+        && (resource.data.player1 == userPath(me()) || resource.data.player2 == userPath(me()))
+        && request.resource.data.player1 == resource.data.player1
+        && request.resource.data.player2 == resource.data.player2;
+    }
+
+    match /posts/{postId} {
+      // Public posts, the caller's own, their friends', and posts whose group chat the
+      // caller is already in.
+      function canSee() {
+        return resource.data.createdBy == me()
+          || resource.data.isPrivate == false
+          || showsMe(resource.data.createdBy)
+          || inGroupChat(resource.data.chatId);
+      }
+
+      function inGroupChat(chatId) {
+        let chat = get(/databases/$(database)/documents/posts-chat/$(chatId)).data;
+        return me() in chat.get('participantIds', []);
+      }
+
+      allow read: if signedIn() && canSee();
+      allow create: if signedIn() && request.resource.data.createdBy == me();
+      // The author edits the post; others only update the message count.
+      allow update: if signedIn()
+        && ((resource.data.createdBy == me() && request.resource.data.createdBy == me())
+          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['messageCount']));
+      allow delete: if signedIn() && resource.data.createdBy == me();
+    }
+
+    // Group chats of posts. Anyone who can see one can join it by writing to it.
+    match /posts-chat/{chatId} {
+      // Chats made by older app versions have no `createdBy`; they stay open until the
+      // author's app fills it in.
+      function isOpenTo() {
+        return !('createdBy' in resource.data)
+          || resource.data.createdBy == me()
+          || resource.data.get('isPrivate', false) != true
+          || me() in resource.data.get('participantIds', [])
+          || showsMe(resource.data.createdBy);
+      }
+
+      // Only the author decides who the chat belongs to and whether it is private. Others
+      // can only add or remove themselves as a member.
+      function keepsOwner() {
+        let changed = request.resource.data.diff(resource.data).affectedKeys();
+        return !('createdBy' in resource.data)
+          || resource.data.createdBy == me()
+          || (!changed.hasAny(['createdBy', 'isPrivate']) && onlyMyUidChanges('participantIds'));
+      }
+
+      allow get: if signedIn() && (resource == null || isOpenTo());
+      // The app lists the chats the caller is in.
+      allow list: if signedIn() && me() in resource.data.participantIds;
+      allow create: if signedIn()
+        && request.resource.data.createdBy == me()
+        && me() in request.resource.data.participantIds;
+      allow update: if signedIn() && isOpenTo() && keepsOwner();
+      allow delete: if signedIn()
+        && (resource == null
+          || !('createdBy' in resource.data)
+          || resource.data.createdBy == me());
+    }
+
+    // `notified/` (which one-off notifications were sent) is for Cloud Functions only.
   }
 }

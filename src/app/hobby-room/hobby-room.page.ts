@@ -113,6 +113,8 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
     this.init();
   }
 
+  private postsSubscription?: { unsubscribe(): void };
+
   async init() {
     this.loadhobbyUsers = false;
     this.user$ = this.coreFacade.user$
@@ -190,15 +192,10 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         this.loadhobbyUsers = true;
       });
 
-    const query = await this.coreFacade.getPostWithRadius();
-
-    query.onSnapshot((snapshot) => {
-      this.posts = snapshot.docs.map((doc) => {
-        return {
-          data: doc.data(),
-          id: doc.id,
-        };
-      });
+    const posts$ = await this.coreFacade.watchVisiblePosts();
+    this.postsSubscription?.unsubscribe();
+    this.postsSubscription = posts$.subscribe((posts) => {
+      this.posts = posts;
       this.loadPost = true;
       this.posts = this.posts.filter((post) => {
         if (post.data.hobbyId === this.route.snapshot.params.hobbyID) {
@@ -213,8 +210,11 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
           ) {
             return true;
           } else {
-            this.coreFacade.deletePost(post.id);
-            this.coreFacade.deletePostChat(post.data.chatId);
+            // Only the author's app removes an expired post; others just skip it.
+            if (post.data.createdBy === this.coreFacade.user?.uid) {
+              this.coreFacade.deletePost(post.id);
+              this.coreFacade.deletePostChat(post.data.chatId);
+            }
             return false;
           }
         } else {

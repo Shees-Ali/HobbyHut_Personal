@@ -142,14 +142,15 @@ export class FromContactsComponent implements OnInit {
    */
   async addContact(contact: AddContacts) {
     this.coreFacade.messageUserId = null;
+    let result: 'added' | 'requested';
     const added = await this.coreFacade.feedback.run(
-      () => this.coreFacade.addFriend(contact.userId),
-      {
-        success: 'Contact added as friend successfully 🙂',
-        failure: 'Could not add this contact.',
-      },
+      async () => (result = await this.coreFacade.addFriend(contact.userId)),
+      { failure: 'Could not add this contact.' },
     );
     if (added) {
+      this.coreFacade.feedback.toast(
+        result === 'added' ? 'Contact added as friend successfully 🙂' : 'Friend request sent',
+      );
       contact.isInChats = true; // Update the contact's status to indicate they are now in chats
       this.filterContacts(); // Re-filter contacts to update the view
     }

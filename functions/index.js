@@ -6,6 +6,7 @@ const logger = require('firebase-functions/logger');
 const admin = require('firebase-admin');
 const { FieldValue } = require('firebase-admin/firestore');
 const { planSync } = require('./sync');
+const { SOURCES, isDocId, planNotification, mayReceive } = require('./notify');
 
 // Initialize Firebase Admin with the runtime's default credentials
 admin.initializeApp();
@@ -21,6 +22,7 @@ function starterUserDoc(user) {
     chats: [],
     photos: [],
     activeHobby: {},
+    isPrivate: false,
     pushNotificationSettings: {
       messagesReceived: true,
       messagesRequested: true,
@@ -177,6 +179,8 @@ exports.cleanupUser = functionsV1.auth.user().onDelete(async (user) => {
   const db = admin.firestore();
 
   await db.doc(`users/${uid}`).delete();
+  await db.doc(`devices/${uid}`).delete();
+  await db.doc(`cards/${uid}`).delete();
 
   const [friends, requesters, blockers, chats] = await Promise.all([
     db.collection('users').where('friend', 'array-contains', uid).get(),
@@ -221,43 +225,94 @@ exports.cleanupUser = functionsV1.auth.user().onDelete(async (user) => {
   });
 });
 
-// Firebase HTTP Function for sending a notification
-exports.sendNotification = onRequest(async (request, response) => {
-  logger.info('Request received:', request.body);
+/** Sends a planned notification to everyone who may receive it. */
+async function deliver(plan, caller, onceKey) {
+  const db = admin.firestore();
+  const sender = (await db.doc(`users/${caller}`).get()).data() || {};
+  const notification = plan.message(sender.displayName || 'Someone');
 
-  // Validate that the request method is POST
+  await Promise.all(
+    plan.recipients.map(async (uid) => {
+      const [user, device] = await db.getAll(db.doc(`users/${uid}`), db.doc(`devices/${uid}`));
+      if (!mayReceive(plan, caller, user.data())) {
+        return;
+      }
+      const stored = (device.data() || {}).tokens;
+      const tokens = (Array.isArray(stored) ? stored : []).filter((token) => !!token);
+      if (tokens.length === 0) {
+        return;
+      }
+      if (plan.once) {
+        try {
+          // `create` fails if the document is already there.
+          await db.doc(`notified/${onceKey}_${uid}`).create({ at: FieldValue.serverTimestamp() });
+        } catch (error) {
+          // 6 = ALREADY_EXISTS
+          if (error.code === 6) {
+            return;
+          }
+          throw error;
+        }
+      }
+      await Promise.all(
+        tokens.map((token) =>
+          admin
+            .messaging()
+            .send({ notification, data: plan.data, token })
+            .catch((error) =>
+              logger.warn('sendNotification: not delivered', { uid, code: error.code }),
+            ),
+        ),
+      );
+    }),
+  );
+}
+
+/**
+ * Sends a push notification about something the signed-in user did.
+ *
+ * The request names the event only: `{ type, id, hobbyId? }`, with the user's ID token in
+ * the Authorization header. Who receives it and what it says are decided in notify.js, and
+ * device tokens are read here, so no app ever needs another user's token.
+ */
+exports.sendNotification = onRequest(async (request, response) => {
   if (request.method !== 'POST') {
     response.status(405).send('Method Not Allowed');
     return;
   }
 
-  // Extract notification data from the request body
-  const { notification, data, token } = request.body;
-
-  console.log('notification', notification);
-  console.log('data', data);
-  console.log('token', token);
-
-  // Validate that all required fields are provided
-  if (!notification || !data || !token) {
-    response.status(400).json({ error: 'Missing title, body, or token in request payload' });
+  let caller;
+  try {
+    const idToken = (request.get('Authorization') || '').replace(/^Bearer /, '');
+    caller = (await admin.auth().verifyIdToken(idToken)).uid;
+  } catch (error) {
+    response.status(401).json({ error: 'Sign in required' });
     return;
   }
 
-  // FCM message payload
-  const message = {
-    notification: notification,
-    data: data,
-    token: token,
-  };
+  const { type, id, hobbyId } = request.body || {};
+  const known = typeof type === 'string' && Object.prototype.hasOwnProperty.call(SOURCES, type);
+  if (!known || !isDocId(id) || (type === 'timerStarted' && !isDocId(hobbyId))) {
+    response.status(400).json({ error: 'Invalid request' });
+    return;
+  }
 
   try {
-    // Send the notification to the device
-    const res = await admin.messaging().send(message);
-    logger.info('Notification sent successfully:', res);
-    response.status(200).json({ message: 'Notification sent successfully', res });
+    const db = admin.firestore();
+    const source = await db.doc(`${SOURCES[type]}/${id}`).get();
+    const hobby =
+      type === 'timerStarted' ? (await db.doc(`hobbies/${hobbyId}`).get()).data() : undefined;
+    const plan = planNotification(type, caller, { id, source: source.data(), hobby });
+    if (!plan) {
+      response.status(403).json({ error: 'Not allowed' });
+      return;
+    }
+    // The creation time, so a chat that is removed and started again counts as new.
+    await deliver(plan, caller, `${type}_${id}_${source.createTime.toMillis()}`);
+    // The same answer whether or not anything was sent, so blocks are not revealed.
+    response.status(200).json({ ok: true });
   } catch (error) {
-    logger.error('Error sending notification:', error);
-    response.status(500).json({ error: 'Failed to send notification', details: error.message });
+    logger.error('sendNotification failed', { type, error: error.message });
+    response.status(500).json({ error: 'Failed to send notification' });
   }
 });

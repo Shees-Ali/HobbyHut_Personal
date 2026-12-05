@@ -124,6 +124,18 @@ test('planSync: an incomplete profile is removed from everything', () => {
   assert.equal(plan.setProfileComplete, false);
 });
 
+test('planSync: a private user is taken off hobby lists and returns when public', () => {
+  const plan = planSync('u1', completeUser(), completeUser({ isPrivate: true }), NOW);
+  assert.equal(plan.complete, true);
+  assert.deepEqual(plan.upserts, []);
+  assert.deepEqual(plan.removeHobbyIds.sort(), ['h1', 'h2']);
+  // Only the hobby lists change: the profile and any running timer stay.
+  assert.equal(plan.deleteActive, false);
+
+  const back = planSync('u1', completeUser({ isPrivate: true }), completeUser(), NOW);
+  assert.deepEqual(back.upserts.map((u) => u.hobbyID), ['h1', 'h2']);
+});
+
 test('planSync: first sight of a legacy profile (no flag yet) cleans it up once', () => {
   const legacy = completeUser({ profileVersion: undefined, profileComplete: undefined });
   const first = planSync('u1', legacy, { ...legacy, lastlogintime: 'x' }, NOW);

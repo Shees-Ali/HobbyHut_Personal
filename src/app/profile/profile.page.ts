@@ -4,14 +4,16 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import {
   ActionSheetController,
   IonRouterOutlet,
+  IonToggle,
   ModalController,
   AlertController,
   LoadingController,
   ToastController,
 } from '@ionic/angular';
-import { iif } from 'rxjs';
+import { Observable, iif } from 'rxjs';
 import { map, tap } from 'rxjs/operators';
 import { CoreFacade } from './../core/core.facade';
+import { ContactState } from './../core/contact-state';
 import { User, Game, Hobby, GameRecord, PhotoPosition } from './../core/core.model';
 import { EditHobbiesComponent } from './../shared/edit-hobbies/edit-hobbies.component';
 import { Player1GameComponent } from './../shared/player1-game/player1-game.component';
@@ -101,6 +103,11 @@ export class ProfilePage implements OnInit {
   /** True while the owner is dragging their profile picture to a new position in the frame. */
   isRepositioning = false;
   isSavingPosition = false;
+  /** True from the moment the privacy switch is flipped until it is saved or cancelled. */
+  isSavingPrivacy = false;
+  /** Visitors only: how the viewer stands with this user. Drives the locked profile. */
+  contact$: Observable<{ state: ContactState; chatID?: string }>;
+  isSendingRequest = false;
   /** Unsaved position while repositioning. */
   private draftPosition: PhotoPosition | null = null;
   private photoDrag: { pointerId: number; x: number; y: number } | null = null;
@@ -129,11 +136,11 @@ export class ProfilePage implements OnInit {
 
     if (this.route.snapshot.params.userID) {
       this.objSubscriber = this.coreFacade
-        .subscribeToUserChange(this.route.snapshot.params.userID)
-        .onSnapshot(async (doc) => {
-          this.userNotificationSettings = doc.data().pushNotificationSettings;
-          if (doc.data() && doc.data().lastlogintime) {
-            let userDate = doc.data().lastlogintime;
+        .watchUser(this.route.snapshot.params.userID)
+        .subscribe((viewed: any) => {
+          this.userNotificationSettings = viewed.pushNotificationSettings;
+          if (viewed.lastlogintime) {
+            let userDate = viewed.lastlogintime;
 
             let curentTime = moment().format();
             const diff = moment(curentTime).diff(userDate);
@@ -155,7 +162,7 @@ export class ProfilePage implements OnInit {
               this.lastActive = 'Active ' + diffDuration.days().toString() + ' days ago';
             } else {
               this.lastActive =
-                'Last active at ' + moment(doc.data().lastlogintime).format('DD/MM/YYYY');
+                'Last active at ' + moment(viewed.lastlogintime).format('DD/MM/YYYY');
             }
           }
         });
@@ -226,18 +233,16 @@ export class ProfilePage implements OnInit {
         }),
       ),
 
-      this.coreFacade.getUser(this.params.userID).pipe(
+      // Live, so a private profile opens or locks as soon as the friendship changes.
+      this.coreFacade.watchUser(this.params.userID).pipe(
         map((user: any) => {
-          if (user.data()) {
-            this.userProfileForm.patchValue({ ...user.data().info });
-            this.currentActiveUser = {
-              ...user.data(),
-              activeHobby:
-                user.data().hobbies.find((hobby) => hobby.name === user.data().activeHobby.name) ||
-                user.data().activeHobby,
-            };
-          }
-
+          this.userProfileForm.patchValue({ ...user.info });
+          this.currentActiveUser = {
+            ...user,
+            activeHobby:
+              user.hobbies.find((hobby) => hobby.name === user.activeHobby?.name) ||
+              user.activeHobby,
+          };
           return this.currentActiveUser;
         }),
       ),
@@ -259,10 +264,83 @@ export class ProfilePage implements OnInit {
 
     this.isAlreadyMessaged = this.alreadyMessaged;
     this.canEdit = this.route.snapshot.data.canEdit;
+    if (!this.canEdit && this.params?.userID) {
+      this.contact$ = this.coreFacade.contactWith$(this.params.userID);
+    }
     this.activatedHobby = this.coreFacade.currentSelectedhobby;
   }
   ionViewWillEnter() {
     this.coreFacade.updateLastLoginTime();
+  }
+
+  /** The switch only stays flipped once the user has confirmed and the change is saved. */
+  async onPrivacyToggle(toggle: IonToggle, user: User) {
+    const current = user.isPrivate === true;
+    const wanted = toggle.checked;
+    // Also fires when the switch is set from code, including the reset below.
+    if (wanted === current || this.isSavingPrivacy) {
+      return;
+    }
+    this.isSavingPrivacy = true;
+    toggle.checked = current;
+    try {
+      if (await this.confirmPrivacyChange(wanted)) {
+        await this.coreFacade.feedback.run(() => this.coreFacade.setProfilePrivacy(wanted), {
+          failure: 'Could not change your privacy setting.',
+        });
+      }
+    } finally {
+      this.isSavingPrivacy = false;
+    }
+  }
+
+  private async confirmPrivacyChange(makePrivate: boolean): Promise<boolean> {
+    const alert = await this.alertController.create({
+      header: makePrivate ? 'Make your profile private?' : 'Make your profile public?',
+      message: makePrivate
+        ? 'Only friends will see you in hobby rooms, "Anyone ready" and contacts. Others can ' +
+          'find you only by your exact username, and you approve every request.'
+        : 'Anyone using the app will be able to find and view you.',
+      buttons: [
+        { text: makePrivate ? 'Keep public' : 'Stay private', role: 'cancel' },
+        { text: makePrivate ? 'Make private' : 'Make public', role: 'confirm' },
+      ],
+    });
+    await alert.present();
+    const { role } = await alert.onDidDismiss();
+    return role === 'confirm';
+  }
+
+  /** A private profile shows only name and photo to people who are not its friends. */
+  isLocked(user: User): boolean {
+    const viewer = this.coreFacade.user?.uid;
+    return !this.canEdit && !!user?.isPrivate && user.uid !== viewer && !user.friend.includes(viewer);
+  }
+
+  async sendFriendRequest(user: User) {
+    await this.runRequestAction(
+      () => this.coreFacade.sendMessageRequest(user.uid),
+      'Could not send your request.',
+    );
+  }
+
+  async acceptFriendRequest(chatID: string) {
+    await this.runRequestAction(
+      () => this.coreFacade.acceptRequest(chatID),
+      'Could not accept the request.',
+    );
+  }
+
+  private async runRequestAction(action: () => Promise<unknown>, failure: string) {
+    if (this.isSendingRequest) {
+      return;
+    }
+    this.isSendingRequest = true;
+    try {
+      await this.coreFacade.feedback.run(action, { failure });
+    } finally {
+      this.isSendingRequest = false;
+    }
   }
 
   getPhoto(user: any) {
@@ -402,16 +480,20 @@ export class ProfilePage implements OnInit {
     });
     userGames.forEach(async (game) => {
       const hobbyId = game.hobby['id'];
-      game.player1 = (await this.coreFacade.getDocument('users', game.player1['id'])) as User;
-      game.player2 = (await this.coreFacade.getDocument('users', game.player2['id'])) as User;
+      game.player1 = await this.coreFacade.getUserObj(game.player1['id']);
+      game.player2 = await this.coreFacade.getUserObj(game.player2['id']);
+      // A player whose account is gone.
+      if (!game.player1 || !game.player2) {
+        return;
+      }
       game.hobby = (await this.coreFacade.getDocument('hobbies', game.hobby['id'])) as Hobby;
       const player1Hobby = game.player1.hobbies.find((hobby) => hobby.hobbyID === hobbyId);
       const player2Hobby = game.player2.hobbies.find((hobby) => hobby.hobbyID === hobbyId);
       // Set the game record along with skill levels of both players
       const gameRecord: GameRecord = {
         game,
-        player1Skill: player1Hobby.skillLevel,
-        player2Skill: player2Hobby.skillLevel,
+        player1Skill: player1Hobby?.skillLevel,
+        player2Skill: player2Hobby?.skillLevel,
       };
       gameRecord.game = game;
       this.userGameRecords.push(gameRecord);
@@ -565,6 +647,12 @@ export class ProfilePage implements OnInit {
   }
 
   async updateActiveHobby(hobby, user) {
+    // A visitor only changes what is highlighted on their own screen.
+    if (!this.canEdit) {
+      this.activatedHobby = hobby;
+      this.hobbyName = hobby.name;
+      return;
+    }
     const saved = await this.coreFacade.feedback.run(
       () => this.coreFacade.updateUserActiveHobby(hobby, user),
       { failure: 'Could not change your featured hobby.' },
@@ -583,6 +671,10 @@ export class ProfilePage implements OnInit {
 
   onBlurInput(user) {
     this.coreFacade.inputStatus$.next('disable');
+    // Visitors see the same fields read-only; leaving one must not try to save.
+    if (!this.canEdit) {
+      return;
+    }
     this.coreFacade.feedback.run(
       () => this.coreFacade.updateInfo(this.userProfileForm.value, user),
       { failure: 'Could not save your profile details.' },
@@ -635,7 +727,7 @@ export class ProfilePage implements OnInit {
   ionViewWillLeave() {
     this.cancelReposition();
     if (this.objSubscriber) {
-      this.objSubscriber();
+      this.objSubscriber.unsubscribe();
     }
   }
 

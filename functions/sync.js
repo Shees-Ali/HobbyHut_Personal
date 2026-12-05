@@ -11,7 +11,8 @@
  *   active/{uid}                         the user's running timers (removed when inactive)
  *   users/{uid}.profileComplete          mirror of the completeness rule
  *
- * Only users with a complete profile are published. Everyone else is removed.
+ * Only users with a complete, public profile are listed in hobbies. Everyone else is
+ * removed; friends of a private user read that user's own document instead.
  */
 
 const { isProfileComplete, normalizeSkillLevel } = require('./profile');
@@ -75,6 +76,7 @@ function publicFingerprint(user) {
     hobbies: userHobbies(user),
     profileVersion: user.profileVersion || 0,
     location: coarseLocation(user),
+    isPrivate: user.isPrivate === true,
   });
 }
 
@@ -135,7 +137,7 @@ function planSync(uid, before, after, now = new Date()) {
 
   const afterHobbies = userHobbies(after);
   const afterIds = afterHobbies.map((hobby) => hobby.hobbyID);
-  const wanted = complete ? afterHobbies : [];
+  const wanted = complete && after.isPrivate !== true ? afterHobbies : [];
   const wantedIds = new Set(wanted.map((hobby) => hobby.hobbyID));
   const removeHobbyIds = Array.from(new Set([...beforeIds, ...afterIds])).filter(
     (hobbyID) => !wantedIds.has(hobbyID),

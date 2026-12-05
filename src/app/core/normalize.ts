@@ -77,13 +77,12 @@ export function normalizeUser(raw: any, uid: string): User | null {
   return {
     ...raw,
     uid: raw.uid || uid,
+    isPrivate: raw.isPrivate === true,
     hobbies: normalizeUserHobbies(raw.hobbies),
     photos: asArray<string>(raw.photos).filter((photo) => !!photo),
     chats: asArray<string>(raw.chats),
     friend: asArray<string>(raw.friend),
     blockedUsers: asArray<string>(raw.blockedUsers),
-    // Older builds saved an empty token before one was available.
-    device: asArray<string>(raw.device).filter((token) => !!token),
     isActive: asArray(raw.isActive),
     activeHobby: raw.activeHobby || {},
     pushNotificationSettings: normalizePushNotificationSettings(raw.pushNotificationSettings),

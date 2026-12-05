@@ -39,9 +39,15 @@
         <ion-back-button color="dark" text=""></ion-back-button>
       </ion-buttons>
       <div *ngIf="vm?.user" class="user-profile-name">
-        {{vm?.user?.displayName + ", " + getAge(vm?.user)}}<br />
+        {{ isLocked(vm.user) ? vm.user.displayName : vm.user.displayName + ", " + getAge(vm.user) }}<br />
         <span class="username"> {{ vm?.user?.username ?? ""}} </span>
-        <div class="last-seen">{{lastActive}}</div>
+        <ion-icon
+          *ngIf="(canEdit && vm.user.isPrivate) || isLocked(vm.user)"
+          class="private-lock"
+          name="lock-closed"
+          aria-label="Private profile"
+        ></ion-icon>
+        <div class="last-seen" *ngIf="!isLocked(vm.user)">{{lastActive}}</div>
       </div>
     </ion-toolbar>
   </ion-header>
@@ -51,7 +57,39 @@
       <ion-spinner></ion-spinner>
     </div>
   </ng-container>
-  <ng-container *ngIf="vm?.user">
+  <ng-container *ngIf="vm?.user && isLocked(vm.user)">
+    <div class="profile">
+      <ion-content>
+        <div class="locked-card">
+          <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
+          <h2>This profile is private</h2>
+          <p>Become friends to see their hobbies and activity.</p>
+          <ng-container *ngIf="contact$ | async as contact">
+            <ion-button
+              *ngIf="contact.state === 'none'"
+              expand="block"
+              [disabled]="isSendingRequest"
+              (click)="sendFriendRequest(vm.user)"
+            >
+              Send friend request
+            </ion-button>
+            <ion-button *ngIf="contact.state === 'requested'" expand="block" disabled="true">
+              Requested
+            </ion-button>
+            <ion-button
+              *ngIf="contact.state === 'incoming'"
+              expand="block"
+              [disabled]="isSendingRequest"
+              (click)="acceptFriendRequest(contact.chatID)"
+            >
+              Accept request
+            </ion-button>
+          </ng-container>
+        </div>
+      </ion-content>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="vm?.user && !isLocked(vm.user)">
     <div class="img-wrapper">
       <div class="reposition-icon" *ngIf="canEdit && getPhoto(vm.user)">
         <ion-icon
@@ -71,6 +109,25 @@
     <div class="profile">
       <ion-content class="">
         <div>
+          <ion-item *ngIf="canEdit" class="privacy-row" lines="none">
+            <ion-icon
+              slot="start"
+              aria-hidden="true"
+              [name]="vm.user.isPrivate ? 'lock-closed' : 'lock-open-outline'"
+            ></ion-icon>
+            <ion-label class="ion-text-wrap">
+              <h2>Private profile</h2>
+              <p>{{ vm.user.isPrivate ? 'Only friends can see you' : 'Anyone can find and view you' }}</p>
+            </ion-label>
+            <ion-toggle
+              #privacyToggle
+              slot="end"
+              aria-label="Private profile"
+              [checked]="vm.user.isPrivate === true"
+              [disabled]="isSavingPrivacy"
+              (ionChange)="onPrivacyToggle(privacyToggle, vm.user)"
+            ></ion-toggle>
+          </ion-item>
           <input
             type="file"
             accept="image/*"
@@ -355,8 +412,11 @@
               </div>
             </div>
           </section>
-          <!-- && userNotificationSettings.recordBookPublic -->
-          <section *ngIf="userGameRecords && userGameRecords.length> 0">
+          <!-- Visitors only see the record book if its owner left it public. -->
+          <section
+            *ngIf="userGameRecords.length > 0 &&
+              (canEdit || vm.user.pushNotificationSettings?.recordBookPublic !== false)"
+          >
             <div class="theme-card-wrapper bottom-space">
               <div class="profile-form-label ion-padding-bottom">
                 <h3>Challengers Record Book</h3>
@@ -380,7 +440,7 @@
               <div
                 *ngFor="let userGameRecord of userGameRecords"
                 class="ion-padding bottom-line"
-                [ngStyle]="{'opacity': pushNotificationSettings.recordBookPublic ? 1 : 0.5}"
+                [ngStyle]="{'opacity': !canEdit || pushNotificationSettings.recordBookPublic ? 1 : 0.5}"
               >
                 <ion-grid class="ion-no-padding">
                   <ion-row class="ion-align-items-center">

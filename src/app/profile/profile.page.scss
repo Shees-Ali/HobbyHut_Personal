@@ -33,6 +33,29 @@
   font-size: 32px;
 }
 
+// Dark text on purpose: the global `ion-label span` blue is hard to read on white.
+.privacy-row {
+  --background: #eef2f7;
+  --color: #000;
+  --min-height: 56px;
+  --padding-start: 20px;
+  margin-bottom: 8px;
+
+  h2 {
+    font-weight: 600;
+  }
+
+  p {
+    color: #555;
+  }
+}
+
+.private-lock {
+  margin-left: 6px;
+  font-size: 18px;
+  vertical-align: middle;
+}
+
 .hobby-header {
   display: flex;
   justify-content: space-between;
@@ -590,5 +613,37 @@ ion-content {
 ion-label {
   span {
     color: #3dc2ff !important;
+  }
+}
+
+.locked-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 40px 24px;
+  color: #1f2937;
+
+  > ion-icon {
+    font-size: 40px;
+    color: #64748b;
+  }
+
+  h2 {
+    margin: 16px 0 8px;
+    font-size: 18px;
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0 0 24px;
+    font-size: 14px;
+    color: #475569;
+  }
+
+  ion-button {
+    width: 100%;
+    max-width: 280px;
+    min-height: 44px;
   }
 }
