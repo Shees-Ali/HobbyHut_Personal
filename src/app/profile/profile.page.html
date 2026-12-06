@@ -109,25 +109,6 @@
     <div class="profile">
       <ion-content class="">
         <div>
-          <ion-item *ngIf="canEdit" class="privacy-row" lines="none">
-            <ion-icon
-              slot="start"
-              aria-hidden="true"
-              [name]="vm.user.isPrivate ? 'lock-closed' : 'lock-open-outline'"
-            ></ion-icon>
-            <ion-label class="ion-text-wrap">
-              <h2>Private profile</h2>
-              <p>{{ vm.user.isPrivate ? 'Only friends can see you' : 'Anyone can find and view you' }}</p>
-            </ion-label>
-            <ion-toggle
-              #privacyToggle
-              slot="end"
-              aria-label="Private profile"
-              [checked]="vm.user.isPrivate === true"
-              [disabled]="isSavingPrivacy"
-              (ionChange)="onPrivacyToggle(privacyToggle, vm.user)"
-            ></ion-toggle>
-          </ion-item>
           <input
             type="file"
             accept="image/*"

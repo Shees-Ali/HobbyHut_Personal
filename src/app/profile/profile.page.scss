@@ -34,22 +34,6 @@
 }
 
 // Dark text on purpose: the global `ion-label span` blue is hard to read on white.
-.privacy-row {
-  --background: #eef2f7;
-  --color: #000;
-  --min-height: 56px;
-  --padding-start: 20px;
-  margin-bottom: 8px;
-
-  h2 {
-    font-weight: 600;
-  }
-
-  p {
-    color: #555;
-  }
-}
-
 .private-lock {
   margin-left: 6px;
   font-size: 18px;

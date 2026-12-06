@@ -23,6 +23,7 @@ import { FromContactsComponent } from './from-contacts/from-contacts.component';
 import { SearchFriendsComponent } from './search-friends/search-friends.component';
 import { AnyoneReadyComponent } from './anyone-ready/anyone-ready.component';
 import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
+import { VideoPreviewComponent } from './video-preview/video-preview.component';
 
 @NgModule({
   entryComponents: [
@@ -39,6 +40,7 @@ import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
     SearchFriendsComponent,
     AnyoneReadyComponent,
     PhotoCropperComponent,
+    VideoPreviewComponent,
   ],
   declarations: [
     AddHobbyComponent,
@@ -60,6 +62,7 @@ import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
     SearchFriendsComponent,
     AnyoneReadyComponent,
     PhotoCropperComponent,
+    VideoPreviewComponent,
     TitleCaseWordsPipe,
   ],
   imports: [CommonModule, IonicModule, FormsModule, ReactiveFormsModule, CapitalizeFirstModule],

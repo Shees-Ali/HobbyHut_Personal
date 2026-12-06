@@ -4,7 +4,6 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import {
   ActionSheetController,
   IonRouterOutlet,
-  IonToggle,
   ModalController,
   AlertController,
   LoadingController,
@@ -103,8 +102,6 @@ export class ProfilePage implements OnInit {
   /** True while the owner is dragging their profile picture to a new position in the frame. */
   isRepositioning = false;
   isSavingPosition = false;
-  /** True from the moment the privacy switch is flipped until it is saved or cancelled. */
-  isSavingPrivacy = false;
   /** Visitors only: how the viewer stands with this user. Drives the locked profile. */
   contact$: Observable<{ state: ContactState; chatID?: string }>;
   isSendingRequest = false;
@@ -271,44 +268,6 @@ export class ProfilePage implements OnInit {
   }
   ionViewWillEnter() {
     this.coreFacade.updateLastLoginTime();
-  }
-
-  /** The switch only stays flipped once the user has confirmed and the change is saved. */
-  async onPrivacyToggle(toggle: IonToggle, user: User) {
-    const current = user.isPrivate === true;
-    const wanted = toggle.checked;
-    // Also fires when the switch is set from code, including the reset below.
-    if (wanted === current || this.isSavingPrivacy) {
-      return;
-    }
-    this.isSavingPrivacy = true;
-    toggle.checked = current;
-    try {
-      if (await this.confirmPrivacyChange(wanted)) {
-        await this.coreFacade.feedback.run(() => this.coreFacade.setProfilePrivacy(wanted), {
-          failure: 'Could not change your privacy setting.',
-        });
-      }
-    } finally {
-      this.isSavingPrivacy = false;
-    }
-  }
-
-  private async confirmPrivacyChange(makePrivate: boolean): Promise<boolean> {
-    const alert = await this.alertController.create({
-      header: makePrivate ? 'Make your profile private?' : 'Make your profile public?',
-      message: makePrivate
-        ? 'Only friends will see you in hobby rooms, "Anyone ready" and contacts. Others can ' +
-          'find you only by your exact username, and you approve every request.'
-        : 'Anyone using the app will be able to find and view you.',
-      buttons: [
-        { text: makePrivate ? 'Keep public' : 'Stay private', role: 'cancel' },
-        { text: makePrivate ? 'Make private' : 'Make public', role: 'confirm' },
-      ],
-    });
-    await alert.present();
-    const { role } = await alert.onDidDismiss();
-    return role === 'confirm';
   }
 
   /** A private profile shows only name and photo to people who are not its friends. */

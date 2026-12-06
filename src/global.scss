@@ -243,6 +243,13 @@ ion-tab-bar {
   }
 }
 
+// Small in-app video window (shared/video-preview); the component draws the window itself.
+.videoPreviewModal {
+  --background: transparent;
+  --backdrop-opacity: 0.8;
+  --box-shadow: none;
+}
+
 .verifyAccount {
   --background: transparent;
   --backdrop-opacity: var(--ion-backdrop-opacity, 0.6);

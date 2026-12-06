@@ -59,6 +59,59 @@
           ></ion-toggle>
         </ion-item>
       </ion-list>
+      <ion-list *ngIf="me$ | async as me" class="form-list theme-card-settings">
+        <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
+          <ion-label class="ion-text-center">
+            <h1>Privacy</h1>
+          </ion-label>
+        </ion-item>
+        <ion-item class="privacy-row" lines="none">
+          <ion-icon
+            slot="start"
+            aria-hidden="true"
+            [name]="me.isPrivate ? 'lock-closed' : 'lock-open-outline'"
+          ></ion-icon>
+          <ion-label class="ion-text-wrap c-label">
+            <h2>Private profile</h2>
+            <p>{{ me.isPrivate ? 'Only friends can see you' : 'Anyone can find and view you' }}</p>
+          </ion-label>
+          <ion-toggle
+            #privacyToggle
+            aria-label="Private profile"
+            [checked]="me.isPrivate === true"
+            [disabled]="isSavingPrivacy"
+            (ionChange)="onPrivacyToggle(privacyToggle, me)"
+          ></ion-toggle>
+        </ion-item>
+      </ion-list>
+      <ion-list class="form-list theme-card-settings">
+        <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
+          <ion-label class="ion-text-center">
+            <h1>How-to videos</h1>
+          </ion-label>
+          <span slot="end" class="swipe-hint">Swipe for more</span>
+        </ion-item>
+        <div class="video-thumbs">
+          <button
+            *ngFor="let video of guideVideos"
+            class="video-thumb"
+            type="button"
+            [attr.aria-label]="'Play ' + video.title + ' video tutorial'"
+            (click)="playGuideVideo(video)"
+          >
+            <span class="thumb-frame">
+              <img [src]="video.thumbnail" alt="" />
+              <span class="play-badge"><ion-icon name="play"></ion-icon></span>
+            </span>
+            <span class="thumb-title">{{ video.title }}</span>
+            <span class="thumb-meta">
+              Video tutorial<ng-container *ngIf="durations[video.src] as length">
+                · {{ length }}</ng-container
+              >
+            </span>
+          </button>
+        </div>
+      </ion-list>
       <ion-button class="signout-btn footer-btn" expand="block" (click)="displayFromContacts()">
         Add Friends From Contacts
       </ion-button>
