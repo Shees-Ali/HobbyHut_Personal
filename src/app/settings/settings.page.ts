@@ -25,26 +25,26 @@ export class SettingsPage implements OnInit {
   me$: Observable<User>;
   /** True from the moment the privacy switch is flipped until it is saved or cancelled. */
   isSavingPrivacy = false;
-  /** "How to use" videos. Bundled assets for now; swap `src` for Firebase Storage URLs later. */
+  /** "How to use" videos, streamed from Firebase Storage; only the small thumbnails are bundled. */
   readonly guideVideos: PreviewVideo[] = [
     {
       title: 'Gary',
-      src: 'assets/setting_video/Gary.mp4',
+      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FGary.mp4?alt=media&token=d4380dae-fd45-411a-8002-6c982854b733',
       thumbnail: 'assets/setting_video/garry_thumbnail.jpeg',
     },
     {
       title: 'Barry',
-      src: 'assets/setting_video/Barry.mp4',
+      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FBarry.mp4?alt=media&token=d372a753-ee0d-43d5-b6f9-5e5c5bb66059',
       thumbnail: 'assets/setting_video/baary_thumnail.jpeg',
     },
     {
       title: 'Jane',
-      src: 'assets/setting_video/Jane_01.mp4',
+      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FJane_01.mp4?alt=media&token=97c06bbb-9250-4292-a25d-4185b6b58862',
       thumbnail: 'assets/setting_video/jane_thumbnail.jpeg',
     },
     {
       title: 'Jenny',
-      src: 'assets/setting_video/Jenny.mp4',
+      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FJenny.mp4?alt=media&token=567b10f1-4d15-46b5-b8e0-566439129f3b',
       thumbnail: 'assets/setting_video/jenny_thumbnail.jpeg',
     },
   ];
