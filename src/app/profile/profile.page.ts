@@ -313,7 +313,7 @@ export class ProfilePage implements OnInit {
     return this.coreFacade.getPhotoObjectPosition(user);
   }
 
-  /** Upload icon: choose between a new photo and repositioning the current one. */
+  /** Camera button: choose between a new photo and repositioning the current one. */
   async openPhotoOptions(user: User, fileInput: HTMLInputElement) {
     if (!this.getPhoto(user)) {
       fileInput.click();

@@ -91,20 +91,15 @@
   </ng-container>
   <ng-container *ngIf="vm?.user && !isLocked(vm.user)">
     <div class="img-wrapper">
-      <div class="reposition-icon" *ngIf="canEdit && getPhoto(vm.user)">
-        <ion-icon
-          name="move-outline"
-          aria-label="Reposition profile picture"
-          (click)="startReposition(vm.user)"
-        ></ion-icon>
-      </div>
-      <div class="upload-icon" *ngIf="canEdit">
-        <ion-icon
-          name="cloud-upload-outline"
-          (click)="openPhotoOptions(vm.user, fileInp)"
-          for="customFileUploadMultiple"
-        ></ion-icon>
-      </div>
+      <button
+        *ngIf="canEdit && !isRepositioning"
+        type="button"
+        class="upload-icon"
+        aria-label="Change profile photo"
+        (click)="openPhotoOptions(vm.user, fileInp)"
+      >
+        <ion-icon name="camera-outline" aria-hidden="true"></ion-icon>
+      </button>
     </div>
     <div class="profile">
       <ion-content class="">

@@ -56,5 +56,9 @@ post_install do |installer|
         end
       end
     end
+    # gRPC-Core 1.62 (Firebase 10) fails to compile with Xcode 16.3+ clang; keep this as a warning
+    target.build_configurations.each do |config|
+      config.build_settings['OTHER_CPLUSPLUSFLAGS'] = '$(inherited) -Wno-missing-template-arg-list-after-template-kw'
+    end
   end
 end
