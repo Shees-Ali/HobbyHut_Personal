@@ -72,7 +72,7 @@ import {
   isValidUsername,
   toDateOnly,
 } from './profile';
-import { HTTP } from '@ionic-native/http/ngx';
+import { CapacitorHttp } from '@capacitor/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import * as geofirestore from 'geofirestore';
 import * as firebase from 'firebase/app';
@@ -187,7 +187,6 @@ export class CoreFacade {
     // private signInWithApple: SignInWithApple,
     private loadingController: LoadingController,
     private platform: Platform,
-    private http: HTTP,
     private ht: HttpClient,
     // private locationAccuracy: LocationAccuracy,
     private androidPermissions: AndroidPermissions,
@@ -842,12 +841,17 @@ export class CoreFacade {
         return;
       }
       const idToken = await authUser.getIdToken();
-      this.http.setDataSerializer('json');
-      await this.http.post(NOTIFICATION_URL, hobbyId ? { type, id, hobbyId } : { type, id }, {
-        Authorization: `Bearer ${idToken}`,
+      const response = await CapacitorHttp.post({
+        url: NOTIFICATION_URL,
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}` },
+        data: hobbyId ? { type, id, hobbyId } : { type, id },
       });
+      // Unlike a network failure, an error status does not reject on its own.
+      if (response.status >= 400) {
+        console.warn('Notification not sent', response.status);
+      }
     } catch (error) {
-      // Also reached in a browser, where the native HTTP plugin does not exist.
+      // Also reached in a browser, where the function does not allow cross-origin calls.
       console.warn('Notification not sent', error);
     }
   }

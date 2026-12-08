@@ -1313,7 +1313,7 @@ SPEC CHECKSUMS:
   CapacitorNativeSettings: ef920042d55d3bc594655e5180a717d73faa609b
   CapacitorPushNotifications: 36c5b49e33c5ab2b22e0dca04e37d69e359c0e63
   CapacitorStatusBar: 129c68650d3f950e080e8e7e03d69c3b361dbe52
-  CordovaPlugins: bf89f704e7d7e0e999540c6f291343081b13f541
+  CordovaPlugins: 2f465de9eca95691af0f94ed9fb5983ebf3904b7
   Firebase: 49e62242b3ae422a002ab647a7e62a332a8c3ec1
   FirebaseAnalytics: 1e06fe7d246af7230b08d1d9cdca54a4624dd461
   FirebaseAppCheckInterop: 5315f40293191bfec04b2cfab0215760e441540a
@@ -1337,6 +1337,6 @@ SPEC CHECKSUMS:
   PromisesObjC: f5707f49cb48b9636751c5b2e7d227e43fba9f47
   RecaptchaInterop: 7d1a4a01a6b2cb1610a47ef3f85f0c411434cb21
 
-PODFILE CHECKSUM: 5dce3caa4cf4393868ba3449cb8c17165828f65b
+PODFILE CHECKSUM: 5fdf4b80c006dc5c1440c0b22a4d7f0d3b5df78a
 
 COCOAPODS: 1.17.0

@@ -13,7 +13,6 @@ import { environment } from './../environments/environment';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 // import { Facebook } from "@ionic-native/facebook/ngx";
-import { HTTP } from "@ionic-native/http/ngx";
 import { EmailComposer } from '@ionic-native/email-composer/ngx';
 import { SocialSharing } from '@ionic-native/social-sharing/ngx';
 import { Geolocation } from '@ionic-native/geolocation/ngx';
@@ -53,7 +52,6 @@ import { GlobalErrorHandler } from './core/global-error-handler';
     AndroidPermissions,
     // LocationAccuracy,
     MessageService,
-    HTTP,
     Badge,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
