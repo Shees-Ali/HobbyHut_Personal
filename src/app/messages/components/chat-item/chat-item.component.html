@@ -31,8 +31,8 @@
         <ion-note slot="end" class="message-date">
           {{ message?.meta?.timestamp | date : 'dd MMM' }}
         </ion-note>
-        <ion-button (click)="presentActionSheet(message, true)" slot="end" fill="clear">
-          <ion-icon name="ellipsis-vertical"></ion-icon>
+        <ion-button (click)="presentActionSheet(message, true)" slot="end" fill="clear" aria-label="More options">
+          <ion-icon aria-hidden="true" name="ellipsis-vertical"></ion-icon>
         </ion-button>
       </ion-item>
     </div>
@@ -59,8 +59,7 @@
         <ion-avatar slot="start" class="placeholder-avatar">
           <img
             src="../../assets/images/placeholder-avatar.png"
-            onerror="this.src='../../assets/images/palm-tree.png'"
-          />
+            onerror="this.src='../../assets/images/palm-tree.png'" alt="" />
         </ion-avatar>
         <ion-label>
           <p class="placeholder-text">Empty Top 5 slot</p>
@@ -99,8 +98,8 @@
         <ion-note slot="end" class="message-date">
           {{ message?.meta?.timestamp | date : 'dd MMM' }}
         </ion-note>
-        <ion-button (click)="presentActionSheet(message)" slot="end" fill="clear">
-          <ion-icon name="ellipsis-vertical"></ion-icon>
+        <ion-button (click)="presentActionSheet(message)" slot="end" fill="clear" aria-label="More options">
+          <ion-icon aria-hidden="true" name="ellipsis-vertical"></ion-icon>
         </ion-button>
       </ion-item>
     </div>

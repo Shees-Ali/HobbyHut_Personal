@@ -56,7 +56,7 @@
 }
 
 .header {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
   padding: 10px 20px;
   min-height: 66px;
   display: flex;
@@ -80,7 +80,7 @@
 }
 
 .search-filter {
-  // border-bottom: 2px solid #f6f8fb;
+  // border-bottom: 2px solid var(--hh-surface);
 }
 
 .last-child-space {
@@ -108,7 +108,7 @@ ion-header {
   color: #000;
   overflow: hidden;
   padding: 5px 10px;
-  box-shadow: #f6f8fb 0px 5px;
+  box-shadow: var(--hh-surface) 0px 5px;
   border-radius: 10px;
   margin: 0px !important;
   width: 250px;

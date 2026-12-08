@@ -43,7 +43,7 @@
 
 // .hobby-list-single {
 //     padding: 10px 20px;
-//     background: #eef2f7;
+//     background: var(--hh-surface-2);
 //     min-height: 56px;
 //     display: flex;
 //     align-items: center;
@@ -59,8 +59,8 @@ ion-header {
 }
 
 .theme-btn{
-    border: 2px solid #f6f8fb;
-    box-shadow: #f6f8fb 0px 6px;
+    border: 2px solid var(--hh-surface);
+    box-shadow: var(--hh-surface) 0px 6px;
     border-radius: 10px;
     --border-radius: 10px;
     margin-bottom: 20px;
@@ -74,8 +74,8 @@ ion-header {
     --padding-end: 0;
 }
 .selectedSkillLevel{
-    border: 2px solid #01c8f8;
-    box-shadow: #01c8f8 0px 6px;
+    border: 2px solid var(--ion-color-primary);
+    box-shadow: var(--ion-color-primary) 0px 6px;
     border-radius: 10px;
     --border-radius: 10px;
     margin-bottom: 20px;

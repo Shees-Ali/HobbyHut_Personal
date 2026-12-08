@@ -44,13 +44,13 @@
 }
 
 .theme-color {
-  background: #01c8f8;
+  background: var(--ion-color-primary);
 }
 
 ion-item-options {
-  border-bottom-color: #f6f8fb;
+  border-bottom-color: var(--hh-surface);
   ion-item-option {
-    background: #f6f8fb;
+    background: var(--hh-surface);
   }
 }
 
@@ -62,7 +62,7 @@ ion-avatar {
 }
 
 ion-item {
-  border-bottom: 1px solid #f6f8fb;
+  border-bottom: 1px solid var(--hh-surface);
   min-height: 70px;
   ion-label {
     h2 {
@@ -78,7 +78,7 @@ ion-item {
 }
 .user-active {
   //  box-shadow: 0 0 0 2px var(--ion-color-gold), 0 0 0 2px var(--ion-color-primary);
-  border: 3px solid #009ae0;
+  border: 3px solid var(--hh-accent-deep);
   padding: 1px;
 }
 

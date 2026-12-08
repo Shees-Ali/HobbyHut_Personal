@@ -1,12 +1,17 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start" *ngIf="activeSection === 'account'" class="back-btn-bg">
-      <ion-button (click)="activeSection = 'notifications'" color="dark" text="">
-        <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
+      <ion-button
+        (click)="activeSection = 'notifications'"
+        color="dark"
+        text=""
+        aria-label="Back to settings"
+      >
+        <ion-icon slot="icon-only" name="chevron-back" aria-hidden="true"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title mode="ios"
-      >{{ activeSection === 'account' ? 'Account Settings' : 'Settings' }}</ion-title
+      >{{ activeSection === 'account' ? 'About & Account' : 'Settings' }}</ion-title
     >
   </ion-toolbar>
 </ion-header>
@@ -56,6 +61,24 @@
           <ion-toggle
             [ngModel]="pushNotificationSettings?.proGameRequest"
             (ionChange)="updateUserSettingsForProGameRequest($event)"
+          ></ion-toggle>
+        </ion-item>
+      </ion-list>
+      <ion-list class="form-list theme-card-settings">
+        <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
+          <ion-label class="ion-text-center">
+            <h1>Ready Now</h1>
+          </ion-label>
+        </ion-item>
+        <ion-item lines="none">
+          <ion-label class="ion-text-wrap c-label">
+            <h2>Notify my Top 5</h2>
+            <p>When I press the Ready Now timer</p>
+          </ion-label>
+          <ion-toggle
+            aria-label="Notify my Top 5 when I press the Ready Now timer"
+            [ngModel]="pushNotificationSettings?.timerToTop5Contacts"
+            (ionChange)="updateUserSettingsForTimerToTop5Contacts($event)"
           ></ion-toggle>
         </ion-item>
       </ion-list>
@@ -112,11 +135,15 @@
           </button>
         </div>
       </ion-list>
-      <ion-button class="signout-btn footer-btn" expand="block" (click)="displayFromContacts()">
+      <ion-button class="primary-btn footer-btn" expand="block" (click)="displayFromContacts()">
         Add Friends From Contacts
       </ion-button>
-      <ion-button class="delete-btn footer-btn" expand="block" (click)="activeSection = 'account'">
-        Account Settings
+      <ion-button
+        class="secondary-btn account-btn footer-btn"
+        expand="block"
+        (click)="activeSection = 'account'"
+      >
+        About &amp; Account
       </ion-button>
     </ng-container>
 
@@ -125,7 +152,7 @@
       <ion-row>
         <ion-col size="12">
           <div class="profile-image">
-            <img src="../../assets/images/palm-tree.png" />
+            <img src="../../assets/images/palm-tree.png" alt="" />
           </div>
         </ion-col>
         <ion-col size="12">
@@ -167,16 +194,20 @@
           </ion-row>
         </ion-col>
       </ion-row>
-      <ion-button class="signout-btn footer-btn" (click)="signOut()" expand="block">
+      <ion-button class="primary-btn signout-btn footer-btn" (click)="signOut()" expand="block">
         Sign Out
       </ion-button>
-      <ion-button
-        class="delete-btn footer-btn"
-        expand="block"
-        (click)="presentAlertMultipleButtons()"
-      >
-        Delete Account
-      </ion-button>
+      <div class="danger-zone">
+        <p class="danger-zone-note">Deleting your account removes your profile and chats for good.</p>
+        <ion-button
+          class="delete-btn footer-btn"
+          expand="block"
+          (click)="presentAlertMultipleButtons()"
+        >
+          <ion-icon slot="start" name="trash-outline" aria-hidden="true"></ion-icon>
+          Delete Account
+        </ion-button>
+      </div>
     </ng-container>
   </ion-content>
 </div>

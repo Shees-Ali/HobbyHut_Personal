@@ -44,8 +44,8 @@
     <p class="hint">Drag to reposition. Pinch or use the slider to zoom.</p>
 
     <div class="zoom-row">
-      <ion-button fill="clear" color="medium" [disabled]="!ready" (click)="zoomBy(-0.25)">
-        <ion-icon slot="icon-only" name="remove-outline"></ion-icon>
+      <ion-button fill="clear" color="medium" [disabled]="!ready" (click)="zoomBy(-0.25)" aria-label="Zoom out">
+        <ion-icon aria-hidden="true" slot="icon-only" name="remove-outline"></ion-icon>
       </ion-button>
       <ion-range
         min="1"
@@ -55,8 +55,8 @@
         [disabled]="!ready"
         (ionChange)="onZoomInput($event)"
       ></ion-range>
-      <ion-button fill="clear" color="medium" [disabled]="!ready" (click)="zoomBy(0.25)">
-        <ion-icon slot="icon-only" name="add-outline"></ion-icon>
+      <ion-button fill="clear" color="medium" [disabled]="!ready" (click)="zoomBy(0.25)" aria-label="Zoom in">
+        <ion-icon aria-hidden="true" slot="icon-only" name="add-outline"></ion-icon>
       </ion-button>
     </div>
   </div>

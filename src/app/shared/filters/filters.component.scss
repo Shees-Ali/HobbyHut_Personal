@@ -43,7 +43,7 @@
 
 .in-segment {
   border: 1px solid #cccccc;
-  font-size: 10px;
+  font-size: 12px;
   text-transform: capitalize;
   margin: 0 3px;
   border-radius: 2px;
@@ -72,7 +72,7 @@
 }
 
 .header {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
   padding: 10px 20px;
   min-height: 66px;
   display: flex;
@@ -91,7 +91,7 @@
 }
 
 .search-filter {
-  border-bottom: 2px solid #f6f8fb;
+  border-bottom: 2px solid var(--hh-surface);
 }
 
 .last-child-space {
@@ -128,7 +128,7 @@ ion-header {
   overflow: hidden;
   color: #000;
   padding: 5px 10px;
-  box-shadow: #f6f8fb 0px 5px;
+  box-shadow: var(--hh-surface) 0px 5px;
   border-radius: 10px;
   margin: 0px !important;
   width: 250px;

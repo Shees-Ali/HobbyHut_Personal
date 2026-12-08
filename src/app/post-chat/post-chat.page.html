@@ -2,7 +2,7 @@
   <ion-toolbar>
     <div mode="ios">
       <ion-buttons slot="start" class="back-btn-bg">
-        <ion-back-button color="dark" text="" defaultHref="tabs/messages"></ion-back-button>
+        <ion-back-button color="dark" text="" defaultHref="tabs/messages" aria-label="Back"></ion-back-button>
       </ion-buttons>
       <div class="post-date">
         <div class="time-and-date">
@@ -47,16 +47,16 @@
           <div class="image-post">
             <div class="admin">
               <div>
-                <img style="width: 25px; height: auto;" [src]="getSkillPhoto(post.data.userSkill)" />
+                <img style="width: 25px; height: auto;" [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
               </div>
               <ion-text>Admin</ion-text>
             </div>
             <div>
-              <ion-button color="light" *ngIf="isAdmin()" (click)="editPost()">
-                <ion-icon name="create-outline" slot="icon-only" class="edit-post-icon"></ion-icon>
+              <ion-button color="light" *ngIf="isAdmin()" (click)="editPost()" aria-label="Edit post">
+                <ion-icon aria-hidden="true" name="create-outline" slot="icon-only" class="edit-post-icon"></ion-icon>
               </ion-button>
-              <ion-button color="light" *ngIf="isAdmin()" (click)="deletePost()">
-                <ion-icon name="trash" slot="icon-only" class="edit-post-icon"></ion-icon>
+              <ion-button color="light" *ngIf="isAdmin()" (click)="deletePost()" aria-label="Delete post">
+                <ion-icon aria-hidden="true" name="trash" slot="icon-only" class="edit-post-icon"></ion-icon>
               </ion-button>
             </div>
           </div>
@@ -103,8 +103,8 @@
       <ion-item class="chat-input" lines="none">
         <ion-textarea [rows]="textareaRows$ | async" [formControl]="chatInput" placeholder="Write your message">
         </ion-textarea>
-        <ion-button type="submit" fill="clear">
-          <ion-icon name="send"></ion-icon>
+        <ion-button type="submit" fill="clear" aria-label="Send message">
+          <ion-icon aria-hidden="true" name="send"></ion-icon>
         </ion-button>
       </ion-item>
     </form>

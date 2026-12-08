@@ -4,8 +4,24 @@ import { ActivatedRoute, Params, Router } from '@angular/router';
 import { FormControl, Validators } from '@angular/forms';
 import { map, startWith, throttle, throttleTime, tap } from 'rxjs/operators';
 import { IonContent, Platform } from '@ionic/angular';
-import { Subscription } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import { Badge } from '@awesome-cordova-plugins/badge/ngx';
+import { Message } from '../core/core.model';
+
+/** One rendered chat bubble, with the grouping and labels worked out ahead of the template. */
+interface ChatRow {
+  message: Message;
+  mine: boolean;
+  /** "Today", "Yesterday" or a date, on the first message of each day. */
+  dayLabel?: string;
+  /** First bubble of a run from the same sender, so it gets more space above it. */
+  groupStart: boolean;
+  /** Show the time under the last bubble of a run, or before a gap of 5+ minutes. */
+  showTime: boolean;
+}
+
+/** Messages further apart than this start a new group. */
+const GROUP_GAP_MS = 5 * 60 * 1000;
 
 @Component({
   selector: 'app-chat',
@@ -18,7 +34,7 @@ export class ChatPage implements OnInit {
   private onResumeSubscription: Subscription;
   private onPauseSubscription: Subscription;
   messages = [];
-  messages$;
+  messages$: Observable<ChatRow[]>;
   flag: boolean = false;
   message: string = '';
   sign = '&#x270C;'
@@ -83,9 +99,9 @@ export class ChatPage implements OnInit {
     this.messages$ = this.coreFacade.fetchChatDetails(this.params.chatID).pipe(
       tap((chat: any) => {
         // console.log(chat)
-        this.messages = chat.messages;
+        this.messages = chat?.messages || [];
       }),
-      map((chat: any) => chat.messages),
+      map((chat: any) => this.toRows(chat?.messages || [])),
       tap(_ =>
         setTimeout(() => {
           this.content.scrollToBottom(300);
@@ -93,6 +109,59 @@ export class ChatPage implements OnInit {
       )
     );
   }
+  /** Groups consecutive messages by sender and adds day separators and times. */
+  private toRows(messages: Message[]): ChatRow[] {
+    const myId = this.coreFacade.user?.uid;
+    return messages.map((message, i) => {
+      const prev = messages[i - 1];
+      const next = messages[i + 1];
+      const newDay = !prev || !this.isSameDay(prev.timestamp, message.timestamp);
+      const groupStart =
+        newDay ||
+        prev.senderID !== message.senderID ||
+        message.timestamp - prev.timestamp > GROUP_GAP_MS;
+      const showTime =
+        !next ||
+        next.senderID !== message.senderID ||
+        !this.isSameDay(message.timestamp, next.timestamp) ||
+        next.timestamp - message.timestamp > GROUP_GAP_MS;
+      return {
+        message,
+        mine: message.senderID === myId,
+        dayLabel: newDay ? this.dayLabel(message.timestamp) : undefined,
+        groupStart,
+        showTime,
+      };
+    });
+  }
+
+  private isSameDay(a: number, b: number) {
+    return new Date(a).toDateString() === new Date(b).toDateString();
+  }
+
+  private dayLabel(timestamp: number) {
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (this.isSameDay(timestamp, today.getTime())) {
+      return 'Today';
+    }
+    if (this.isSameDay(timestamp, yesterday.getTime())) {
+      return 'Yesterday';
+    }
+    const sameYear = new Date(timestamp).getFullYear() === today.getFullYear();
+    return new Date(timestamp).toLocaleDateString(undefined, {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric',
+      year: sameYear ? undefined : 'numeric',
+    });
+  }
+
+  trackRow(_index: number, row: ChatRow) {
+    return `${row.message.timestamp}-${row.message.senderID}`;
+  }
+
   ionViewWillEnter() {
     this.coreFacade.updateLastLoginTime();
   }

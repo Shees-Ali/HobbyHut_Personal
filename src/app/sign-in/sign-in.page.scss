@@ -200,8 +200,8 @@ ion-app {
 }
 
 .theme-btn-blue {
-    --background: #5ac5f3;
-    --color: #fff;
+    --background: var(--hh-accent-sky);
+    --color: var(--hh-on-primary);
     --box-shadow: #5ac5f35e 0px 6px;
     --border-radius: 15px;
     height: 3em;

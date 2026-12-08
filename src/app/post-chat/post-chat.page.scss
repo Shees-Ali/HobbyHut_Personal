@@ -1,9 +1,9 @@
 :host {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
 }
 ion-header {
   ion-toolbar {
-    --background: #eef2f7;
+    --background: var(--hh-surface-2);
     .post-date {
       display: flex;
       align-items: flex-start;
@@ -26,7 +26,7 @@ ion-header {
         }
       }
       .time{
-        font-size: 10px;
+        font-size: 12px;
         text-align: center;
       }
     }
@@ -119,8 +119,8 @@ ion-header {
 .message-list {
   .theme-chat-wrapper {
     background: #fff;
-    border: 2px solid #f6f8fb;
-    box-shadow: #f6f8fb 0px 4px;
+    border: 2px solid var(--hh-surface);
+    box-shadow: var(--hh-surface) 0px 4px;
     border-radius: 12px;
     overflow: hidden;
     margin-bottom: 10px;
@@ -138,18 +138,18 @@ ion-header {
 .user-message {
   --color: #fff !important;
   align-self: flex-end;
-  box-shadow: #dbeafb 0px 4px !important;
-  border: 2px solid #dbeafb !important;
+  box-shadow: var(--hh-surface-3) 0px 4px !important;
+  border: 2px solid var(--hh-surface-3) !important;
   ion-label {
     --color: #fff !important;
   }
 }
 .ion-color-medium {
-  --ion-color-base: #eef2f7 !important;
+  --ion-color-base: var(--hh-surface-2) !important;
   --ion-color-base-rgb: var(--ion-color-medium-rgb, 146, 148, 156) !important;
   --ion-color-contrast: #000 !important;
-  --ion-color-shade: #eef2f7 !important;
-  --ion-color-tint: #eef2f7 !important;
+  --ion-color-shade: var(--hh-surface-2) !important;
+  --ion-color-tint: var(--hh-surface-2) !important;
 }
 
 ion-footer {
@@ -168,15 +168,15 @@ ion-footer {
   margin-bottom: 10px;
   span {
     background: #3880ff;
-    border: 2px solid #f6f8fb;
-    box-shadow: #f6f8fb 0px 4px;
+    border: 2px solid var(--hh-surface);
+    box-shadow: var(--hh-surface) 0px 4px;
     border-radius: 12px;
     overflow: hidden;
     color: #fff;
     color: #fff !important;
     align-self: flex-end;
-    box-shadow: #dbeafb 0px 4px !important;
-    border: 2px solid #dbeafb !important;
+    box-shadow: var(--hh-surface-3) 0px 4px !important;
+    border: 2px solid var(--hh-surface-3) !important;
     padding: 7px 12px;
   }
   img {

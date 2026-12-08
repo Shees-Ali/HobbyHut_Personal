@@ -71,6 +71,19 @@
     --ion-color-bronze: #cc7e33;
     --ion-color-silver: #bfbfbf;
     --ion-color-gold: #fed903;
+    /** HobbyHut palette: use these instead of hard-coded hex values **/
+    /* Brand cyan stays --ion-color-primary (#01c8f8). It is too light for white text (2:1), */
+    /* so put --hh-on-primary text on it, and use --hh-primary-strong for blue text on white. */
+    --hh-on-primary: #0b2533; /* text/icons on brand cyan, 9.6:1 */
+    --hh-primary-strong: #0077a8; /* brand blue for text/icons on white, 5:1 */
+    --hh-accent-sky: #5ac5f3;
+    --hh-accent-deep: #009ae0;
+    --hh-surface: #f6f8fb; /* card borders, soft shadows */
+    --hh-surface-2: #eef2f7; /* page background, received chat bubbles */
+    --hh-surface-3: #dbeafb; /* sent chat bubble outline */
+    --hh-text-muted: #5f6672; /* secondary text on white, 5.9:1 */
+    --hh-danger-text: #c62828; /* destructive text/outline on white, 5.6:1 */
+    --hh-danger-surface: #fdecec;
     /** fonts **/
     --ion-font-family: 'Roboto', sans-serif !important;
 }

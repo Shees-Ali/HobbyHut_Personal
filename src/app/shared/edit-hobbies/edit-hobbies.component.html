@@ -1,8 +1,8 @@
 <ion-header>
     <ion-toolbar>
         <ion-buttons slot="start">
-            <ion-button color="dark" (click)="dismiss()">
-                <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+            <ion-button color="dark" (click)="dismiss()" aria-label="Close">
+                <ion-icon aria-hidden="true" slot="icon-only" name="close-sharp"></ion-icon>
             </ion-button>
         </ion-buttons>
         <ion-title>Add / Remove</ion-title>
@@ -24,25 +24,25 @@
 
                 <div class="btn-group">
                     <ion-button fill="clear" class="theme-btn" [ngClass]="{'selectedSkillLevel':hobby?.skillLevel?.skillLevel==SkillLevel.BEGINNER }" 
-                    (click)="onSkillLevelChanged(SkillLevel.BEGINNER, hobby)">
+                    (click)="onSkillLevelChanged(SkillLevel.BEGINNER, hobby)" aria-label="Beginner">
                         <div class="theme-card-wrapper c-theme-card-wrapper ">
                             <div class="skill-icon-wrapper skill-icon-beginner"></div>
                         </div>
                     </ion-button>
                     <ion-button fill="clear" class="theme-btn"  [ngClass]="{'selectedSkillLevel':hobby?.skillLevel?.skillLevel==SkillLevel.INTERMEDIATE }" 
-                    (click)="onSkillLevelChanged(SkillLevel.INTERMEDIATE, hobby)">
+                    (click)="onSkillLevelChanged(SkillLevel.INTERMEDIATE, hobby)" aria-label="Intermediate">
                         <div class="theme-card-wrapper c-theme-card-wrapper ">
                             <div class="skill-icon-wrapper skill-icon-intermediate"></div>
                         </div>
                     </ion-button>
                     <ion-button fill="clear" class="theme-btn" [ngClass]="{'selectedSkillLevel':hobby?.skillLevel?.skillLevel==SkillLevel.ADVANCED }"  
-                    (click)="onSkillLevelChanged(SkillLevel.ADVANCED, hobby)">
+                    (click)="onSkillLevelChanged(SkillLevel.ADVANCED, hobby)" aria-label="Advanced">
                         <div class="theme-card-wrapper c-theme-card-wrapper ">
                             <div class="skill-icon-wrapper skill-icon-advanced"></div>
                         </div>
                     </ion-button>
                     <ion-button fill="clear" class="theme-btn"  [ngClass]="{'selectedSkillLevel':hobby?.skillLevel?.skillLevel==SkillLevel.PRO }"  
-                    (click)="onSkillLevelChanged(SkillLevel.PRO, hobby)">
+                    (click)="onSkillLevelChanged(SkillLevel.PRO, hobby)" aria-label="Pro">
                         <div class="theme-card-wrapper c-theme-card-wrapper ">
                             <div class="skill-icon-wrapper skill-icon-pro"></div>
                         </div>

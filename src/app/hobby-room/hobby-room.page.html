@@ -2,8 +2,8 @@
   <ion-header>
     <ion-toolbar>
       <ion-buttons slot="start" class="back-btn-bg">
-        <ion-button (click)="pop()" color="dark" text="">
-          <ion-icon slot="icon-only" name="chevron-back"></ion-icon>
+        <ion-button (click)="pop()" color="dark" text="" aria-label="Back">
+          <ion-icon aria-hidden="true" slot="icon-only" name="chevron-back"></ion-icon>
         </ion-button>
       </ion-buttons>
       <ion-title class="title-font">
@@ -131,8 +131,7 @@
                       <div class="skill-img">
                         <img
                           style="width: 25px; height: auto; min-width: 25px"
-                          [src]="getSkillPhoto(post.data.userSkill)"
-                        />
+                          [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
                       </div>
                     </div>
                     <div class="card-date">
@@ -145,7 +144,7 @@
                   </div>
                   <div class="post-blog-1">
                     <!-- <div>
-                                            <img style="width: 25px; height: auto;min-width: 25px;" [src]="getSkillPhoto(post.data.userSkill)" />
+                                            <img style="width: 25px; height: auto;min-width: 25px;" [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
                                         </div> -->
                     <div class="title">
                       <div
@@ -169,7 +168,7 @@
                     </div>
                     <div class="comment-number">
                       <div class="count-message">{{post.data.messageCount}}</div>
-                      <img src="../../assets/icon/speach-mark.png" />
+                      <img src="../../assets/icon/speach-mark.png" alt="" />
                     </div>
                   </div>
                 </div>

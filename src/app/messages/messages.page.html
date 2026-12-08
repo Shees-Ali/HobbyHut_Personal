@@ -1,23 +1,35 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons class="ion-padding-start" slot="start">
-      <div class="toolbar-button" (click)="displaySearchFriends()">
+      <div
+        class="toolbar-button"
+        role="button"
+        tabindex="0"
+        aria-label="Add friends"
+        (click)="displaySearchFriends()"
+        (keydown.enter)="displaySearchFriends()"
+      >
         <img
           class="no-bg-img"
           src="../../assets/icon/add_friend.png"
-          style="width: 30px; padding-bottom: 4px"
-        />
+          style="width: 30px; padding-bottom: 4px" alt="" />
         <div class="request-text">Add</div>
       </div>
     </ion-buttons>
     <ion-title mode="ios">Contacts</ion-title>
     <ion-buttons class="ion-padding-end" slot="end">
-      <div class="toolbar-button" (click)="displayRequests()">
+      <div
+        class="toolbar-button"
+        role="button"
+        tabindex="0"
+        [attr.aria-label]="'Friend requests' + (unreadRequest.length ? ', ' + unreadRequest.length + ' new' : '')"
+        (click)="displayRequests()"
+        (keydown.enter)="displayRequests()"
+      >
         <img
           class="no-bg-img"
           src="../../assets/icon/request_icon.png"
-          style="width: 30px; padding-bottom: 4px"
-        />
+          style="width: 30px; padding-bottom: 4px" alt="" />
         <div class="request-text">Requests</div>
         <ion-badge class="unread-count" *ngIf="unreadRequest.length > 0 " color="primary">
           <span>{{unreadRequest.length}}</span>
@@ -54,8 +66,20 @@
       [ngStyle]="{paddingLeft:messageLength<10?'5px':'30px'}"
     >
       <div class="main-wrapper">
-        <ng-container *ngIf="isLoading && messages.length == 0"> Loading Chat... </ng-container>
-        <ng-container *ngIf="isUpdatingTopFive"> Updating Top Five... </ng-container>
+        <div
+          *ngIf="(isLoading && messages.length == 0) || isUpdatingTopFive"
+          class="list-skeleton"
+          role="status"
+          [attr.aria-label]="isUpdatingTopFive ? 'Updating Top 5' : 'Loading chats'"
+        >
+          <div class="skeleton-row" *ngFor="let row of [0, 1, 2, 3, 4]">
+            <ion-skeleton-text animated class="skeleton-avatar"></ion-skeleton-text>
+            <div class="skeleton-lines">
+              <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
+              <ion-skeleton-text animated style="width: 75%"></ion-skeleton-text>
+            </div>
+          </div>
+        </div>
         <ng-container *ngIf="!isLoading && !isUpdatingTopFive">
           <div class="theme-card-wrapper">
             <!-- Placeholder items -->
@@ -72,14 +96,6 @@
                 (removeTopFive)="handleRemoveFromTopFive($event)"
               ></app-chat-item>
             </ng-container>
-
-            <div class="footnote">
-                <p>Notify my Top 5 when Ready Now Timer Pressed</p>
-              <ion-toggle
-                [ngModel]="pushNotificationSettings?.timerToTop5Contacts"
-                (ionChange)="updateUserSettingsForTimerToTop5Contacts($event)"
-              ></ion-toggle>
-            </div>
           </div>
 
           <!-- Regular Messages -->
@@ -104,9 +120,20 @@
     <!-- GROUP MESSAGES -->
     <ion-list class="message-list" *ngIf="isDisplayGroups">
       <div class="theme-card-wrapper">
-        <ng-container *ngIf="isLoadingPostMessage && postMessage.length == 0">
-          Loading Chat..
-        </ng-container>
+        <div
+          *ngIf="isLoadingPostMessage && postMessage.length == 0"
+          class="list-skeleton"
+          role="status"
+          aria-label="Loading group chats"
+        >
+          <div class="skeleton-row" *ngFor="let row of [0, 1, 2]">
+            <ion-skeleton-text animated class="skeleton-avatar"></ion-skeleton-text>
+            <div class="skeleton-lines">
+              <ion-skeleton-text animated style="width: 45%"></ion-skeleton-text>
+              <ion-skeleton-text animated style="width: 75%"></ion-skeleton-text>
+            </div>
+          </div>
+        </div>
         <ng-container *ngFor="let message of postMessage">
           <ion-item-group class="message-preview" button detail="false">
             <ion-item-sliding>
@@ -152,9 +179,9 @@
             </ion-item-sliding>
           </ion-item-group>
         </ng-container>
-        <ng-container *ngIf="!isLoadingPostMessage && postMessage.length == 0">
-          No Groups chat are available.
-        </ng-container>
+        <p class="list-empty" *ngIf="!isLoadingPostMessage && postMessage.length == 0">
+          No group chats yet. Join a post in a hobby room to start one.
+        </p>
       </div>
     </ion-list>
   </ion-content>

@@ -208,6 +208,11 @@ export class SettingsPage implements OnInit {
     this.updateUserpushNotificationSettings();
   }
 
+  updateUserSettingsForTimerToTop5Contacts($event) {
+    this.pushNotificationSettings.timerToTop5Contacts = $event.detail.checked;
+    this.updateUserpushNotificationSettings();
+  }
+
   updateUserSettingsForProGameRequest($event) {
     this.pushNotificationSettings.proGameRequest = $event.detail.checked;
     this.updateUserpushNotificationSettings();

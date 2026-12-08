@@ -1,14 +1,14 @@
 <ion-header>
   <ion-toolbar>
     <ion-buttons slot="start">
-      <ion-button color="dark" (click)="dismiss()">
-        <ion-icon slot="icon-only" name="close-sharp"></ion-icon>
+      <ion-button color="dark" (click)="dismiss()" aria-label="Close">
+        <ion-icon aria-hidden="true" slot="icon-only" name="close-sharp"></ion-icon>
       </ion-button>
     </ion-buttons>
     <ion-title>Add Friends</ion-title>
     <ion-buttons slot="end">
-      <ion-button color="dark" (click)="refreshContacts()">
-        <ion-icon slot="icon-only" name="refresh-sharp"></ion-icon>
+      <ion-button color="dark" (click)="refreshContacts()" aria-label="Refresh contacts">
+        <ion-icon aria-hidden="true" slot="icon-only" name="refresh-sharp"></ion-icon>
       </ion-button>
     </ion-buttons>
   </ion-toolbar>

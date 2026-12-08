@@ -45,14 +45,14 @@
 @mixin c-ion-segment {
   ion-segment {
     --background: transparent;
-    border: 2px solid #f6f8fb;
-    box-shadow: #f6f8fb 0px 6px;
+    border: 2px solid var(--hh-surface);
+    box-shadow: var(--hh-surface) 0px 6px;
     padding: 2px;
     border-radius: 10px;
     .segment-button-checked {
-      --background: #5ac5f3;
-      background: #5ac5f3;
-      color: #fff;
+      --background: var(--hh-accent-sky);
+      background: var(--hh-accent-sky);
+      color: var(--hh-on-primary);
       --indicator-color: transparent;
       min-height: 40px;
       font-size: 16px;
@@ -183,8 +183,8 @@ ion-tab-bar {
 // common-card
 .theme-card-wrapper {
   background: #fff;
-  border: 2px solid #f6f8fb;
-  box-shadow: #f6f8fb 0px 10px;
+  border: 2px solid var(--hh-surface);
+  box-shadow: var(--hh-surface) 0px 10px;
   border-radius: 12px;
   overflow: hidden;
 }
@@ -265,8 +265,8 @@ ion-tab-bar {
       padding: 10px;
       .alert-button {
         background: #fff;
-        border: 2px solid #f6f8fb;
-        box-shadow: #f6f8fb 0px 4px;
+        border: 2px solid var(--hh-surface);
+        box-shadow: var(--hh-surface) 0px 4px;
         border-radius: 12px;
         overflow: hidden;
       }
@@ -312,8 +312,8 @@ app-edit-hobbies {
   ui-skill-level {
     .theme-card-wrapper {
       background: #fff;
-      border: 2px solid #f6f8fb;
-      box-shadow: #f6f8fb 0px 4px;
+      border: 2px solid var(--hh-surface);
+      box-shadow: var(--hh-surface) 0px 4px;
       border-radius: 6px;
       overflow: hidden;
       padding: 6px !important;

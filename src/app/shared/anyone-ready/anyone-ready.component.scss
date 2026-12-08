@@ -1,9 +1,9 @@
 :host {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
 }
 
 .anyone-ready-content {
-  --background: #eef2f7;
+  --background: var(--hh-surface-2);
 }
 
 .members-list {
@@ -33,7 +33,7 @@
 }
 
 .members-card-active .card_content {
-  border: 3px solid #009ae0;
+  border: 3px solid var(--hh-accent-deep);
   padding: 3px;
   border-radius: 15px;
 }
@@ -123,14 +123,14 @@
 
   .members-card-title {
     font-size: 18px;
-    color: #009ae0;
+    color: var(--hh-accent-deep);
     font-weight: 600;
     margin: 0;
   }
 
   .hobby-name {
     font-size: 14px;
-    color: #009ae0;
+    color: var(--hh-accent-deep);
     margin: 4px 0 0;
     font-weight: 500;
   }

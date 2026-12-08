@@ -44,7 +44,6 @@ export class MessagesPage implements OnInit, OnDestroy {
   unreadGroupMessage: any = 0;
   isUpdatingTopFive: boolean = false;
   currentUserId: string;
-  pushNotificationSettings: any;
   constructor(
     private emailComposer: EmailComposer,
     private router: Router,
@@ -59,7 +58,6 @@ export class MessagesPage implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.isLoading = true;
-    this.getPushNotificationSettings();
     this.getUnreadMessagesCount();
     this.getUnreadGroupMessage();
 
@@ -157,26 +155,6 @@ export class MessagesPage implements OnInit, OnDestroy {
         () => resolve(stored),
       );
     });
-  }
-
-  getPushNotificationSettings() {
-    const user = this.coreFacade.user;
-    if (user && user.pushNotificationSettings) {
-      this.pushNotificationSettings = {
-        timerFromTop20Contacts: user.pushNotificationSettings.timerFromTop20Contacts,
-        timerToTop5Contacts: user.pushNotificationSettings.timerToTop5Contacts,
-      };
-    } else {
-      this.pushNotificationSettings = {
-        timerFromTop20Contacts: true,
-        timerToTop5Contacts: true,
-      };
-    }
-  }
-
-  updateUserSettingsForTimerToTop5Contacts($event) {
-    this.pushNotificationSettings.timerToTop5Contacts = $event.detail.checked;
-    this.coreFacade.updateUserpushNotificationSettings(this.pushNotificationSettings);
   }
 
   ionViewDidEnter() {

@@ -1,7 +1,7 @@
 @import '../../global.scss';
 
 :host {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
 }
 
 // header-set
@@ -177,7 +177,7 @@ ion-header {
 }
 
 .members-card-active .card_content {
-  border: 3px solid #009ae0;
+  border: 3px solid var(--hh-accent-deep);
   padding: 3px;
   border-radius: 15px;
 }
@@ -415,7 +415,7 @@ ion-header {
   padding: 10px 10px;
   .members-card-title {
     font-size: 18px;
-    color: #009ae0;
+    color: var(--hh-accent-deep);
     font-weight: 600;
     margin: 0;
   }
@@ -433,7 +433,7 @@ ion-header {
   align-items: center;
 }
 .cust-search-setting {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   padding-top: 6px;
 }

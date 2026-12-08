@@ -1,6 +1,6 @@
 .message {
     border-radius: 16px;
-    margin-top: 12px;
+    margin-top: 3px;
     align-self: flex-start;
     flex: 0 1 65%;
     max-width: 65%;
@@ -12,13 +12,81 @@
     margin-left: 8px;
 }
 
+.message.group-start {
+    margin-top: 12px;
+}
+
+// Dark text on brand cyan: white on var(--ion-color-primary) is only 2:1.
 .user-message {
-    --color: #fff !important;
+    --color: var(--hh-on-primary) !important;
     align-self: flex-end;
-    box-shadow: #dbeafb 0px 4px !important;
-    border: 2px solid #dbeafb !important;
+    box-shadow: var(--hh-surface-3) 0px 4px !important;
+    border: 2px solid var(--hh-surface-3) !important;
     ion-label {
-        --color: #fff !important;
+        --color: var(--hh-on-primary) !important;
+        color: var(--hh-on-primary);
+    }
+}
+
+.message-time {
+    align-self: flex-start;
+    margin: 2px 6px 0;
+    font-size: 12px;
+    color: var(--hh-text-muted);
+    &.mine {
+        align-self: flex-end;
+    }
+}
+
+.day-separator {
+    align-self: center;
+    margin: 16px 0 4px;
+    span {
+        display: inline-block;
+        padding: 3px 12px;
+        border-radius: 12px;
+        background: var(--hh-surface-2);
+        color: var(--hh-text-muted);
+        font-size: 12px;
+        font-weight: 500;
+    }
+}
+
+.chat-empty {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+    .chat-empty-title {
+        margin: 0 0 6px;
+        font-size: 18px;
+        font-weight: 600;
+    }
+    .chat-empty-text {
+        margin: 0;
+        color: var(--hh-text-muted);
+        font-size: 15px;
+    }
+}
+
+.chat-skeleton {
+    display: flex;
+    flex-direction: column;
+    padding: 8px 0;
+    .bubble {
+        width: 60%;
+        height: 36px;
+        border-radius: 16px;
+        margin-top: 12px;
+        &.short {
+            width: 40%;
+        }
+        &.mine {
+            align-self: flex-end;
+        }
     }
 }
 
@@ -44,7 +112,7 @@
 }
 
 :host {
-    background: #eef2f7;
+    background: var(--hh-surface-2);
 }
 
 // header-set 
@@ -115,14 +183,20 @@ ion-footer {
 }
 
 .chat-option {
-    background: #01c8f8 !important;
-    color: #fff !important;
+    background: var(--ion-color-primary) !important;
+    color: var(--hh-on-primary) !important;
     text-align: center;
-    height: 33px;
-    a {
+    height: 40px;
+    .quick-reply {
+        width: 100%;
+        height: 100%;
+        padding: 0 4px;
+        border: none;
         background-color: transparent;
-        color: #fff;
+        color: var(--hh-on-primary);
+        font-family: inherit;
         font-size: 14px;
+        font-weight: 500;
     }
     .line {
         border-right: 1px solid #ddd;
@@ -141,8 +215,8 @@ ion-footer {
 .message-list {
     .theme-chat-wrapper {
         background: #fff;
-        border: 2px solid #f6f8fb;
-        box-shadow: #f6f8fb 0px 4px;
+        border: 2px solid var(--hh-surface);
+        box-shadow: var(--hh-surface) 0px 4px;
         border-radius: 12px;
         overflow: hidden;
         margin-bottom: 10px;
@@ -150,9 +224,9 @@ ion-footer {
 }
 
 .ion-color-medium {
-    --ion-color-base: #eef2f7 !important;
+    --ion-color-base: var(--hh-surface-2) !important;
     --ion-color-base-rgb: var(--ion-color-medium-rgb, 146, 148, 156) !important;
     --ion-color-contrast: #000 !important;
-    --ion-color-shade: #eef2f7 !important;
-    --ion-color-tint: #eef2f7 !important;
+    --ion-color-shade: var(--hh-surface-2) !important;
+    --ion-color-tint: var(--hh-surface-2) !important;
 }

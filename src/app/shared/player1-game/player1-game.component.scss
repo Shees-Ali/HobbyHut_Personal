@@ -1,5 +1,5 @@
 :host {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
 }
 
 * {
@@ -185,7 +185,7 @@ ion-toolbar {
       content: '';
       position: absolute;
       inset: 0;
-      background: #5ac5f3;
+      background: var(--hh-accent-sky);
       border-radius: 50%;
       animation-name: pulse;
       animation-duration: 2s;
@@ -199,7 +199,7 @@ ion-toolbar {
       content: '';
       position: absolute;
       inset: 0;
-      background: #5ac5f3;
+      background: var(--hh-accent-sky);
       border-radius: 50%;
       animation-name: pulse;
       animation-duration: 2s;
@@ -272,8 +272,8 @@ ion-footer {
   --color: #000;
   --border-radius: 12px !important;
   font-size: 20px;
-  --border-color: #f6f8fb;
-  --box-shadow: #f6f8fb 0px 6px;
+  --border-color: var(--hh-surface);
+  --box-shadow: var(--hh-surface) 0px 6px;
   width: 100%;
   --border-width: 2px;
   --border-style: solid;
@@ -281,8 +281,8 @@ ion-footer {
 }
 
 .theme-btn-wrapper {
-  --background: #01c8f8;
-  --color: #fff;
+  --background: var(--ion-color-primary);
+  --color: var(--hh-on-primary);
   --border-radius: 12px !important;
   font-size: 20px;
   --border-color: #def3fd;
@@ -332,7 +332,7 @@ ion-footer {
   font-weight: 600;
   margin: 0;
   padding: 0;
-  background: #eef2f7;
+  background: var(--hh-surface-2);
   padding: 10px 20px;
   min-height: 66px;
   display: flex;
@@ -341,7 +341,7 @@ ion-footer {
 }
 
 .timer-img-bg {
-  background: #01c8f8 !important;
+  background: var(--ion-color-primary) !important;
   position: absolute !important;
   bottom: 32px !important;
   height: 73px !important;
@@ -352,7 +352,7 @@ ion-footer {
 }
 
 .c-bg-timer-wrapper {
-  background: #01c8f8 !important;
+  background: var(--ion-color-primary) !important;
   position: absolute !important;
   bottom: 32px !important;
   height: 73px !important;

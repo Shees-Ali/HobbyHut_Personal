@@ -43,8 +43,8 @@ ion-content {
 }
 
 .footer-btn {
-  border: 2px solid #f6f8fb;
-  box-shadow: #f6f8fb 0px 6px;
+  border: 2px solid var(--hh-surface);
+  box-shadow: var(--hh-surface) 0px 6px;
   border-radius: 15px;
   --border-radius: 20px;
   margin-bottom: 20px;
@@ -52,7 +52,7 @@ ion-content {
   font-size: 18px;
   font-weight: 600;
   --background: #fff;
-  color: #01c8f8;
+  color: var(--ion-color-primary);
 }
 
 ion-datetime-button::part(native) {
@@ -80,5 +80,5 @@ ion-datetime-button::part(native) {
 }
 
 .footer-btn ion-spinner {
-  color: #01c8f8;
+  color: var(--ion-color-primary);
 }

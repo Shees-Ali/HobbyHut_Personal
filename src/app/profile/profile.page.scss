@@ -37,7 +37,7 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  background: #eef2f7;
+  background: var(--hh-surface-2);
   padding: 10px 20px;
   min-height: 66px;
 }
@@ -68,7 +68,7 @@
 }
 
 .activeHobby {
-  border: 2px solid #009ae0;
+  border: 2px solid var(--hh-accent-deep);
   padding: 2px;
 }
 
@@ -79,9 +79,9 @@
 }
 
 .selectedHobby {
-  border: 2px solid #5ac5f3;
-  background: #5ac5f3;
-  color: #fff;
+  border: 2px solid var(--hh-accent-sky);
+  background: var(--hh-accent-sky);
+  color: var(--hh-on-primary);
 }
 
 .profile-form {
@@ -93,7 +93,7 @@
   font-weight: 600;
   margin: 0;
   padding: 0;
-  background: #eef2f7;
+  background: var(--hh-surface-2);
   padding: 10px 20px;
   min-height: 66px;
   display: flex;
@@ -137,7 +137,7 @@
 
     &::placeholder {
       padding-left: 3px;
-      font-size: 10px !important;
+      font-size: 12px !important;
     }
   }
 }
@@ -352,8 +352,8 @@ ion-content {
       --border-radius: 12px !important;
       height: 4em;
       font-size: 12px;
-      --border-color: #f6f8fb;
-      --box-shadow: #f6f8fb 0px 6px;
+      --border-color: var(--hh-surface);
+      --box-shadow: var(--hh-surface) 0px 6px;
       width: 100%;
       --border-width: 2px;
       --border-style: solid;
@@ -372,7 +372,7 @@ ion-content {
 }
 
 .bottom-line {
-  border-bottom: 1px solid #f6f8fb;
+  border-bottom: 1px solid var(--hh-surface);
 }
 
 .record-book-content-winner {

@@ -1,6 +1,6 @@
 @import '../../global.scss';
 :host {
-  background: #eef2f7;
+  background: var(--hh-surface-2);
 }
 
 // header-set
@@ -148,7 +148,7 @@ img {
 
 .user-active {
   //  box-shadow: 0 0 0 2px var(--ion-color-gold), 0 0 0 2px var(--ion-color-primary);
-  border: 3px solid #009ae0;
+  border: 3px solid var(--hh-accent-deep);
   padding: 1px;
 }
 
@@ -233,13 +233,13 @@ img {
 }
 
 .theme-color {
-  background: #01c8f8;
+  background: var(--ion-color-primary);
 }
 
 ion-item-options {
-  border-bottom-color: #f6f8fb;
+  border-bottom-color: var(--hh-surface);
   ion-item-option {
-    background: #f6f8fb;
+    background: var(--hh-surface);
   }
 }
 
@@ -250,7 +250,7 @@ ion-avatar {
 }
 
 ion-item {
-  border-bottom: 1px solid #f6f8fb;
+  border-bottom: 1px solid var(--hh-surface);
   min-height: 55px;
   ion-label {
     h2 {
@@ -370,32 +370,34 @@ ion-item {
   font-weight: 500;
 }
 
-.footnote {
-  font-size: 12px;
-  color: #999;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
+.list-skeleton {
   width: 100%;
-  padding: 0 12px 0 6px;
-  margin-bottom: 4px;
+  padding: 4px 8px;
 }
 
-.footnote p {
-  margin: 0;
-  flex: 1;
-  padding-right: 8px;
-  line-height: 1.25;
+.skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
 }
 
-.footnote ion-toggle {
-  --handle-width: 18px;
-  --handle-height: 18px;
-  width: 36px;
-  height: 24px;
+.skeleton-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
   flex: 0 0 auto;
-  margin-right: 0px;
+}
+
+.skeleton-lines {
+  flex: 1;
+}
+
+.list-empty {
+  margin: 24px 16px;
+  text-align: center;
+  color: var(--hh-text-muted);
+  font-size: 15px;
 }
 .placeholder-text {
   margin: 0;

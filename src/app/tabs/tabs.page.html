@@ -1,4 +1,11 @@
-<div class="location-overlay" (click)="enableLocation()" *ngIf="(locationActive$ | async) == false">
+<div
+  class="location-overlay"
+  role="button"
+  tabindex="0"
+  (click)="enableLocation()"
+  (keydown.enter)="enableLocation()"
+  *ngIf="(locationActive$ | async) == false"
+>
   <span>Please turn on location services.</span>
   <div>
     <div class="arrow-right"></div>
@@ -19,7 +26,7 @@
       <ion-label>Profile</ion-label>
     </ion-tab-button>
 
-    <ion-tab-button tab=""> </ion-tab-button>
+    <ion-tab-button tab="" disabled aria-hidden="true" tabindex="-1"> </ion-tab-button>
 
     <ion-tab-button tab="messages">
       <ion-badge class="unread-count" *ngIf="unreadCount > 0 || unreadCountPost >0" color="primary">

@@ -1,5 +1,7 @@
+// Room below the last button so it can scroll clear of the floating Ready Now timer.
 :host {
-    background: #eef2f7;
+    --hh-timer-clearance: 80px;
+    background: var(--hh-surface-2);
 }
 
 // header-set 
@@ -23,17 +25,32 @@ ion-header {
     padding: 16px;
 }
 
+// Padding (not a margin on the last button) so the space reliably counts in the scroll height.
 ion-content {
     --background: transparent;
+    --padding-bottom: var(--hh-timer-clearance);
 }
 
 .signout-btn {
     margin-top: auto;
 }
 
-.delete-btn {
-    margin-bottom: 60px;
+.account-btn {
+    margin-bottom: 0;
     margin-top: 8px;
+}
+
+.danger-zone {
+    margin: 32px 0 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--hh-surface-2);
+}
+
+.danger-zone-note {
+    margin: 0 4px 8px;
+    font-size: 13px;
+    text-align: center;
+    color: var(--hh-text-muted);
 }
 
 .theme-card-settings {
@@ -42,12 +59,12 @@ ion-content {
         --padding-start: 0px;
         --inner-padding-start: 20px;
         --inner-padding-end: 20px;
-        --border-color: #f6f8fb;
+        --border-color: var(--hh-surface);
     }
 }
 
 .card-box-heading {
-    background: #eef2f7;
+    background: var(--hh-surface-2);
     padding: 10px 20px;
     --background: transparent !important;
     --inner-padding-start: 0px;
@@ -103,7 +120,7 @@ ion-content {
     aspect-ratio: 1 / 1;
     border-radius: 16px;
     overflow: hidden;
-    background: #eef2f7;
+    background: var(--hh-surface-2);
 
     img {
         width: 100%;
@@ -124,7 +141,7 @@ ion-content {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #01c8f8;
+    background: var(--ion-color-primary);
     color: #fff;
     font-size: 15px;
     box-shadow: rgb(0 0 0 / 25%) 0px 2px 6px;
@@ -168,8 +185,8 @@ ion-content {
 }
 
 .footer-btn {
-    border: 2px solid #f6f8fb;
-    box-shadow: #f6f8fb 0px 10px;
+    border: 2px solid var(--hh-surface);
+    box-shadow: var(--hh-surface) 0px 10px;
     border-radius: 20px;
     --border-radius: 20px;
     margin-bottom: 20px;
@@ -180,19 +197,28 @@ ion-content {
         height: 2.6em;
         border-radius: 15px;
         --border-radius: 15px;
-        box-shadow: #f6f8fb 0px 6px;
+        box-shadow: var(--hh-surface) 0px 6px;
         font-size: 18px;
     }
 }
 
-.signout-btn {
+.primary-btn {
     --background: #fff;
-    color: #01c8f8;
+    color: var(--hh-primary-strong);
 }
 
-.delete-btn {
-    --background: #eef2f7;
+.secondary-btn {
+    --background: var(--hh-surface-2);
     color: #000;
+}
+
+// Destructive: red text and outline on white, so it reads as dangerous and stays legible.
+.delete-btn {
+    --background: #fff;
+    --background-activated: var(--hh-danger-surface);
+    border-color: var(--hh-danger-text);
+    color: var(--hh-danger-text);
+    box-shadow: none !important;
 }
 
 .profile-image {
@@ -208,7 +234,7 @@ ion-content {
 }
 
 .text-light {
-    color: #bbb;
+    color: var(--hh-text-muted);
 }
 
 .text-big {

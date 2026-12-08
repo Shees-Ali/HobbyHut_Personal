@@ -27,7 +27,7 @@
 
 ion-toolbar {
   --padding-bottom: 0px;
-  border-bottom: 2px solid #5ac5f3;
+  border-bottom: 2px solid var(--hh-accent-sky);
 }
 
 .toolbar-space {
@@ -106,7 +106,7 @@ ion-content {
   flex-direction: column;
 }
 .cust-search-setting {
-  font-size: 11px;
+  font-size: 12px;
   font-weight: bold;
   padding-top: 6px;
 }

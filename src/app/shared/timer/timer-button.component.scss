@@ -38,7 +38,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: #5ac5f3;
+    background: var(--hh-accent-sky);
     border-radius: 50%;
     animation-name: pulse;
     animation-duration: 2s;
@@ -51,7 +51,7 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: #5ac5f3;
+    background: var(--hh-accent-sky);
     border-radius: 50%;
     animation-name: pulse;
     animation-duration: 2s;

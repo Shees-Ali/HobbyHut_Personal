@@ -11,7 +11,7 @@
       <ion-buttons slot="end">
         <ion-button color="dark" (click)="openFilters()" style="height: auto">
           <div class="cust-inner-button">
-            <img src="../../assets/icon/search_add.svg" style="height: 30px" />
+            <img src="../../assets/icon/search_add.svg" style="height: 30px" alt="" />
             <div class="cust-search-setting">
               Search<br />
               Settings
@@ -25,8 +25,8 @@
     <ion-row class="w-100">
       <ion-col size="12">
         <ion-item lines="none" class="ion-no-padding">
-          <ion-button fill="clear" slot="start" (click)="goBack()" class="back-btn ion-no-padding">
-            <ion-icon name="chevron-back"></ion-icon>
+          <ion-button fill="clear" slot="start" (click)="goBack()" class="back-btn ion-no-padding" aria-label="Back">
+            <ion-icon aria-hidden="true" name="chevron-back"></ion-icon>
           </ion-button>
         </ion-item>
       </ion-col>
