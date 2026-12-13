@@ -58,4 +58,37 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 }
 
+// The iOS 27 SDK requires the scene life cycle. The window comes from Main.storyboard (see Info.plist).
+class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
+  var window: UIWindow? {
+    didSet {
+      // Some plugins still look for the window on the app delegate
+      (UIApplication.shared.delegate as? AppDelegate)?.window = window
+    }
+  }
+
+  func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+    // Links that launched the app arrive here
+    self.scene(scene, openURLContexts: connectionOptions.urlContexts)
+    connectionOptions.userActivities.forEach { self.scene(scene, continue: $0) }
+  }
+
+  func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+    for context in URLContexts {
+      // Phone sign-in returns from its reCAPTCHA page through the app's URL scheme
+      if Auth.auth().canHandle(context.url) {
+        continue
+      }
+      var options: [UIApplication.OpenURLOptionsKey: Any] = [.openInPlace: context.options.openInPlace]
+      if let source = context.options.sourceApplication {
+        options[.sourceApplication] = source
+      }
+      _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, open: context.url, options: options)
+    }
+  }
+
+  func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
+    _ = ApplicationDelegateProxy.shared.application(UIApplication.shared, continue: userActivity, restorationHandler: { _ in })
+  }
+}

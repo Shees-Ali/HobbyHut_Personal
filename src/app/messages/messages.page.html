@@ -96,6 +96,15 @@
                 (removeTopFive)="handleRemoveFromTopFive($event)"
               ></app-chat-item>
             </ng-container>
+
+            <div class="footnote">
+              <p>Notify my Top 5 when Ready Now timer pressed</p>
+              <ion-toggle
+                aria-label="Notify my Top 5 when I press the Ready Now timer"
+                [ngModel]="timerToTop5Contacts"
+                (ionChange)="onTop5NotifyToggle($event)"
+              ></ion-toggle>
+            </div>
           </div>
 
           <!-- Regular Messages -->

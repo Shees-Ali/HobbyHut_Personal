@@ -400,22 +400,46 @@ export class CoreFacade {
     });
   }
 
-  /** Emits who is signed in and who their friends are, whenever either changes. */
-  private myCircle$(): Observable<{ uid: string; friends: string[] }> {
+  /**
+   * Emits who is signed in, who their friends are and whether they are private,
+   * whenever any of these changes.
+   */
+  private myCircle$(): Observable<{ uid: string; friends: string[]; isPrivate: boolean }> {
     return this.userSubject.pipe(
       filter((user) => !!user?.uid),
-      map((user: User) => ({ uid: user.uid, friends: [...user.friend].sort() })),
-      distinctUntilChanged((a, b) => a.uid === b.uid && a.friends.join() === b.friends.join()),
+      map((user: User) => ({
+        uid: user.uid,
+        friends: [...user.friend].sort(),
+        isPrivate: user.isPrivate === true,
+      })),
+      distinctUntilChanged(
+        (a, b) =>
+          a.uid === b.uid && a.friends.join() === b.friends.join() && a.isPrivate === b.isPrivate,
+      ),
     );
   }
 
-  /** Everyone who is "ready now" and visible to the signed-in user. */
+  /** A private user sees only their contacts: everyone else is left out of `list`. */
+  private onlyContacts<T extends { uid?: string }>(list: T[]): T[] {
+    if (this.user?.isPrivate !== true) {
+      return list;
+    }
+    const friends = new Set(this.user.friend || []);
+    return list.filter((item) => !!item?.uid && friends.has(item.uid));
+  }
+
+  /**
+   * Everyone who is "ready now" and visible to the signed-in user. A private user sees
+   * only their contacts.
+   */
   fetchActiveUsers(): Observable<ActiveDoc[]> {
     return this.myCircle$().pipe(
-      switchMap(({ uid, friends }) => {
-        const open$: Observable<any> = this.afFs
-          .collection<ActiveDoc>('active', (ref) => ref.where('isPrivate', '==', false))
-          .valueChanges();
+      switchMap(({ uid, friends, isPrivate }) => {
+        const open$: Observable<any> = isPrivate
+          ? of([])
+          : this.afFs
+              .collection<ActiveDoc>('active', (ref) => ref.where('isPrivate', '==', false))
+              .valueChanges();
         const friends$: Observable<any>[] = friends.map((friend) =>
           this.afFs
             .doc<ActiveDoc>(`active/${friend}`)
@@ -471,7 +495,9 @@ export class CoreFacade {
           map((members: any[]) => members.map(normalizeHobbyMember).filter(isListableMember)),
         ) as any;
       return combineLatest([open$, from(this.privateFriendMembers(hobbyID))]).pipe(
-        map(([open, friends]: [HobbyMember[], HobbyMember[]]) => this.mergeMembers(open, friends)),
+        map(([open, friends]: [HobbyMember[], HobbyMember[]]) =>
+          this.onlyContacts(this.mergeMembers(open, friends)),
+        ),
       );
     } else {
       return this.getUserList(hobbyID).then((members) => {
@@ -500,7 +526,7 @@ export class CoreFacade {
             members.push(member);
           }
         });
-        resolve(this.mergeMembers(members, nearbyFriends));
+        resolve(this.onlyContacts(this.mergeMembers(members, nearbyFriends)));
       });
     });
   }
@@ -546,7 +572,7 @@ export class CoreFacade {
               .map(normalizeHobbyMember)
               .filter((member) => member.uid !== currentUid && isListableMember(member));
             const friends = await this.privateFriendMembers(hobbyId).catch(() => []);
-            resolve(this.mergeMembers(open, friends));
+            resolve(this.onlyContacts(this.mergeMembers(open, friends)));
           },
           (err) => reject(err),
         );
@@ -1945,7 +1971,8 @@ export class CoreFacade {
 
   /**
    * The posts the signed-in user may see, within the chosen distance: public ones, their
-   * own and their friends'. Kept up to date.
+   * own and their friends'. A private user sees only their own and their friends'.
+   * Kept up to date.
    */
   async watchVisiblePosts(): Promise<Observable<PostEntry[]>> {
     const location: any = this.isAllPosts ? null : await this.getCurrentLocation();
@@ -1962,7 +1989,8 @@ export class CoreFacade {
       ),
     );
     return this.myCircle$().pipe(
-      switchMap(({ uid, friends }) => {
+      switchMap(({ uid, friends, isPrivate }) => {
+        const visibleOpen$ = isPrivate ? of([] as PostEntry[]) : open$;
         const byAuthor = [uid, ...friends].map((author) =>
           this.afFs
             .collection('posts', (ref) => ref.where('createdBy', '==', author))
@@ -1976,7 +2004,7 @@ export class CoreFacade {
               catchError(() => of([] as PostEntry[])),
             ),
         );
-        return combineLatest([open$, ...byAuthor]).pipe(
+        return combineLatest([visibleOpen$, ...byAuthor]).pipe(
           map((lists: any) => {
             const posts = new Map<string, PostEntry>();
             (lists as PostEntry[][]).forEach((list) =>

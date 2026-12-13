@@ -125,7 +125,8 @@ export class SettingsPage implements OnInit {
       header: makePrivate ? 'Make your profile private?' : 'Make your profile public?',
       message: makePrivate
         ? 'Only friends will see you in hobby rooms, "Anyone ready" and contacts. Others can ' +
-          'find you only by your exact username, and you approve every request.'
+          'find you only by your exact username, and you approve every request. You will ' +
+          'also only see your contacts.'
         : 'Anyone using the app will be able to find and view you.',
       buttons: [
         { text: makePrivate ? 'Keep public' : 'Stay private', role: 'cancel' },
@@ -139,6 +140,8 @@ export class SettingsPage implements OnInit {
 
   ionViewWillEnter() {
     this.coreFacade.updateLastLoginTime();
+    // The Top 5 toggle can also be changed on the Contacts page.
+    this.getCurrentUser();
   }
 
   async presentAlertMultipleButtons() {

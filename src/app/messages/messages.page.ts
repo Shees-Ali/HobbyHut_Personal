@@ -44,6 +44,8 @@ export class MessagesPage implements OnInit, OnDestroy {
   unreadGroupMessage: any = 0;
   isUpdatingTopFive: boolean = false;
   currentUserId: string;
+  /** Whether the Top 5 are notified when the Ready Now timer is pressed. */
+  timerToTop5Contacts = true;
   constructor(
     private emailComposer: EmailComposer,
     private router: Router,
@@ -141,6 +143,18 @@ export class MessagesPage implements OnInit, OnDestroy {
 
   ionViewWillEnter() {
     this.coreFacade.updateLastLoginTime();
+    // Also changeable in Settings, so read it each time the page is shown.
+    this.timerToTop5Contacts =
+      this.coreFacade.user?.pushNotificationSettings?.timerToTop5Contacts !== false;
+  }
+
+  onTop5NotifyToggle(event: CustomEvent) {
+    const checked = event.detail.checked === true;
+    if (checked === this.timerToTop5Contacts) {
+      return;
+    }
+    this.timerToTop5Contacts = checked;
+    this.coreFacade.updateUserpushNotificationSettings({ timerToTop5Contacts: checked });
   }
 
   imageForUserData(chat: any) {

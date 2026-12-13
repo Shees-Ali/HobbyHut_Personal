@@ -160,17 +160,10 @@ img {
   font-family: var(--ion-font-family-nanami-extralight);
 }
 
+/* Unread chats are shown in bold, in the Top 5 and in the list below it. */
 .participant-name.unread {
   font-family: var(--ion-font-family-nanami-regular);
-}
-
-.unread-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: red;
-  align-self: center;
-  margin-right: 8px;
+  font-weight: 700;
 }
 
 .bold {
@@ -399,6 +392,32 @@ ion-item {
   color: var(--hh-text-muted);
   font-size: 15px;
 }
+
+.footnote {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 4px 12px 4px 6px;
+  font-size: 12px;
+  color: #999;
+}
+
+.footnote p {
+  margin: 0;
+  flex: 1;
+  line-height: 1.25;
+}
+
+.footnote ion-toggle {
+  --handle-width: 18px;
+  --handle-height: 18px;
+  width: 36px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
 .placeholder-text {
   margin: 0;
   font-style: italic;
