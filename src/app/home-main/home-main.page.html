@@ -23,6 +23,9 @@
     </ion-toolbar>
   </ion-header>
   <ion-content>
+    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
     <ion-row class="w-100 ion-no-padding">
       <ion-col class="ion-align-self-center" size="6">
         <ion-row class="ion-no-padding">

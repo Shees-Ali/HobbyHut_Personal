@@ -26,7 +26,7 @@
 
   <div class="members-list" *ngIf="!isLoading && onlineUsers.length > 0">
     <ion-row class="w-100">
-      <ng-container *ngFor="let user of onlineUsers; let i = index">
+      <ng-container *ngFor="let user of onlineUsers; let i = index; trackBy: trackByUid">
         <ion-col size="6" class="c-col-wrapper">
           <ion-card
             class="members-card ion-no-margin"

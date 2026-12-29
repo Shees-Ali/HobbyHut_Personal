@@ -79,6 +79,12 @@ ion-datetime-button::part(native) {
   padding: 0 16px 8px;
 }
 
+// Directly below the box of its field; the box leaves room for the next field's label.
+.outer-border + .error-message {
+  margin-top: -16px;
+  margin-bottom: 12px;
+}
+
 .footer-btn ion-spinner {
   color: var(--ion-color-primary);
 }

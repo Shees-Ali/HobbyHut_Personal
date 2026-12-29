@@ -56,6 +56,8 @@ export class ChatPage implements OnInit {
   photoUrl: any;
   msg: string = "";
   participant_uid: any;
+  /** Messages still waiting for a connection. */
+  waiting$: Observable<number>;
   constructor(private route: ActivatedRoute,
     private coreFacade: CoreFacade,
     private badge: Badge,
@@ -96,6 +98,8 @@ export class ChatPage implements OnInit {
     this.displayName = this.params.displayName;
     this.photoUrl = this.params.photoUrl;
     this.coreFacade.updateChatTimestamp(this.params.chatID, true);
+    this.waiting$ = this.coreFacade.waitingMessages$(this.params.chatID);
+    this.loadPartner();
     this.messages$ = this.coreFacade.fetchChatDetails(this.params.chatID).pipe(
       tap((chat: any) => {
         // console.log(chat)
@@ -109,6 +113,24 @@ export class ChatPage implements OnInit {
       )
     );
   }
+
+  /** The picture passed along from the list, or stored in the chat, may be an old one. */
+  private async loadPartner() {
+    try {
+      const chat = await this.coreFacade.fetchChatDetailsOnce(this.params.chatID);
+      const partner = chat?.participants?.find((p) => p.uid !== this.coreFacade.user?.uid);
+      if (partner) {
+        this.participant_uid = partner.uid;
+        this.photoUrl = await this.coreFacade.getCurrentPhoto(
+          partner.uid,
+          this.photoUrl || partner.photoUrl,
+        );
+      }
+    } catch (err) {
+      console.error('Could not load the profile picture', err);
+    }
+  }
+
   /** Groups consecutive messages by sender and adds day separators and times. */
   private toRows(messages: Message[]): ChatRow[] {
     const myId = this.coreFacade.user?.uid;
@@ -202,13 +224,15 @@ export class ChatPage implements OnInit {
 
     this.badge.clear();
 
-    this.coreFacade
-      .sendMessage(this.params.chatID, message)
-      .then(() => this.chatInput.reset())
-      .catch((err) => {
-        console.error('Failed to send message to chat', this.params.chatID, err);
-        this.coreFacade.presentToast('Message not sent. Please try again.');
-      });
+    // The message is in the list at once; offline it waits there for the connection.
+    this.chatInput.reset();
+    this.coreFacade.sendMessage(this.params.chatID, message).catch((err) => {
+      console.error('Failed to send message to chat', this.params.chatID, err);
+      this.coreFacade.presentToast('Message not sent. Please try again.');
+      if (!this.chatInput.value) {
+        this.chatInput.setValue(text);
+      }
+    });
   }
 
 

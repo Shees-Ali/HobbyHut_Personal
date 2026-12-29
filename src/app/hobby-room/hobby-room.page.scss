@@ -51,6 +51,9 @@ ion-header {
 
 .hobby-room {
   height: 100%;
+  // The list gets the space below the tabs, so its last row can be scrolled into view.
+  display: flex;
+  flex-direction: column;
   border-top-left-radius: 40px;
   border-top-right-radius: 40px;
   background-color: #fff;
@@ -119,6 +122,14 @@ ion-header {
   ion-button::part(native) {
     box-shadow: rgba(0, 0, 0, 0.24) 0px 3px 8px;
   }
+}
+
+.list-empty {
+  width: 100%;
+  margin: 24px 16px;
+  text-align: center;
+  color: var(--hh-text-muted);
+  font-size: 15px;
 }
 
 .loading-hooby-members {

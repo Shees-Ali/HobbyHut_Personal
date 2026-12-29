@@ -296,6 +296,7 @@ ion-header {
   font-weight: 700;
   text-transform: capitalize;
   color: #fff;
+  text-shadow: 0 1px 4px rgb(0 0 0 / 70%);
 
   .username {
     text-transform: none !important;
@@ -306,6 +307,23 @@ ion-header {
   .last-seen {
     font-size: 12px;
     font-weight: 400;
+  }
+}
+
+// The placeholder is pale: dark text without the shadow is readable, white text is not.
+.background-profile.no-photo {
+  ~ .profile-img-shadow {
+    display: none;
+  }
+
+  ~ ion-header .user-profile-name {
+    color: #1f2937;
+    text-shadow: none;
+
+    .username,
+    .last-seen {
+      color: #1f2937;
+    }
   }
 }
 
@@ -340,6 +358,11 @@ ion-header {
 }
 
 // header-set end
+.profile ion-content {
+  // Room for the Ready Now button, which covers the end of the page.
+  --padding-bottom: 40px;
+}
+
 ion-content {
   --background: transparent;
 

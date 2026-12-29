@@ -67,12 +67,14 @@ service cloud.firestore {
     }
 
     match /users/{uid} {
-      // `resource == null`: the app checks whether a user exists.
+      // `resource == null`: the app checks whether a user exists. Refused to people the user
+      // has blocked.
       allow get: if signedIn()
         && (resource == null
           || me() == uid
-          || resource.data.get('isPrivate', false) != true
-          || me() in resource.data.get('friend', []));
+          || (!(me() in resource.data.get('blockedUsers', []))
+            && (resource.data.get('isPrivate', false) != true
+              || me() in resource.data.get('friend', []))));
       // Queries (phone contacts) must ask for public users.
       allow list: if signedIn() && resource.data.isPrivate == false;
       allow create: if isMe(uid);

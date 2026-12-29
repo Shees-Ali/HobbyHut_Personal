@@ -102,6 +102,8 @@ export class ProfilePage implements OnInit {
   /** True while the owner is dragging their profile picture to a new position in the frame. */
   isRepositioning = false;
   isSavingPosition = false;
+  /** Address of a picture that could not be loaded. */
+  brokenPhoto = '';
   /** Visitors only: how the viewer stands with this user. Drives the locked profile. */
   contact$: Observable<{ state: ContactState; chatID?: string }>;
   isSendingRequest = false;
@@ -306,6 +308,12 @@ export class ProfilePage implements OnInit {
     return this.coreFacade.getPhoto(user);
   }
 
+  /** True while the pale placeholder is shown, which needs dark text on top. */
+  hasNoPhoto(user: any): boolean {
+    const photo = this.getPhoto(user);
+    return !photo || photo === this.brokenPhoto;
+  }
+
   getPhotoObjectPosition(user: User): string {
     if (this.isRepositioning && this.draftPosition) {
       return `${this.draftPosition.x}% ${this.draftPosition.y}%`;
@@ -441,8 +449,8 @@ export class ProfilePage implements OnInit {
       const hobbyId = game.hobby['id'];
       game.player1 = await this.coreFacade.getUserObj(game.player1['id']);
       game.player2 = await this.coreFacade.getUserObj(game.player2['id']);
-      // A player whose account is gone.
-      if (!game.player1 || !game.player2) {
+      // A player whose account is gone, or who has blocked this user.
+      if (!game.player1 || !game.player2 || game.player1.unavailable || game.player2.unavailable) {
         return;
       }
       game.hobby = (await this.coreFacade.getDocument('hobbies', game.hobby['id'])) as Hobby;

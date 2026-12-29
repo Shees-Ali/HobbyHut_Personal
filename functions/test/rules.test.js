@@ -65,6 +65,16 @@ test('a private user cannot be added without having asked', async () => {
   await allowed(alice.doc('users/priv').update({ friend: union('alice') }));
 });
 
+test('a profile is closed to people its owner has blocked', async () => {
+  await seed.doc('users/erin').set({ friend: ['bob'], isPrivate: false, blockedUsers: ['alice'] });
+  await refused(alice.doc('users/erin').get());
+  await allowed(bob.doc('users/erin').get());
+  await allowed(as('erin').doc('users/erin').get());
+  // Blocking wins over a friendship that is still there, and works for private users too.
+  await seed.doc('users/erin').update({ friend: ['alice'], isPrivate: true });
+  await refused(alice.doc('users/erin').get());
+});
+
 test('device tokens belong to their owner', async () => {
   await allowed(alice.doc('devices/alice').set({ tokens: union('t') }, { merge: true }));
   await refused(bob.doc('devices/alice').get());

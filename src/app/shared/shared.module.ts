@@ -24,6 +24,8 @@ import { SearchFriendsComponent } from './search-friends/search-friends.componen
 import { AnyoneReadyComponent } from './anyone-ready/anyone-ready.component';
 import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
 import { VideoPreviewComponent } from './video-preview/video-preview.component';
+import { SendStatusComponent } from './send-status/send-status.component';
+import { LegalLinksComponent } from './legal-links/legal-links.component';
 
 @NgModule({
   entryComponents: [
@@ -64,6 +66,8 @@ import { VideoPreviewComponent } from './video-preview/video-preview.component';
     PhotoCropperComponent,
     VideoPreviewComponent,
     TitleCaseWordsPipe,
+    SendStatusComponent,
+    LegalLinksComponent,
   ],
   imports: [CommonModule, IonicModule, FormsModule, ReactiveFormsModule, CapitalizeFirstModule],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -77,6 +81,8 @@ import { VideoPreviewComponent } from './video-preview/video-preview.component';
     MessagesFilterPipe,
     CreatePostComponent,
     TitleCaseWordsPipe,
+    SendStatusComponent,
+    LegalLinksComponent,
   ],
 })
 export class SharedModule {}

@@ -12,7 +12,7 @@
   </div>
 </div>
 
-<ion-tabs #myTabs (ionTabsWillChange)="changeTab(myTabs)">
+<ion-tabs #myTabs [class.below-banner]="(locationActive$ | async) == false" (ionTabsWillChange)="changeTab(myTabs)">
   <ion-tab-bar slot="bottom">
     <app-timer-button></app-timer-button>
 

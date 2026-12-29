@@ -40,7 +40,7 @@
         <ion-row class="ion-align-items-center ion-justify-content-between ion-padding" style="padding-bottom: 10px;">
           <div class="image-post">
             <ion-avatar>
-              <img [src]="post.data.userProfile" onerror="this.src='../../../assets/images/palm-tree.png'" alt="" />
+              <img [src]="getPhoto(post.data.createdBy) || post.data.userProfile" onerror="this.src='../../../assets/images/palm-tree.png'" alt="" />
             </ion-avatar>
             <div class="name-wrapper">{{post.data.userDisplayName}}</div>
           </div>
@@ -91,6 +91,7 @@
   </ion-content>
 </div>
 <ion-footer class="ion-no-border">
+  <app-send-status [waiting]="waiting$ | async"></app-send-status>
   <ion-toolbar color="light">
     <form (submit)="sendMessage()" class="footer-form">
       <!-- <div class="chat-option">

@@ -1,9 +1,15 @@
 import { CUSTOM_ELEMENTS_SCHEMA, ErrorHandler, NgModule } from '@angular/core';
 import { AngularFireModule } from '@angular/fire/compat';
-import { AngularFireAuthModule } from '@angular/fire/compat/auth';
+import { AngularFireAuthModule, USE_EMULATOR as AUTH_EMULATOR } from '@angular/fire/compat/auth';
 import { AngularFireAuthGuard } from '@angular/fire/compat/auth-guard';
-import { AngularFirestoreModule } from '@angular/fire/compat/firestore';
-import { AngularFireStorageModule } from '@angular/fire/compat/storage';
+import {
+  AngularFirestoreModule,
+  USE_EMULATOR as FIRESTORE_EMULATOR,
+} from '@angular/fire/compat/firestore';
+import {
+  AngularFireStorageModule,
+  USE_EMULATOR as STORAGE_EMULATOR,
+} from '@angular/fire/compat/storage';
 import { BrowserModule } from '@angular/platform-browser';
 import { RouteReuseStrategy } from '@angular/router';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -25,6 +31,15 @@ import { MessageService } from './message.service';
 // import { SignInWithApple } from '@awesome-cordova-plugins/sign-in-with-apple/ngx';
 import { Badge } from '@awesome-cordova-plugins/badge/ngx';
 import { GlobalErrorHandler } from './core/global-error-handler';
+
+// Only the `emulator` build configuration sets useEmulators.
+const emulatorProviders = environment.useEmulators
+  ? [
+      { provide: AUTH_EMULATOR, useValue: ['http://127.0.0.1:9099'] },
+      { provide: FIRESTORE_EMULATOR, useValue: ['127.0.0.1', 8080] },
+      { provide: STORAGE_EMULATOR, useValue: ['127.0.0.1', 9199] },
+    ]
+  : [];
 
 @NgModule({
   declarations: [AppComponent,Player2GameComponent],
@@ -55,6 +70,7 @@ import { GlobalErrorHandler } from './core/global-error-handler';
     Badge,
     { provide: RouteReuseStrategy, useClass: IonicRouteStrategy },
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
+    ...emulatorProviders,
   ],
   bootstrap: [AppComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

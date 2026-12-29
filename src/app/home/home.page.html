@@ -22,6 +22,9 @@
     </ion-toolbar>
   </ion-header>
   <ion-content>
+    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
     <ion-row class="w-100">
       <ion-col size="12">
         <ion-item lines="none" class="ion-no-padding">
@@ -48,6 +51,9 @@
             </ion-item>
           </ion-col>
         </ion-row>
+        <p class="list-empty" *ngIf="vm?.hobbies && vm.hobbies.length === 0">
+          Nothing in this room yet. Please check back soon.
+        </p>
       </ion-list>
     </div>
   </ion-content>

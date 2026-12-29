@@ -1,17 +1,19 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { startWith, throttleTime, map } from 'rxjs/operators';
 import { CoreFacade } from '../core/core.facade';
 import { User, SkillLevel } from '../core/core.model';
 import { Location } from '@angular/common';
+import { AlertController } from '@ionic/angular';
+import { Observable, Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-post-chat',
   templateUrl: './post-chat.page.html',
   styleUrls: ['./post-chat.page.scss'],
 })
-export class PostChatPage implements OnInit {
+export class PostChatPage implements OnInit, OnDestroy {
   post: any = {};
   chatInput = new FormControl('', Validators.min(1));
   textareaRows$ = this.chatInput.valueChanges.pipe(
@@ -22,11 +24,19 @@ export class PostChatPage implements OnInit {
   messages = [];
   participants = [];
   currentUser: User;
+  /** Messages still waiting for a connection. */
+  waiting$: Observable<number>;
+  /** Current profile pictures by user id; the ones stored in the chat may be old. */
+  private photos: { [uid: string]: string } = {};
+  private chatSubscription?: Subscription;
+  private isVisible = false;
+  private isDeleted = false;
 
   constructor(
     private router: Router,
     private coreFacade: CoreFacade,
-    private location: Location
+    private location: Location,
+    private alertController: AlertController
   ) { }
 
   ngOnInit() {
@@ -35,14 +45,64 @@ export class PostChatPage implements OnInit {
     this.coreFacade.updateCountonOpenChat(this.post['data'].chatId).then((res)=>{
       // console.log('res: ', res);
     });
-    this.coreFacade.getPostMessage(this.post['data'].chatId).subscribe((data) => {
-      this.messages = data.payload.data()['messages'];
-      this.participants = data.payload.data()['participants'];
+    this.waiting$ = this.coreFacade.waitingMessages$(this.post['data'].chatId);
+    this.loadPhotos([this.post['data'].createdBy]);
+    this.watchChat();
+  }
+
+  private watchChat() {
+    this.chatSubscription = this.coreFacade.watchPostChat(this.post['data'].chatId).subscribe((chat) => {
+      if (!chat) {
+        this.onDeleted();
+        return;
+      }
+      this.messages = chat.messages || [];
+      this.participants = chat.participants || [];
+      this.loadPhotos(this.participants.map((p) => p.uid));
       const me = this.participants.find((p) => p.uid === this.currentUser.uid);
       if (me && me.unreadCount) {
         this.coreFacade.updateCountonOpenChat(this.post['data'].chatId);
       }
     })
+  }
+
+  ngOnDestroy() {
+    this.chatSubscription?.unsubscribe();
+  }
+
+  ionViewDidEnter() {
+    this.isVisible = true;
+    if (this.isDeleted) {
+      this.leaveDeleted();
+    }
+  }
+
+  ionViewWillLeave() {
+    this.isVisible = false;
+  }
+
+  /** Someone else deleted the post. If another page is on top, leave when this one is back. */
+  private onDeleted() {
+    this.chatSubscription?.unsubscribe();
+    this.isDeleted = true;
+    if (this.isVisible) {
+      this.leaveDeleted();
+    }
+  }
+
+  private leaveDeleted() {
+    this.coreFacade.presentToast('This post has been deleted.');
+    this.location.back();
+  }
+
+  /** Looks up profile pictures that are not known yet. */
+  private loadPhotos(uids: string[]) {
+    uids
+      .filter((uid) => uid && this.photos[uid] === undefined)
+      .forEach(async (uid) => {
+        this.photos[uid] = '';
+        this.photos[uid] = await this.coreFacade.getCurrentPhoto(uid);
+      });
   }
 
   getSkillPhoto(userSkill) {
@@ -59,10 +119,30 @@ export class PostChatPage implements OnInit {
   isAdmin() {
     return this.post['data'].createdBy === this.currentUser.uid;
   }
-  deletePost() {
-    this.coreFacade.deletePost(this.post['id']);
-    this.coreFacade.deletePostChat(this.post['data'].chatId);
-    this.location.back();
+  async deletePost() {
+    const alert = await this.alertController.create({
+      header: 'Delete this post?',
+      message: 'The post and its group chat will be removed for everyone. This cannot be undone.',
+      buttons: [
+        { text: 'Cancel', role: 'cancel' },
+        { text: 'Delete', role: 'destructive' },
+      ],
+    });
+    await alert.present();
+    if ((await alert.onDidDismiss()).role !== 'destructive') {
+      return;
+    }
+    // Stop listening first, so this page does not report its own deletion.
+    this.chatSubscription?.unsubscribe();
+    const deleted = await this.coreFacade.feedback.run(
+      () => this.coreFacade.deletePost(this.post['id'], this.post['data'].chatId),
+      { success: 'Post deleted.', failure: 'Could not delete your post.' }
+    );
+    if (deleted) {
+      this.location.back();
+    } else {
+      this.watchChat();
+    }
   }
   calculateTextareaRows(value) {
     if (!value) {
@@ -81,38 +161,32 @@ export class PostChatPage implements OnInit {
     return proposedRows > maxRows ? maxRows : proposedRows;
   }
   sendMessage() {
-    if(this.chatInput.value!=null && this.chatInput.value!=''){
-      const message = [
-        { text: this.chatInput.value, timestamp: Date.now(), senderID: this.currentUser.uid }
-      ];
-      
-      if (!this.userIsParticipent(this.currentUser.uid, this.participants)) {
-        this.participants = [...this.participants, {
-          uid: this.currentUser.uid,
-          photoUrl: this.currentUser.photos || [],
-          displayName: this.currentUser.displayName,
-          timestamp: Date.now(),
-          isAdmin: false
-        }]
-        this.coreFacade
-          .addParticipantInPostChat(this.post['data'].chatId, this.participants)
-          .catch((err) => console.error('Could not join the group chat', err));
-      }
-      this.coreFacade.sendPostMessage(this.post['data'].chatId, message).then((res) => {
-        // console.log('send Message res: ', res);
-        this.coreFacade.sendNotificationOfGroup(this.post['data'].chatId)
-        this.coreFacade.updatePostMessageCount(this.post['id'], this.messages.length + message.length).then((res) => {
-          // console.log('updatePostMessageCount res: ', res);
-        });
-        this.coreFacade
-          .updateUnreadCountInPostChat(this.post['data'].chatId)
-          .catch((err) => console.error('Could not update unread counts', err));
-      }).catch((err) => {
-        console.error('send Message err: ', err);
-      });
-     
-      this.chatInput.reset();
+    const text: string = this.chatInput.value;
+    if (!text || !text.trim()) {
+      return;
     }
+    const message = { text, timestamp: Date.now(), senderID: this.currentUser.uid };
+    let joining;
+    if (!this.userIsParticipent(this.currentUser.uid, this.participants)) {
+      joining = {
+        uid: this.currentUser.uid,
+        photoUrl: this.currentUser.photos || [],
+        displayName: this.currentUser.displayName,
+        timestamp: Date.now(),
+        isAdmin: false
+      };
+      this.participants = [...this.participants, joining];
+    }
+    // The message is in the list at once; offline it waits there for the connection.
+    this.chatInput.reset();
+    this.coreFacade
+      .sendPostMessage(this.post['id'], this.post['data'].chatId, message, joining)
+      .catch((err) => {
+        this.coreFacade.feedback.error(err, 'Message not sent.');
+        if (!this.chatInput.value) {
+          this.chatInput.setValue(text);
+        }
+      });
   }
 
   isMessageFromAdmin(message) {
@@ -120,6 +194,9 @@ export class PostChatPage implements OnInit {
   }
 
   getPhoto(userId) {
+    if (this.photos[userId]) {
+      return this.photos[userId];
+    }
     let url = '';
     this.participants.forEach((participant) => {
       if (participant.uid == userId) {

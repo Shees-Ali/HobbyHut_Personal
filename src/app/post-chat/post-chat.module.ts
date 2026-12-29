@@ -7,6 +7,7 @@ import { IonicModule } from '@ionic/angular';
 import { PostChatPageRoutingModule } from './post-chat-routing.module';
 
 import { PostChatPage } from './post-chat.page';
+import { SharedModule } from '../shared/shared.module';
 
 @NgModule({
   imports: [
@@ -15,6 +16,7 @@ import { PostChatPage } from './post-chat.page';
     IonicModule,
     PostChatPageRoutingModule,
     ReactiveFormsModule,
+    SharedModule,
   ],
   declarations: [PostChatPage]
 })

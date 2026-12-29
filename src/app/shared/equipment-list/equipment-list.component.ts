@@ -49,7 +49,8 @@ export class EquipmentListComponent implements OnInit, OnChanges {
     }
   }
   ngOnChanges() {
-    this.HobbiesArray = this.hobbies;
+    // Cards pass an object with only `meta` instead of a list.
+    this.HobbiesArray = Array.isArray(this.hobbies) ? this.hobbies : [];
     if (this.activeHobbies && this.hobbies.length != undefined) {
       let index = this.hobbies
         .map(function (e) {

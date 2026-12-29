@@ -41,6 +41,9 @@
     </div>
     <!-- </div> -->
     <ion-content *ngIf="isFriendsVisible">
+      <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
       <div *ngIf="!loadhobbyUsers" class="loading-hooby-members">Loading...</div>
       <div class="members-list" *ngIf="loadhobbyUsers">
         <ion-row class="w-100">
@@ -102,9 +105,15 @@
             </ion-col>
           </ng-container>
         </ion-row>
+        <p class="list-empty" *ngIf="!(membersList | filterMembers:filters)?.length">
+          Nobody to show here yet. Invite your friends, or widen your Skill Settings.
+        </p>
       </div>
     </ion-content>
     <ion-content *ngIf="!isFriendsVisible">
+      <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
       <div *ngIf="!loadPost" class="loading-hooby-members">Loading...</div>
       <div class="members-list" *ngIf="loadPost">
         <ion-row class="w-100">
@@ -176,6 +185,9 @@
             </ion-col>
           </ng-container>
         </ion-row>
+        <p class="list-empty" *ngIf="!posts.length">
+          No posts here yet. Create the first one to get people together.
+        </p>
       </div>
     </ion-content>
   </div>

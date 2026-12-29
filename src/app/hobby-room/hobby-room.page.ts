@@ -8,8 +8,8 @@ import {
 } from '@angular/core';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { ModalController, NavController } from '@ionic/angular';
-import { combineLatest } from 'rxjs';
-import { map, switchMap, tap, first } from 'rxjs/operators';
+import { combineLatest, Subscription } from 'rxjs';
+import { map, switchMap, tap } from 'rxjs/operators';
 import { from } from 'rxjs';
 import { CoreFacade } from './../core/core.facade';
 import { FiltersComponent } from './../shared/filters/filters.component';
@@ -32,14 +32,12 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
     username: '',
   };
   radius = { value: 101 };
-  hobby$;
   hobbyName: string;
   hobbyIcon: string;
   parentRoom: string;
   hobbySkillLevel: string;
   params: Params;
   user;
-  user$;
   memberDetails: any;
   loadhobbyUsers: boolean = false;
   @ViewChild('slides', { static: false }) slider: any;
@@ -72,6 +70,7 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.subscriptions.unsubscribe();
     this.coreFacade.homeStatus$.next('disabled');
     this.coreFacade.currentHobbyId.next('');
     this.hobbyIndex = null;
@@ -110,14 +109,23 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
     }, 1000);
 
     // Init all the data and fetch for once.
+    this.loadhobbyUsers = false;
     this.init();
   }
 
-  private postsSubscription?: { unsubscribe(): void };
+  private subscriptions = new Subscription();
+
+  async refresh(event) {
+    await this.coreFacade.refreshFromServer();
+    this.init();
+    event.target.complete();
+  }
 
   async init() {
-    this.loadhobbyUsers = false;
-    this.user$ = this.coreFacade.user$
+    this.subscriptions.unsubscribe();
+    const subscriptions = (this.subscriptions = new Subscription());
+
+    const userSubscription = this.coreFacade.user$
       .pipe(
         tap((user) => {
           this.user = user;
@@ -128,8 +136,9 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         }),
       )
       .subscribe();
+    subscriptions.add(userSubscription);
 
-    this.hobby$ = this.coreFacade.hobbies$
+    const membersSubscription = this.coreFacade.hobbies$
       .pipe(
         map((hobbies) => hobbies.find((hobby) => hobby.hobbyID === this.params.hobbyID)),
         tap((hobby) => {
@@ -167,16 +176,18 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
             });
 
             // Get user name for the member - await the promise
+            let unavailable = false;
             try {
-              const memberDoc = await this.coreFacade.getUser(member.uid).pipe(first()).toPromise();
-              const memberData: any = memberDoc.data();
-              member.username = memberData?.username || '';
+              const memberUser = await this.coreFacade.getUserObj(member.uid);
+              member.username = memberUser?.username || '';
+              unavailable = !!memberUser?.unavailable;
             } catch (error) {
               member.username = '';
             }
 
             return {
               ...member,
+              unavailable,
               isActive: activeList.find((activeMember: any) => {
                 return activeMember.uid === member.uid;
               }),
@@ -188,13 +199,17 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         }),
       )
       .subscribe(async (data) => {
-        this.membersList = await this.vmMember(data);
+        // Someone who has blocked this user is not shown.
+        this.membersList = await this.vmMember(data.filter((member) => !member.unavailable));
         this.loadhobbyUsers = true;
       });
+    subscriptions.add(membersSubscription);
 
     const posts$ = await this.coreFacade.watchVisiblePosts();
-    this.postsSubscription?.unsubscribe();
-    this.postsSubscription = posts$.subscribe((posts) => {
+    if (subscriptions.closed) {
+      return;
+    }
+    const postsSubscription = posts$.subscribe((posts) => {
       this.posts = posts;
       this.loadPost = true;
       this.posts = this.posts.filter((post) => {
@@ -212,8 +227,9 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
           } else {
             // Only the author's app removes an expired post; others just skip it.
             if (post.data.createdBy === this.coreFacade.user?.uid) {
-              this.coreFacade.deletePost(post.id);
-              this.coreFacade.deletePostChat(post.data.chatId);
+              this.coreFacade
+                .deletePost(post.id, post.data.chatId)
+                .catch((err) => console.error('Could not remove an expired post', err));
             }
             return false;
           }
@@ -230,8 +246,13 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         post.data['formatedEndDate'] = moment(post.data.endDate).format('MMM DD').split(' ')[1];
         post.data['formatedEndMonth'] = moment(post.data.endDate).format('MMM DD').split(' ')[0];
         post.data['formatedEndTime'] = moment(post.data.endTime).format('LT');
+        // The picture stored in the post may be an old one.
+        this.coreFacade
+          .getCurrentPhoto(post.data.createdBy, post.data.userProfile)
+          .then((photo) => (post.data.userProfile = photo));
       });
     });
+    subscriptions.add(postsSubscription);
   }
 
   inviteFriends() {

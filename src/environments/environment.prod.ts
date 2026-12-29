@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
+  useEmulators: false,
   firebase: {
     config: {
       apiKey: "AIzaSyA1IVLpKJ4bXYq_Khv18gddW752nV3TuLo",

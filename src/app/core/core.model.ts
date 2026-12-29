@@ -190,6 +190,11 @@ export interface User {
   isPrivate?: boolean;
   /** Not stored. Set when a private profile is not open to the viewer: only the card is known. */
   restricted?: boolean;
+  /**
+   * Not stored. Set, with everything else empty, when there is no such user or they have
+   * blocked the viewer. Show the same thing for both, so that a block is not revealed.
+   */
+  unavailable?: boolean;
 
   email?: string;
   /** Digits only, including country code. */

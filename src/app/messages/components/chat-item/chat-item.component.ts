@@ -12,6 +12,8 @@ export class ChatItemComponent {
   @Input() index!: number;
   @Input() isTopFive!: boolean;
   @Input() currentUserId!: string;
+  /** Shows a handle to drag this row to another place in the Top 5. */
+  @Input() canReorder = false;
 
   @Output() avatarClick = new EventEmitter<Chat>();
   @Output() messageClick = new EventEmitter<Chat>();

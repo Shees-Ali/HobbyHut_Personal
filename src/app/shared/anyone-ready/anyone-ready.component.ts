@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, AfterViewInit } from '@angular/core';
-import { combineLatest } from 'rxjs';
-import { take } from 'rxjs/operators';
+import { Subscription } from 'rxjs';
+import { switchMap } from 'rxjs/operators';
 import { ModalController } from '@ionic/angular';
 import { Router } from '@angular/router';
 import { CoreFacade } from 'src/app/core/core.facade';
@@ -29,6 +29,7 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
   isLoading = true;
   ads: any[] = [];
   private loadingTimeout: any;
+  private readySubscription?: Subscription;
   private agePipe = new CalculateAgePipe();
   private filters: { ageRange: any; gender: any; radius: any } = {
     ageRange: null,
@@ -44,7 +45,7 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
 
   ngOnInit() {
     this.loadFilters();
-    this.loadOnlineFriends();
+    this.watchOnlineFriends();
   }
 
   ngAfterViewInit() {
@@ -69,6 +70,7 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
   }
 
   ngOnDestroy() {
+    this.readySubscription?.unsubscribe();
     if (this.loadingTimeout) {
       clearTimeout(this.loadingTimeout);
     }
@@ -151,40 +153,50 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
     return true;
   }
 
-  private async loadOnlineFriends() {
+  /** Kept up to date while the list is open: people come and go. */
+  private watchOnlineFriends() {
     this.loadingTimeout = setTimeout(() => {
       this.isLoading = false;
     }, 10000);
 
-    try {
-      const activeUsers = (await combineLatest([this.coreFacade.fetchActiveUsers()])
-        .pipe(take(1))
-        .toPromise()) as any[];
-
-      const userArray = activeUsers[0] as any[];
-
-      if (userArray.length === 0) {
-        clearTimeout(this.loadingTimeout);
-        this.loadingTimeout = null;
-        this.isLoading = false;
-        return;
-      }
-
-      const profilePromises = userArray.map((member: any) =>
-        this.coreFacade.getUserObj(member.uid),
+    this.readySubscription = this.coreFacade
+      .fetchActiveUsers()
+      .pipe(switchMap((activeUsers: any) => this.toOnlineUsers(activeUsers)))
+      .subscribe(
+        (onlineUsers) => {
+          this.onlineUsers = onlineUsers;
+          this.stopLoading();
+        },
+        (err) => {
+          this.stopLoading();
+          this.coreFacade.feedback.error(err, 'Could not load who is ready now.');
+        },
       );
-      const profiles = await Promise.all(profilePromises);
+  }
 
-      console.log('Fetched profiles for online users:', profiles);
+  private stopLoading() {
+    clearTimeout(this.loadingTimeout);
+    this.loadingTimeout = null;
+    this.isLoading = false;
+  }
 
-      const hasActiveFilters =
-        this.filters.ageRange?.value ||
-        (this.filters.gender && this.filters.gender !== 'both') ||
-        this.filters.radius?.value;
+  trackByUid(_index: number, user: OnlineUser): string {
+    return user.uid;
+  }
 
-      console.log('Applying filters:', this.filters);
+  private async toOnlineUsers(userArray: any[]): Promise<OnlineUser[]> {
+    const profiles = await Promise.all(
+      // A profile that cannot be loaded is left out below.
+      userArray.map((member: any) => this.coreFacade.getUserObj(member.uid).catch(() => null)),
+    );
 
-      this.onlineUsers = userArray
+    const hasActiveFilters =
+      this.filters.ageRange?.value ||
+      (this.filters.gender && this.filters.gender !== 'both') ||
+      this.filters.radius?.value;
+
+    return (
+      userArray
         .map((member: any, index: number) => {
           const profile = profiles[index] as any;
           const hobbyName = member?.hobby?.length > 0 ? member.hobby[0].name : '';
@@ -206,16 +218,8 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
         // Users who have not completed their profile are never listed.
         .filter((user: any) => isProfileComplete(user.profile))
         .filter((user: any) => !hasActiveFilters || this.passesFilters(user.profile))
-        .map(({ profile, ...user }) => user);
-
-      console.log('Loaded online users:', this.onlineUsers);
-
-      clearTimeout(this.loadingTimeout);
-      this.loadingTimeout = null;
-      this.isLoading = false;
-    } catch (e) {
-      console.error('Error loading online users:', e);
-    }
+        .map(({ profile, ...user }) => user)
+    );
   }
 
   dismiss() {

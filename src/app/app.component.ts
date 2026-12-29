@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { filter, tap } from 'rxjs/operators';
+import { distinctUntilChanged, map } from 'rxjs/operators';
 import { Platform, ToastController, AlertController, ModalController } from '@ionic/angular';
 import { ActivatedRoute, Params, Router } from '@angular/router';
 import { SplashScreen } from '@ionic-native/splash-screen/ngx';
@@ -27,8 +27,9 @@ register();
 })
 export class AppComponent implements OnInit {
   games$;
-  currentUser;
   isGameModalOpen;
+  /** Ends the game request listener of the user who was signed in last. */
+  private stopGameRequests: () => void = () => {};
   constructor(
     private afFs: AngularFirestore,
     private afAuth: AngularFireAuth,
@@ -60,20 +61,15 @@ export class AppComponent implements OnInit {
     this.badge.clear();
     console.log('[PushNotifications] ngOnInit started');
 
-    this.afAuth.authState.subscribe(async (authState) => {
-      if (!authState) {
-        console.warn('[PushNotifications] Auth state is null - user not logged in');
-        return;
-      }
-      console.log('[PushNotifications] Auth state received, uid:', authState.uid);
-      try {
-        this.currentUser = await this.coreFacade.getUserObj(authState.uid);
-        console.log('[PushNotifications] Current user loaded:', this.currentUser?.uid);
-        this.subscribeProGameRequestCollection();
-      } catch (err) {
-        console.error('[PushNotifications] Error getting user object:', err);
-      }
-    });
+    this.afAuth.authState
+      .pipe(
+        map((authState) => authState?.uid),
+        distinctUntilChanged(),
+      )
+      .subscribe((uid) => {
+        this.stopGameRequests();
+        this.stopGameRequests = uid ? this.subscribeProGameRequestCollection(uid) : () => {};
+      });
 
     // Check if User is null and update
     if (!this.coreFacade.user) {
@@ -183,10 +179,11 @@ export class AppComponent implements OnInit {
     });
   }
 
-  subscribeProGameRequestCollection() {
-    this.afFs.firestore
+  /** Only needs the user id: a brand-new user has no user document yet. */
+  private subscribeProGameRequestCollection(uid: string): () => void {
+    return this.afFs.firestore
       .collection('games')
-      .where('player2', '==', this.afFs.collection('users').doc(this.currentUser.uid).ref)
+      .where('player2', '==', this.afFs.collection('users').doc(uid).ref)
       .where('status', 'in', [
         'created',
         'pending',
@@ -196,15 +193,18 @@ export class AppComponent implements OnInit {
         'correctedScoreSent',
       ])
       // .where('createdAt', '>', Date.now())
-      .onSnapshot(async (querySnapshot) => {
-        // let player1List = [];
-        querySnapshot.forEach(async (doc) => {
-          const game = doc.data();
-          game.id = doc.id;
-          const player1 = await this.coreFacade.getUserObj(game.player1.id);
-          await this.showGameModalForPlayer2(game, player1);
-        });
-      });
+      .onSnapshot(
+        async (querySnapshot) => {
+          // let player1List = [];
+          querySnapshot.forEach(async (doc) => {
+            const game = doc.data();
+            game.id = doc.id;
+            const player1 = await this.coreFacade.getUserObj(game.player1.id);
+            await this.showGameModalForPlayer2(game, player1);
+          });
+        },
+        (err) => console.error('Could not watch game requests', err),
+      );
   }
 
   private async showGameModalForPlayer2(game, player1) {

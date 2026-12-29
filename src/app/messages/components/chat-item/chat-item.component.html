@@ -42,8 +42,8 @@
       <ion-item-option class="block" (click)="handleBlockUser(message)">
         <div>Block</div>
       </ion-item-option>
-      <ion-item-option class="report">
-        <div (click)="handleReportUser(message)">Report</div>
+      <ion-item-option class="report" (click)="handleReportUser(message)">
+        <div>Report</div>
       </ion-item-option>
     </ion-item-options>
   </ion-item-sliding>
@@ -99,6 +99,7 @@
         <ion-button (click)="presentActionSheet(message)" slot="end" fill="clear" aria-label="More options">
           <ion-icon aria-hidden="true" name="ellipsis-vertical"></ion-icon>
         </ion-button>
+        <ion-reorder *ngIf="canReorder" slot="end" aria-label="Drag to change the order"></ion-reorder>
       </ion-item>
     </div>
     <ion-item-options side="end">
@@ -108,8 +109,8 @@
       <ion-item-option class="block" (click)="handleBlockUser(message)">
         <div>Block</div>
       </ion-item-option>
-      <ion-item-option class="report">
-        <div (click)="handleReportUser(message)">Report</div>
+      <ion-item-option class="report" (click)="handleReportUser(message)">
+        <div>Report</div>
       </ion-item-option>
     </ion-item-options>
   </ion-item-sliding>

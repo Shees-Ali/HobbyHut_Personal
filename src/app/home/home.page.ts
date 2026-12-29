@@ -88,6 +88,11 @@ export class HomePage implements OnInit {
     } catch (er) {}
   }
 
+  async refresh(event) {
+    await this.coreFacade.refreshFromServer();
+    event.target.complete();
+  }
+
   getFiltersFromLocalStorage() {
     setTimeout(() => {
       if (localStorage.getItem('filters') !== null) {

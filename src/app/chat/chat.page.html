@@ -59,6 +59,7 @@
 </div>
 
 <ion-footer class="ion-no-border">
+  <app-send-status [waiting]="waiting$ | async"></app-send-status>
   <ion-toolbar color="light">
     <form (submit)="sendMessage()" class="footer-form">
       <div class="chat-option">

@@ -56,7 +56,6 @@ export class CreatePostComponent implements OnInit {
   async ngOnInit() {
     this.hobbyID = this.route.snapshot.params.hobbyID;
     this.currentUser = await this.coreFacade.getCurrentUser();
-    console.log(this.currentUser['coordinates']);
   }
 
   ngAfterViewInit() {
@@ -132,12 +131,13 @@ export class CreatePostComponent implements OnInit {
         userSkill: this.currentUser.hobbies.find((hobby) => hobby.hobbyID == this.hobbyID)
           ?.skillLevel,
         userDisplayName: this.currentUser.displayName,
-        messageCount: this.editPost['data'].messageCount,
+        // No messageCount: people may have written since this page was opened.
         chatId: this.editPost['data'].chatId,
+        // Undefined without a saved location; updatePost leaves the field alone then.
         coordinates: this.currentUser['coordinates'],
       };
       this.coreFacade
-        .updatePost(this.editPost['id'], obj)
+        .updatePost(this.editPost['id'], obj.chatId, obj)
         .then((result) => {
           this.router.navigate([
             `/tabs/home-main/home/hobby-room/${this.editPost['data'].hobbyId}`,

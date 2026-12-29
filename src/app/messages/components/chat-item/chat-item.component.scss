@@ -1,1 +1,6 @@
 @import "../../messages.page.scss";
+
+:host {
+  display: block;
+  background: none;
+}

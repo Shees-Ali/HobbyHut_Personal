@@ -20,6 +20,7 @@ import {
 } from '@ionic/angular';
 import {
   BehaviorSubject,
+  EMPTY,
   Observable,
   Subject,
   Subscription,
@@ -39,6 +40,7 @@ import {
   catchError,
   timeout,
   distinctUntilChanged,
+  takeUntil,
 } from 'rxjs/operators';
 import {
   ActiveDoc,
@@ -49,6 +51,8 @@ import {
   HobbyMember,
   Message,
   PhotoPosition,
+  PostChatDoc,
+  PostChatParticipant,
   PushNotificationSettings,
   SkillLevel,
   User,
@@ -93,6 +97,12 @@ const DECLINE_ALLOWS_NEW_REQUEST = false;
 
 type OwnChat = ChatDoc & { chatID: string };
 
+/** How long a message may be on its way before the user is told that it is waiting. */
+const SLOW_SEND_MS = 3000;
+
+/** How long pull to refresh waits for the server. */
+const REFRESH_TIMEOUT_MS = 8000;
+
 const NOTIFICATION_URL = 'https://us-central1-hobby-hut-dev.cloudfunctions.net/sendNotification';
 
 /** The events the sendNotification Cloud Function knows about (see functions/notify.js). */
@@ -112,6 +122,17 @@ function isRefused(error: any): boolean {
 export interface PostEntry {
   id: string;
   data: any;
+}
+
+/** `data` without its undefined fields, which Firestore refuses to store. */
+function withoutUndefined<T extends object>(data: T): Partial<T> {
+  return _.omitBy(data, _.isUndefined) as Partial<T>;
+}
+
+/** Stands in for someone who does not exist or has blocked the viewer; it does not say which. */
+function unavailableUser(uid: string): User {
+  const empty = normalizeUser({ isPrivate: true, displayName: '', username: '' }, uid);
+  return { ...empty, restricted: true, unavailable: true };
 }
 
 /** An error with a reason that is safe and useful to show to the user. */
@@ -142,6 +163,13 @@ export class CoreFacade {
   fsPostCollection = this.afFs.collection('posts');
   fsPostChatCollection = this.afFs.collection('posts-chat');
   hobbies$: Hobbies;
+  /**
+   * Emits when the user signs out. Firestore listeners must end then: they would fail
+   * with a permission error. Streams made here already do.
+   */
+  readonly signedOut$: Observable<unknown> = this.afAuth.user.pipe(filter((user) => !user));
+  /** Messages per chat that have not reached the server after SLOW_SEND_MS. */
+  private waitingMessages = new BehaviorSubject<{ [chatID: string]: number }>({});
   unreadRequest: any = [];
   messageLength: number;
   toptenString: string;
@@ -198,29 +226,37 @@ export class CoreFacade {
   ) {
     this.GeoFirestore = geofirestore.initializeApp(this.afFs.firestore);
 
-    this.hobbies$ = this.fsHobbiesCollection.valueChanges({
-      idField: 'hobbyID',
-    }) as unknown as Hobbies;
-    this.user$ = null;
-    this.user$ = this.afAuth.user.pipe(
-      filter((user) => !!user),
+    this.hobbies$ = this.afAuth.user.pipe(
       switchMap((authUser: any) =>
-        this.afFs
-          .doc(`users/${authUser.uid}`)
-          .valueChanges()
-          .pipe(
-            // A brand-new user's Firestore doc may not exist yet; wait until it does.
-            filter((userDoc: any) => !!userDoc),
-            tap((userDoc: any) => this.keepSharedDataCurrent(userDoc, authUser.uid)),
-            map((userDoc: any) => normalizeUser(userDoc, authUser.uid)),
-          ),
+        authUser ? this.fsHobbiesCollection.valueChanges({ idField: 'hobbyID' }) : EMPTY,
       ),
-      tap((user: User) => {
+    ) as unknown as Hobbies;
+    this.user$ = this.afAuth.user.pipe(
+      switchMap((authUser: any) =>
+        // Signing out ends the listener and forgets the user.
+        !authUser
+          ? of(null)
+          : this.afFs
+              .doc(`users/${authUser.uid}`)
+              .valueChanges()
+              .pipe(
+                // A brand-new user's Firestore doc may not exist yet; wait until it does.
+                filter((userDoc: any) => !!userDoc),
+                tap((userDoc: any) => this.keepSharedDataCurrent(userDoc, authUser.uid)),
+                map((userDoc: any) => normalizeUser(userDoc, authUser.uid)),
+              ),
+      ),
+      tap((user: User | null) => {
         this.user = user;
+        if (!user && this.geoLocationSubscription) {
+          this.geoLocationSubscription();
+          this.geoLocationSubscription = false;
+        }
         // Emit the user to the BehaviorSubject
         this.userSubject.next(this.user);
       }),
       shareReplay(1),
+      filter((user) => !!user),
     );
 
     this.chats$ = this.afAuth.user.pipe(
@@ -234,7 +270,9 @@ export class CoreFacade {
         const chats = this.afFs.collection<ChatDoc>('chats', (ref) =>
           ref.where('participantIds', 'array-contains', uid),
         );
-        return (chats.valueChanges({ idField: 'chatID' }) as Observable<OwnChat[]>).pipe(
+        return this.whenLoaded(uid, () =>
+          chats.valueChanges({ idField: 'chatID' }) as Observable<OwnChat[]>,
+        ).pipe(
           map((own) =>
             own.filter(
               (chat) =>
@@ -249,14 +287,24 @@ export class CoreFacade {
     this.postChat$ = this.afAuth.user.pipe(
       switchMap((authUser: any) =>
         authUser
-          ? this.afFs
-              .collection('posts-chat', (ref) =>
-                ref.where('participantIds', 'array-contains', authUser.uid),
-              )
-              .valueChanges({ idField: 'postChatID' })
+          ? this.whenLoaded(authUser.uid, () =>
+              this.afFs
+                .collection('posts-chat', (ref) =>
+                  ref.where('participantIds', 'array-contains', authUser.uid),
+                )
+                .valueChanges({ idField: 'postChatID' }),
+            )
           : of([]),
       ),
     ) as any;
+  }
+
+  /** Starts `source` once `this.user` is this user, which everything that reads chats relies on. */
+  private whenLoaded<T>(uid: string, source: () => Observable<T>): Observable<T> {
+    return this.user$.pipe(
+      first((user) => user.uid === uid),
+      switchMap(source),
+    );
   }
 
   /** Adds a hobby to the signed-in user (or updates the skill level if they have it). */
@@ -323,12 +371,13 @@ export class CoreFacade {
     if (!this.expiredActivesSubscription || this.expiredActivesSubscription.closed) {
       this.expiredActivesSubscription = this.userSubject
         .pipe(
-          filter((user) => !!user?.uid),
-          map((user) => user.uid),
+          map((user) => user?.uid),
           distinctUntilChanged(),
           switchMap(
             (uid): Observable<ActiveDoc | undefined> =>
-              this.afFs.doc<ActiveDoc>(`active/${uid}`).valueChanges() as Observable<ActiveDoc>,
+              uid
+                ? (this.afFs.doc<ActiveDoc>(`active/${uid}`).valueChanges() as Observable<ActiveDoc>)
+                : of(undefined),
           ),
         )
         .subscribe(
@@ -401,22 +450,56 @@ export class CoreFacade {
   }
 
   /**
-   * Emits who is signed in, who their friends are and whether they are private,
-   * whenever any of these changes.
+   * Runs `project` for the signed-in user, and again whenever their friends or their own
+   * privacy change. Ends its listeners when they sign out.
    */
-  private myCircle$(): Observable<{ uid: string; friends: string[]; isPrivate: boolean }> {
+  private forMyCircle$<T>(
+    project: (me: { uid: string; friends: string[]; isPrivate: boolean }) => Observable<T>,
+  ): Observable<T> {
     return this.userSubject.pipe(
-      filter((user) => !!user?.uid),
-      map((user: User) => ({
-        uid: user.uid,
-        friends: [...user.friend].sort(),
-        isPrivate: user.isPrivate === true,
-      })),
+      map((user: User | null) =>
+        user?.uid
+          ? {
+              uid: user.uid,
+              friends: [...user.friend].sort(),
+              isPrivate: user.isPrivate === true,
+            }
+          : null,
+      ),
       distinctUntilChanged(
         (a, b) =>
-          a.uid === b.uid && a.friends.join() === b.friends.join() && a.isPrivate === b.isPrivate,
+          a?.uid === b?.uid &&
+          a?.friends.join() === b?.friends.join() &&
+          a?.isPrivate === b?.isPrivate,
       ),
+      switchMap((me): Observable<T> => (me ? project(me) : EMPTY)),
     );
+  }
+
+  /**
+   * Leaves out everyone who has blocked the signed-in user. Each person is looked up once
+   * per returned function, so make a new one for every list that is opened.
+   */
+  private blockerFilter(): <T>(list: T[], uidOf: (item: T) => string) => Promise<T[]> {
+    const lookups = new Map<string, Promise<boolean>>();
+    const isHidden = (uid: string): Promise<boolean> => {
+      if (!lookups.has(uid)) {
+        const lookup = this.getUserObj(uid).then((user) => !!user?.unavailable);
+        // Offline or similar: say nothing now and look again next time.
+        lookups.set(
+          uid,
+          lookup.catch(() => {
+            lookups.delete(uid);
+            return false;
+          }),
+        );
+      }
+      return lookups.get(uid);
+    };
+    return async (list, uidOf) => {
+      const hidden = await Promise.all(list.map((item) => isHidden(uidOf(item))));
+      return list.filter((_item, index) => !hidden[index]);
+    };
   }
 
   /** A private user sees only their contacts: everyone else is left out of `list`. */
@@ -433,24 +516,24 @@ export class CoreFacade {
    * only their contacts.
    */
   fetchActiveUsers(): Observable<ActiveDoc[]> {
-    return this.myCircle$().pipe(
-      switchMap(({ uid, friends, isPrivate }) => {
-        const open$: Observable<any> = isPrivate
-          ? of([])
-          : this.afFs
-              .collection<ActiveDoc>('active', (ref) => ref.where('isPrivate', '==', false))
-              .valueChanges();
-        const friends$: Observable<any>[] = friends.map((friend) =>
-          this.afFs
-            .doc<ActiveDoc>(`active/${friend}`)
-            .valueChanges()
-            .pipe(catchError(() => of(undefined))),
-        );
-        return combineLatest([open$, ...friends$]).pipe(
-          map(([open, ...own]: any[]) => visibleActives(open, own, uid, Date.now())),
-        );
-      }),
-    );
+    const withoutBlockers = this.blockerFilter();
+    return this.forMyCircle$(({ uid, friends, isPrivate }) => {
+      const open$: Observable<any> = isPrivate
+        ? of([])
+        : this.afFs
+            .collection<ActiveDoc>('active', (ref) => ref.where('isPrivate', '==', false))
+            .valueChanges();
+      const friends$: Observable<any>[] = friends.map((friend) =>
+        this.afFs
+          .doc<ActiveDoc>(`active/${friend}`)
+          .valueChanges()
+          .pipe(catchError(() => of(undefined))),
+      );
+      return combineLatest([open$, ...friends$]).pipe(
+        map(([open, ...own]: any[]) => visibleActives(open, own, uid, Date.now())),
+        switchMap((actives) => withoutBlockers(actives, (active) => active.uid)),
+      );
+    });
   }
 
   /**
@@ -461,7 +544,10 @@ export class CoreFacade {
   }
 
   fetchChatDetails(chatID: string): Observable<ChatDoc | undefined> {
-    return this.fsChatsCollection.doc<ChatDoc>(chatID).valueChanges();
+    return this.fsChatsCollection
+      .doc<ChatDoc>(chatID)
+      .valueChanges()
+      .pipe(takeUntil(this.signedOut$));
   }
 
   fetchChatDetailsOnce(chatID: string): Promise<ChatDoc | null> {
@@ -493,6 +579,7 @@ export class CoreFacade {
         .valueChanges()
         .pipe(
           map((members: any[]) => members.map(normalizeHobbyMember).filter(isListableMember)),
+          takeUntil(this.signedOut$),
         ) as any;
       return combineLatest([open$, from(this.privateFriendMembers(hobbyID))]).pipe(
         map(([open, friends]: [HobbyMember[], HobbyMember[]]) =>
@@ -607,43 +694,45 @@ export class CoreFacade {
   }
 
   /**
-   * Another user's profile, kept up to date. Emits nothing if there is no such user.
-   * For a private profile that is not open to the viewer, only the card is emitted.
+   * Another user's profile, kept up to date. For a private profile that is not open to the
+   * viewer, only the card is emitted. If there is no such user, or they have blocked the
+   * viewer, an empty `unavailable` profile is emitted, the same for both.
    */
   watchUser(uid: string): Observable<User> {
     // Subscribing again when the friend list changes reopens a profile that was refused.
-    return (this.myCircle$() as Observable<any>).pipe(
-      switchMap((me): any =>
-        this.afFs
-          .doc(`users/${uid}`)
-          .valueChanges()
-          .pipe(
-            filter((raw) => !!raw),
-            map((raw) => {
-              const user = normalizeUser(raw, uid);
-              return uid === me.uid
-                ? user
-                : { ...user, isActive: runningEntries(user.isActive, Date.now()) };
-            }),
-            catchError((error) =>
-              isRefused(error) ? from(this.restrictedUser(uid)) : throwError(error),
-            ),
-          ),
+    return this.forMyCircle$((me) =>
+      (this.afFs.doc(`users/${uid}`).valueChanges() as Observable<any>).pipe(
+        map((raw) => {
+          const user = raw ? this.withoutBlocker(normalizeUser(raw, uid)) : unavailableUser(uid);
+          return uid === me.uid
+            ? user
+            : { ...user, isActive: runningEntries(user.isActive, Date.now()) };
+        }),
+        catchError((error) =>
+          isRefused(error) ? from(this.restrictedUser(uid)) : throwError(error),
+        ),
       ),
-    ) as Observable<User>;
+    );
+  }
+
+  /** `user`, or an empty profile if they have blocked the signed-in user. */
+  private withoutBlocker(user: User): User {
+    return this.user && user.blockedUsers.includes(this.user.uid)
+      ? unavailableUser(user.uid)
+      : user;
   }
 
   /** What is known about a private user who is not a friend: name, username and photo. */
   private async restrictedUser(uid: string): Promise<User> {
     let card: any;
-    let blockedMe = false;
     try {
       card = (await this.afFs.firestore.doc(`cards/${uid}`).get()).data();
     } catch (error) {
       if (!isRefused(error)) {
         throw error;
       }
-      blockedMe = true;
+      // The card is only refused to people the user has blocked.
+      return unavailableUser(uid);
     }
     const user = normalizeUser(
       {
@@ -651,7 +740,6 @@ export class CoreFacade {
         displayName: card?.displayName || '',
         username: card?.username || '',
         photos: card?.photo ? [card.photo] : [],
-        blockedUsers: blockedMe && this.user ? [this.user.uid] : [],
       },
       uid,
     );
@@ -693,17 +781,27 @@ export class CoreFacade {
   /**
    * Reads a user once. Resolves with null if the user document does not exist, and with
    * only the card (`restricted`) for a private profile that is not open to the viewer.
+   * Someone who has blocked the viewer comes back empty, marked `unavailable`.
    */
   async getUserObj(userId: string): Promise<User | null> {
     try {
       const doc: any = await this.afFs.doc(`users/${userId}`).ref.get();
-      return doc.exists ? normalizeUser(doc.data(), doc.id) : null;
+      return doc.exists ? this.withoutBlocker(normalizeUser(doc.data(), doc.id)) : null;
     } catch (error) {
       if (isRefused(error)) {
         return this.restrictedUser(userId);
       }
       throw error;
     }
+  }
+
+  /**
+   * Someone's current profile picture. Chats and posts keep the picture from when they were
+   * made; that one (`stored`) is used when the profile cannot be read.
+   */
+  async getCurrentPhoto(uid: string, stored = ''): Promise<string> {
+    const user = await this.getUserObj(uid).catch(() => null);
+    return this.getPhoto(user) || stored;
   }
 
   /** The user's profile picture: the most recently added photo. */
@@ -715,7 +813,7 @@ export class CoreFacade {
 
   /**
    * Finds users by exact username (any letter case). Users who have not completed
-   * their profile are never returned, nor are private users who blocked the searcher.
+   * their profile are never returned, nor are users who blocked the searcher.
    */
   async searchUsersByUsername(query: string): Promise<any[]> {
     const username = (query || '').trim();
@@ -730,11 +828,10 @@ export class CoreFacade {
       return [];
     }
     const user = await this.getUserObj(uid);
-    if (!user || (user.username || '').toLowerCase() !== lower) {
+    if (!user || user.unavailable || (user.username || '').toLowerCase() !== lower) {
       return [];
     }
-    const blockedByPrivate = user.isPrivate && user.blockedUsers.includes(me.uid);
-    if (blockedByPrivate || (!user.restricted && !isProfileComplete(user))) {
+    if (!user.restricted && !isProfileComplete(user)) {
       return [];
     }
     const chats = await this.chats$.pipe(first()).toPromise();
@@ -753,7 +850,7 @@ export class CoreFacade {
 
   getGameObj(hobby, player1, player2) {
     return new Promise((resolve, reject) => {
-      return (
+      const stop = (
         this.afFs.firestore
           .collection('games')
           .where('hobby', '==', this.afFs.collection('hobbies').doc(hobby).ref)
@@ -772,6 +869,7 @@ export class CoreFacade {
             async (querySnapshot) => {
               // let player1List = [];
               let game = null;
+              stop();
               querySnapshot.forEach(async (doc) => {
                 game = doc.data();
                 game.id = doc.id;
@@ -947,7 +1045,8 @@ export class CoreFacade {
 
   /**
    * Loads another user for a friend or message action. Rejects with a reason the user
-   * can be shown when the other user is gone or has blocked the signed-in user.
+   * can be shown when the other user is gone or has blocked the signed-in user: the same
+   * one for both, so a block is not revealed.
    */
   private async requireOtherUser(otherUid: string): Promise<{ me: User; other: User }> {
     const me = await this.getCurrentUser();
@@ -955,11 +1054,8 @@ export class CoreFacade {
       throw userError('invalid-argument', 'You cannot do that with your own profile.');
     }
     const other = await this.getUserObj(otherUid);
-    if (!other) {
-      throw userError('not-found', 'This user no longer exists.');
-    }
-    if (other.blockedUsers.includes(me.uid)) {
-      throw userError('blocked', `You are blocked by ${other.displayName || 'this user'}.`);
+    if (!other || other.unavailable) {
+      throw userError('not-found', 'This user is not available.');
     }
     return { me, other };
   }
@@ -1094,7 +1190,7 @@ export class CoreFacade {
       // this.presentLoading();
       const credential = PhoneAuthProvider.credential(verificationId, confirmationCode);
 
-      const auth = await this.afAuth.signInWithCredential(credential);
+      const auth = await (await this.auth()).signInWithCredential(credential);
       const uid = auth.user.uid;
 
       // Creates the user document if this is a new user, and records the phone number.
@@ -1118,8 +1214,45 @@ export class CoreFacade {
     await alert.present();
   }
 
-  loginWithEmail(email: string, password: string): Promise<any> {
-    return this.afAuth.signInWithEmailAndPassword(email, password);
+  /**
+   * Firebase Auth itself, for signing in. AngularFire's own signIn and createUser methods
+   * leave a second rejected promise behind when they fail, which nothing can catch.
+   */
+  private async auth() {
+    return (await this.afAuth.app).auth();
+  }
+
+  async loginWithEmail(email: string, password: string): Promise<any> {
+    return (await this.auth()).signInWithEmailAndPassword(email, password);
+  }
+
+  /**
+   * For pull to refresh. Lists update by themselves; this asks the server again, which also
+   * finds out whether there is a connection. Tells the user if it fails; never rejects.
+   */
+  async refreshFromServer(): Promise<void> {
+    const uid = this.user?.uid;
+    if (!uid) {
+      return;
+    }
+    const db = this.afFs.firestore;
+    this.privateFriendsCache = null;
+    try {
+      await from(
+        Promise.all([
+          db.doc(`users/${uid}`).get({ source: 'server' }),
+          db
+            .collection('chats')
+            .where('participantIds', 'array-contains', uid)
+            .get({ source: 'server' }),
+        ]),
+      )
+        .pipe(timeout(REFRESH_TIMEOUT_MS))
+        .toPromise();
+    } catch (err) {
+      console.error('Could not refresh', err);
+      this.feedback.toast('Could not refresh. Check your connection and try again.');
+    }
   }
 
   notifyMessageReceived(show: boolean) {
@@ -1133,11 +1266,41 @@ export class CoreFacade {
     });
   }
 
+  /** How many messages in this chat are still waiting for a connection. */
+  waitingMessages$(chatID: string): Observable<number> {
+    return this.waitingMessages.pipe(
+      map((waiting) => waiting[chatID] || 0),
+      distinctUntilChanged(),
+    );
+  }
+
+  /** Waits for a message to reach the server, and counts it as waiting if that takes long. */
+  private async trackSend(chatID: string, count: number, sent: Promise<unknown>): Promise<void> {
+    const add = (change: number) => {
+      const waiting = this.waitingMessages.value;
+      this.waitingMessages.next({ ...waiting, [chatID]: (waiting[chatID] || 0) + change });
+    };
+    let counted = false;
+    const timer = setTimeout(() => {
+      counted = true;
+      add(count);
+    }, SLOW_SEND_MS);
+    try {
+      await sent;
+    } finally {
+      clearTimeout(timer);
+      if (counted) {
+        add(-count);
+      }
+    }
+  }
+
   /**
    * Adds messages to a chat and notifies the other person. Rejects if the save fails.
    *
-   * The messages, the chat summary and the other person's unread count are written in
-   * one transaction, so messages sent at the same moment are all counted.
+   * Offline, the message shows in the chat at once and Firestore sends it, once, when the
+   * connection is back; the promise resolves then. (A transaction would fail instead.) The
+   * other person's unread count needs a transaction, so it follows after that.
    */
   async sendMessage(chatID: string, messages: Message[]): Promise<void> {
     if (!messages || messages.length === 0) {
@@ -1145,32 +1308,25 @@ export class CoreFacade {
     }
     const me = await this.getCurrentUser();
     const last = messages[messages.length - 1];
-    const db = this.afFs.firestore;
-    const chatRef = db.doc(`chats/${chatID}`);
-
-    await db.runTransaction(async (tx) => {
-      const snap = await tx.get(chatRef);
-      const stored = snap.data()?.participants;
-      if (!snap.exists || !Array.isArray(stored)) {
-        throw userError('not-found', 'This chat no longer exists.');
-      }
-      // Field paths, so the rest of `meta` (top five positions) is left alone.
-      tx.update(chatRef, {
-        messages: arrayUnion(...messages),
-        'meta.lastMessage': last.text,
-        'meta.timestamp': Date.now(),
-        'meta.isMessageRequest': false,
-        'meta.block': '',
-        'meta.lastSenderID': me.uid,
-        // Unread only goes up for someone who does not have the chat open.
-        participants: stored.map((participant) =>
-          participant.uid === me.uid || participant.isThreadOpen
-            ? participant
-            : { ...participant, unreadCount: (participant.unreadCount || 0) + messages.length },
-        ),
-      });
+    // Field paths, so the rest of `meta` (top five positions) is left alone.
+    const sent = this.afFs.firestore.doc(`chats/${chatID}`).update({
+      messages: arrayUnion(...messages),
+      'meta.lastMessage': last.text,
+      'meta.timestamp': Date.now(),
+      'meta.isMessageRequest': false,
+      'meta.block': '',
+      'meta.lastSenderID': me.uid,
     });
+    await this.trackSend(chatID, messages.length, sent);
 
+    this.changeParticipants(`chats/${chatID}`, (participants) =>
+      // Unread only goes up for someone who does not have the chat open.
+      participants.map((participant) =>
+        participant.uid === me.uid || participant.isThreadOpen
+          ? participant
+          : { ...participant, unreadCount: (participant.unreadCount || 0) + messages.length },
+      ),
+    ).catch((err) => console.error('Could not update the unread count', err));
     this.sendNotification('message', chatID);
   }
 
@@ -1325,7 +1481,7 @@ export class CoreFacade {
   }
 
   async signUpWithEmail(email: string, password: string): Promise<any> {
-    return this.afAuth.createUserWithEmailAndPassword(email, password);
+    return (await this.auth()).createUserWithEmailAndPassword(email, password);
   }
 
   // signupWithPhone(phoneNumber: string) {
@@ -1940,7 +2096,7 @@ export class CoreFacade {
     try {
       const chat = await this.createPostChat(post.subject);
       const created = await this.fsPostCollection.add({
-        ...post,
+        ...withoutUndefined(post),
         chatId: chat.id,
         isPrivate: this.user.isPrivate === true,
       });
@@ -1971,8 +2127,8 @@ export class CoreFacade {
 
   /**
    * The posts the signed-in user may see, within the chosen distance: public ones, their
-   * own and their friends'. A private user sees only their own and their friends'.
-   * Kept up to date.
+   * own and their friends'. A private user sees only their own and their friends'. Posts by
+   * someone who has blocked them are left out. Kept up to date.
    */
   async watchVisiblePosts(): Promise<Observable<PostEntry[]>> {
     const location: any = this.isAllPosts ? null : await this.getCurrentLocation();
@@ -1988,37 +2144,43 @@ export class CoreFacade {
         (error) => subscriber.error(error),
       ),
     );
-    return this.myCircle$().pipe(
-      switchMap(({ uid, friends, isPrivate }) => {
-        const visibleOpen$ = isPrivate ? of([] as PostEntry[]) : open$;
-        const byAuthor = [uid, ...friends].map((author) =>
-          this.afFs
-            .collection('posts', (ref) => ref.where('createdBy', '==', author))
-            .valueChanges({ idField: 'id' })
-            .pipe(
-              map((posts: any[]) =>
-                posts
-                  .filter((post) => !location || isWithin(post.coordinates, location, radius))
-                  .map(({ id, ...data }) => ({ id, data })),
-              ),
-              catchError(() => of([] as PostEntry[])),
+    const withoutBlockers = this.blockerFilter();
+    return this.forMyCircle$(({ uid, friends, isPrivate }) => {
+      const visibleOpen$ = isPrivate ? of([] as PostEntry[]) : open$;
+      const byAuthor = [uid, ...friends].map((author) =>
+        this.afFs
+          .collection('posts', (ref) => ref.where('createdBy', '==', author))
+          .valueChanges({ idField: 'id' })
+          .pipe(
+            map((posts: any[]) =>
+              posts
+                .filter((post) => !location || isWithin(post.coordinates, location, radius))
+                .map(({ id, ...data }) => ({ id, data })),
             ),
-        );
-        return combineLatest([visibleOpen$, ...byAuthor]).pipe(
-          map((lists: any) => {
-            const posts = new Map<string, PostEntry>();
-            (lists as PostEntry[][]).forEach((list) =>
-              list.forEach((post) => posts.set(post.id, post)),
-            );
-            return Array.from(posts.values());
-          }),
-        );
-      }),
-    );
+            catchError(() => of([] as PostEntry[])),
+          ),
+      );
+      return combineLatest([visibleOpen$, ...byAuthor]).pipe(
+        map((lists: any) => {
+          const posts = new Map<string, PostEntry>();
+          (lists as PostEntry[][]).forEach((list) =>
+            list.forEach((post) => posts.set(post.id, post)),
+          );
+          return Array.from(posts.values());
+        }),
+        switchMap((posts) => withoutBlockers(posts, (post) => post.data.createdBy)),
+      );
+    });
   }
 
-  deletePost(postID) {
-    this.fsPostCollection.doc(postID).delete();
+  /** Deletes a post of the signed-in user together with its group chat. */
+  deletePost(postID: string, chatID?: string): Promise<void> {
+    const batch = this.afFs.firestore.batch();
+    batch.delete(this.fsPostCollection.doc(postID).ref);
+    if (chatID) {
+      batch.delete(this.fsPostChatCollection.doc(chatID).ref);
+    }
+    return batch.commit();
   }
   createPostChat(postSubject) {
     let chat = {
@@ -2053,57 +2215,67 @@ export class CoreFacade {
     });
   }
 
-  updatePostMessageCount(postID, count) {
-    return new Promise<any>((resolve, reject) => {
-      this.fsPostCollection
-        .doc(postID)
-        .update({
-          messageCount: count,
-        })
-        .then(
-          async (res) => {
-            resolve('');
-          },
-          (err) => reject(err),
-        );
-    });
-  }
-
-  deletePostChat(chatID) {
-    this.fsPostChatCollection.doc(chatID).delete();
-  }
-
-  sendPostMessage(chatID: string, messages: any[]) {
-    return this.fsPostChatCollection.doc(chatID).update({
-      messages: arrayUnion(...messages),
+  /**
+   * Adds a message to a post's group chat and notifies the others. Rejects if the save
+   * fails. Offline it waits for the connection, like sendMessage.
+   *
+   * @param joining the sender's participant entry, if they are not in the chat yet
+   */
+  async sendPostMessage(
+    postID: string,
+    chatID: string,
+    message: Message,
+    joining?: PostChatParticipant,
+  ): Promise<void> {
+    const changes: { [field: string]: unknown } = {
+      messages: arrayUnion(message),
       meta: {
-        lastMessage: [...messages].pop().text,
+        lastMessage: message.text,
         timestamp: Date.now(),
         isMessageRequest: false,
-        lastSenderID: [...messages].pop().senderID,
+        lastSenderID: message.senderID,
       },
-    });
-  }
+    };
+    if (joining) {
+      changes.participants = arrayUnion(joining);
+      changes.participantIds = arrayUnion(joining.uid);
+    }
+    await this.trackSend(chatID, 1, this.fsPostChatCollection.doc(chatID).update(changes));
 
-  sendNotificationOfGroup(chatID: string) {
+    this.countPostMessage(postID, chatID, message.senderID).catch((err) =>
+      console.error('Could not update the message counts', err),
+    );
     this.sendNotification('groupMessage', chatID);
   }
 
   /**
-   * Adds people to a group chat. Anyone in `participants` who is not in the chat yet is
-   * added; people already there keep their stored state (unread count).
+   * After a group message: one more unread for everyone but the sender, and the number of
+   * messages on the post, taken from the stored messages so it is always right.
    */
-  addParticipantInPostChat(chatID: string, participants: any[]): Promise<void> {
-    return this.changeParticipants(`posts-chat/${chatID}`, (stored) => {
-      const present = new Set(stored.map((participant) => participant.uid));
-      const added = (participants || []).filter(
-        (participant) => participant?.uid && !present.has(participant.uid),
-      );
-      return added.length > 0 ? [...stored, ...added] : null;
+  private async countPostMessage(postID: string, chatID: string, sender: string): Promise<void> {
+    const db = this.afFs.firestore;
+    const chatRef = db.doc(`posts-chat/${chatID}`);
+    await db.runTransaction(async (tx) => {
+      const chat = (await tx.get(chatRef)).data();
+      if (!chat) {
+        return;
+      }
+      tx.update(chatRef, {
+        participants: (chat.participants || []).map((participant) =>
+          participant.uid === sender
+            ? participant
+            : { ...participant, unreadCount: (participant.unreadCount || 0) + 1 },
+        ),
+      });
+      tx.update(db.doc(`posts/${postID}`), { messageCount: (chat.messages || []).length });
     });
   }
-  getPostMessage(chatID: string) {
-    return this.fsPostChatCollection.doc(chatID).snapshotChanges();
+
+  /** A group chat, kept up to date. Emits undefined once it has been deleted. */
+  watchPostChat(chatID: string): Observable<PostChatDoc | undefined> {
+    return (
+      this.fsPostChatCollection.doc(chatID).valueChanges() as Observable<PostChatDoc | undefined>
+    ).pipe(takeUntil(this.signedOut$));
   }
   /**
    * The signed-in user's chats, newest first, each with "the other person" attached.
@@ -2142,18 +2314,6 @@ export class CoreFacade {
     return this.fsPostChatCollection.doc(chatID).valueChanges();
   }
 
-  /** Adds one unread message for everyone in a group chat except the signed-in user. */
-  updateUnreadCountInPostChat(chatID: string): Promise<void> {
-    const uid = this.user.uid;
-    return this.changeParticipants(`posts-chat/${chatID}`, (participants) =>
-      participants.map((participant) =>
-        participant.uid === uid
-          ? participant
-          : { ...participant, unreadCount: (participant.unreadCount || 0) + 1 },
-      ),
-    );
-  }
-
   /** Marks a group chat as read for the signed-in user. Background; failures are logged. */
   updateCountonOpenChat(chatID: string): Promise<void> {
     const uid = this.user.uid;
@@ -2166,8 +2326,19 @@ export class CoreFacade {
     ).catch((err) => console.error('Could not mark the group chat as read', err));
   }
 
-  updatePost(postID: string, data: any) {
-    return this.fsPostCollection.doc(postID).update(data);
+  /** Saves changes to a post. Its group chat is renamed with it. */
+  async updatePost(postID: string, chatID: string | undefined, data: any): Promise<void> {
+    const db = this.afFs.firestore;
+    const batch = db.batch();
+    batch.update(db.doc(`posts/${postID}`), withoutUndefined(data));
+    if (chatID && data.subject) {
+      const chatRef = db.doc(`posts-chat/${chatID}`);
+      const chat = await chatRef.get();
+      if (chat.exists && chat.data().postSubject !== data.subject) {
+        batch.update(chatRef, { postSubject: data.subject });
+      }
+    }
+    await batch.commit();
   }
 
   async getAllAds() {
@@ -2197,34 +2368,24 @@ export class CoreFacade {
   }
 
   /**
-   * Updates a chat's top five status
+   * Saves the signed-in user's Top 5 in this order, all together, so there are never gaps
+   * or two people in one slot.
+   *
+   * @param removedChatID a chat that is taken out of the Top 5
    */
-  updateChatTopFiveStatus(
-    chatId: string,
-    isInTopFive: boolean,
-    position: number | null,
-    userId?: string,
-  ): Promise<void> {
-    const uid = userId || this.user.uid;
-
-    if (isInTopFive) {
-      return this.afFs
-        .collection('chats')
-        .doc(chatId)
-        .update({
-          [`meta.isInTopFive.${uid}`]: isInTopFive,
-          [`meta.topFivePosition.${uid}`]: position,
-        });
-    } else {
-      // For removal, we'll use a simpler approach - setting to null
-      return this.afFs
-        .collection('chats')
-        .doc(chatId)
-        .update({
-          [`meta.isInTopFive.${uid}`]: null,
-          [`meta.topFivePosition.${uid}`]: null,
-        });
+  saveTopFive(chatIDs: string[], removedChatID?: string): Promise<void> {
+    const uid = this.user.uid;
+    const batch = this.afFs.firestore.batch();
+    const set = (chatID: string, isInTopFive: true | null, position: number | null) =>
+      batch.update(this.fsChatsCollection.doc(chatID).ref, {
+        [`meta.isInTopFive.${uid}`]: isInTopFive,
+        [`meta.topFivePosition.${uid}`]: position,
+      });
+    chatIDs.forEach((chatID, position) => set(chatID, true, position));
+    if (removedChatID) {
+      set(removedChatID, null, null);
     }
+    return batch.commit();
   }
 
   /**
@@ -2273,7 +2434,10 @@ export class CoreFacade {
       .pipe(
         map((users: User[]) => {
           // Only users who have completed their profile count as registered.
-          const registered = users.find((user) => isProfileComplete(user));
+          // Someone who blocked the viewer looks like anyone who is not registered.
+          const registered = users.find(
+            (user) => isProfileComplete(user) && !user.blockedUsers?.includes(this.user?.uid),
+          );
           return registered ? registered.uid : null;
         }),
         catchError(() => of(null)), // Return false in case of an error

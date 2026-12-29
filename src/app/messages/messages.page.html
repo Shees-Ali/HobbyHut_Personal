@@ -60,6 +60,9 @@
     </ion-segment>
   </div>
   <ion-content class="ion-padding">
+    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
     <ion-list
       class="message-list"
       *ngIf="!isDisplayGroups"
@@ -67,10 +70,10 @@
     >
       <div class="main-wrapper">
         <div
-          *ngIf="(isLoading && messages.length == 0) || isUpdatingTopFive"
+          *ngIf="isLoading && messages.length == 0"
           class="list-skeleton"
           role="status"
-          [attr.aria-label]="isUpdatingTopFive ? 'Updating Top 5' : 'Loading chats'"
+          aria-label="Loading chats"
         >
           <div class="skeleton-row" *ngFor="let row of [0, 1, 2, 3, 4]">
             <ion-skeleton-text animated class="skeleton-avatar"></ion-skeleton-text>
@@ -80,22 +83,33 @@
             </div>
           </div>
         </div>
-        <ng-container *ngIf="!isLoading && !isUpdatingTopFive">
+        <ng-container *ngIf="!isLoading">
           <div class="theme-card-wrapper">
-            <!-- Placeholder items -->
-            <ng-container *ngFor="let position of [0,1,2,3,4]; let i = index">
+            <ion-reorder-group
+              [disabled]="topFiveChats.length < 2"
+              (ionItemReorder)="onReorderTopFive($event)"
+            >
               <app-chat-item
-                [message]="topFiveChats[position]"
+                *ngFor="let chat of topFiveChats; let i = index; trackBy: trackByChatID"
+                [message]="chat"
                 [index]="i"
                 [currentUserId]="currentUserId"
                 [isTopFive]="true"
+                [canReorder]="topFiveChats.length > 1"
                 (avatarClick)="onAvatarClick($event)"
                 (messageClick)="onOpenMessage($event)"
                 (blockUser)="handleBlockUser($event)"
+                (unmatch)="handleUnmatch($event)"
                 (reportUser)="handleReportUser($event)"
                 (removeTopFive)="handleRemoveFromTopFive($event)"
               ></app-chat-item>
-            </ng-container>
+            </ion-reorder-group>
+            <!-- Placeholder items -->
+            <app-chat-item
+              *ngFor="let slot of emptyTopFiveSlots"
+              [index]="slot"
+              [isTopFive]="true"
+            ></app-chat-item>
 
             <div class="footnote">
               <p>Notify my Top 5 when Ready Now timer pressed</p>

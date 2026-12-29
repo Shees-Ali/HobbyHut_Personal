@@ -16,6 +16,9 @@ ion-header {
 .contacts {
   position: relative;
   height: 100%;
+  // The list gets the space below the tabs, so its last row can be scrolled into view.
+  display: flex;
+  flex-direction: column;
   border-top-left-radius: 40px;
   border-top-right-radius: 40px;
   background-color: #fff;
@@ -94,6 +97,11 @@ ion-header {
   width: 100%;
 }
 
+// The Groups list ends with its card, so the card keeps clear of the Ready Now button.
+.message-list > .theme-card-wrapper {
+  margin-bottom: 80px !important;
+}
+
 .placeholder-item ion-item {
   min-height: 44px;
 }
@@ -102,6 +110,25 @@ ion-header {
   width: 34px;
   height: 34px;
   margin: 4px 8px 4px 16px;
+}
+
+// Leaves room for the name next to the menu and the drag handle.
+.placeholder-item ion-item {
+  --inner-padding-end: 6px;
+
+  ion-note {
+    margin-inline: 4px 0;
+  }
+
+  ion-button {
+    margin-inline: 0;
+    --padding-start: 6px;
+    --padding-end: 6px;
+  }
+
+  ion-reorder {
+    margin-inline: 2px 0;
+  }
 }
 
 .message-date {

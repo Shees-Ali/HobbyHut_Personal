@@ -1,11 +1,12 @@
 <ng-container *ngIf="{user: user$ | async} as vm">
-  <div class="background-profile" [class.repositioning]="isRepositioning">
+  <div class="background-profile" [class.no-photo]="hasNoPhoto(vm.user)" [class.repositioning]="isRepositioning">
     <img
       [src]="getPhoto(vm.user)"
       [style.object-position]="getPhotoObjectPosition(vm.user)"
       alt=""
       draggable="false"
       onerror="this.src = '../../assets/images/palm-tree.png'"
+      (error)="brokenPhoto = getPhoto(vm.user)"
       (pointerdown)="onPhotoPointerDown($event)"
       (pointermove)="onPhotoPointerMove($event)"
       (pointerup)="onPhotoPointerUp($event)"
@@ -38,7 +39,7 @@
       <ion-buttons slot="start" *ngIf="!canEdit" class="back-btn-bg">
         <ion-back-button color="dark" text="" aria-label="Back"></ion-back-button>
       </ion-buttons>
-      <div *ngIf="vm?.user" class="user-profile-name">
+      <div *ngIf="vm?.user && !vm.user.unavailable" class="user-profile-name">
         {{ isLocked(vm.user) ? vm.user.displayName : vm.user.displayName + ", " + getAge(vm.user) }}<br />
         <span class="username"> {{ vm?.user?.username ?? ""}} </span>
         <ion-icon
@@ -60,7 +61,11 @@
   <ng-container *ngIf="vm?.user && isLocked(vm.user)">
     <div class="profile">
       <ion-content>
-        <div class="locked-card">
+        <div *ngIf="vm.user.unavailable" class="locked-card">
+          <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+          <h2>This profile is not available</h2>
+        </div>
+        <div *ngIf="!vm.user.unavailable" class="locked-card">
           <ion-icon name="lock-closed" aria-hidden="true"></ion-icon>
           <h2>This profile is private</h2>
           <p>Become friends to see their hobbies and activity.</p>

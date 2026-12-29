@@ -7,11 +7,14 @@ import { EmailComposer } from '@ionic-native/email-composer/ngx';
 import { Badge } from '@awesome-cordova-plugins/badge/ngx';
 import { AngularFirestore } from '@angular/fire/compat/firestore';
 import * as moment from 'moment';
-import { ItemReorderEventDetail, ModalController } from '@ionic/angular';
+import { ModalController } from '@ionic/angular';
 import { RequestsComponent } from '../shared/requests/requests.component';
 import { SearchFriendsComponent } from '../shared/search-friends/search-friends.component';
 import { Chat } from './interfaces/Chat';
 import { FromContactsComponent } from '../shared/from-contacts/from-contacts.component';
+
+/** How many people fit in the Top 5. */
+const TOP_FIVE_SIZE = 5;
 
 @Component({
   selector: 'app-messages',
@@ -20,7 +23,10 @@ import { FromContactsComponent } from '../shared/from-contacts/from-contacts.com
 })
 export class MessagesPage implements OnInit, OnDestroy {
   messages$: Observable<Chat[]>;
-  topFiveChats: Chat[];
+  /** The Top 5 in order, without gaps. */
+  topFiveChats: Chat[] = [];
+  /** Current profile pictures by user id; the ones stored in the chats may be old. */
+  private photos: { [uid: string]: Promise<string> } = {};
   params: Params;
   timestamp;
   messageTypeStatus: boolean = true;
@@ -42,7 +48,6 @@ export class MessagesPage implements OnInit, OnDestroy {
   radius: any;
   unreadMessage: any = 0;
   unreadGroupMessage: any = 0;
-  isUpdatingTopFive: boolean = false;
   currentUserId: string;
   /** Whether the Top 5 are notified when the Ready Now timer is pressed. */
   timerToTop5Contacts = true;
@@ -138,6 +143,7 @@ export class MessagesPage implements OnInit, OnDestroy {
       });
       this.postMessage = chats;
       this.isLoadingPostMessage = false;
+      this.showAdminPhotos();
     });
   }
 
@@ -157,23 +163,43 @@ export class MessagesPage implements OnInit, OnDestroy {
     this.coreFacade.updateUserpushNotificationSettings({ timerToTop5Contacts: checked });
   }
 
-  imageForUserData(chat: any) {
-    return new Promise<any>((resolve, reject) => {
-      // The photo stored on the chat is used when the profile cannot be read.
-      const stored = chat.participant.photoUrl || '../../assets/images/palm-tree.png';
-      this.coreFacade.getUser(chat.participant.uid).subscribe(
-        (res: any) => {
-          const photos = res.data()?.photos || [];
-          resolve(photos.length > 0 ? photos[photos.length - 1] : stored);
-        },
-        () => resolve(stored),
-      );
+  /** Looked up once until the next visit or refresh. `stored` is used if there is none. */
+  private async currentPhoto(uid: string, stored: string): Promise<string> {
+    this.photos[uid] = this.photos[uid] || this.coreFacade.getCurrentPhoto(uid);
+    return (await this.photos[uid]) || stored || '../../assets/images/palm-tree.png';
+  }
+
+  /** Replaces the pictures stored in the chats with the current ones. */
+  private showCurrentPhotos(chats: any[]): Promise<unknown> {
+    return Promise.all(
+      chats.map(async ({ participant }) => {
+        participant.photoUrl = await this.currentPhoto(participant.uid, participant.photoUrl);
+      }),
+    );
+  }
+
+  private showAdminPhotos() {
+    this.postMessage.forEach(async (chat) => {
+      const admin = chat.participants.find((element) => element.isAdmin == true);
+      if (admin) {
+        chat.adminPhoto = await this.currentPhoto(admin.uid, [].concat(admin.photoUrl || []).pop());
+      }
     });
+  }
+
+  async refresh(event) {
+    await this.coreFacade.refreshFromServer();
+    this.photos = {};
+    await this.showCurrentPhotos([...this.topFiveChats, ...this.messages]);
+    this.showAdminPhotos();
+    event.target.complete();
   }
 
   ionViewDidEnter() {
     this.unreadRequest = [];
+    this.photos = {};
     this.getAllMessages();
+    this.showAdminPhotos();
     this.timestamp = Date.now();
     this.coreFacade.notifyMessageReceived(false);
   }
@@ -181,13 +207,16 @@ export class MessagesPage implements OnInit, OnDestroy {
   getAllMessages() {
     this.isLoading = true;
     this.messages = [];
+    this.messagesSubscription?.unsubscribe();
     this.messagesSubscription = this.messages$.subscribe((resChats: Chat[]) => {
-      if (this.isUpdatingTopFive) {
-        this.isLoading = false;
+      if (!this.coreFacade.user) {
+        // Signed out: nothing of this user may stay on this page.
+        this.messages = [];
+        this.topFiveChats = [];
+        this.unreadRequest = [];
         return;
       }
-      // Make a deep copy of the original chats
-      const origninalChats = JSON.parse(JSON.stringify(resChats));
+      const origninalChats: any[] = resChats;
 
       // Filter out chats marked as request
       resChats = resChats.filter((x) => x.meta.isMessageRequest == false);
@@ -201,53 +230,35 @@ export class MessagesPage implements OnInit, OnDestroy {
           x.meta.isInTopFive[currentUserId] !== true
       );
       // Get topFiveChats for the current user
-      const topFiveChats = resChats.filter(
-        (x) => x.meta.isInTopFive && x.meta.isInTopFive[currentUserId] === true
-      );
-      this.topFiveChats = new Array(5).fill(null);
-      topFiveChats.forEach((element) => {
-        if (
-          element.meta.topFivePosition &&
-          element.meta.topFivePosition[currentUserId] !== undefined
-        ) {
-          this.topFiveChats[element.meta.topFivePosition[currentUserId]] = element;
-        }
-      });
+      const position = (chat) => chat.meta.topFivePosition?.[currentUserId] ?? TOP_FIVE_SIZE;
+      this.topFiveChats = resChats
+        .filter((x) => x.meta.isInTopFive && x.meta.isInTopFive[currentUserId] === true)
+        .sort((chat1, chat2) => position(chat1) - position(chat2));
       this.messageLength = this.messages.length;
       this.isLoading = false;
-      const self = this;
-      async function forLoop(i) {
-        if (i < origninalChats.length) {
-          origninalChats[i].participant.photoUrl = await self.imageForUserData(origninalChats[i]);
-          forLoop(i + 1);
-        } else {
-          self.unreadRequest = origninalChats.filter(
-            (x) =>
-              x.participants[0].uid == self.coreFacade.user.uid && x.meta.isMessageRequest == true
+      this.unreadRequest = origninalChats.filter(
+        (x) => x.participants[0].uid == currentUserId && x.meta.isMessageRequest == true
+      );
+      this.showCurrentPhotos(origninalChats).then(() => {
+        const chat = origninalChats.find(
+          (x) => x.participant.uid == this.coreFacade.messageUserId
+        );
+        if (this.coreFacade.messageUserId != null && chat) {
+          this.coreFacade.messageUserId = null;
+          this.router.navigate(
+            [
+              'messages',
+              chat.chatID,
+              'chat',
+              {
+                displayName: chat.participant.displayName,
+                photoUrl: chat.participant.photoUrl,
+              },
+            ],
+            { state: { uid: chat.participant.uid } }
           );
-          if (self.coreFacade.messageUserId != null) {
-            const chat = origninalChats.filter(
-              (x) => x.participant.uid == self.coreFacade.messageUserId
-            );
-            if (!!chat && chat.length > 0) {
-              self.coreFacade.messageUserId = null;
-              self.router.navigate(
-                [
-                  'messages',
-                  chat[0].chatID,
-                  'chat',
-                  {
-                    displayName: chat[0].participant.displayName,
-                    photoUrl: chat[0].participant.photoUrl,
-                  },
-                ],
-                { state: { uid: chat[0].participant.uid } }
-              );
-            }
-          }
         }
-      }
-      forLoop(0);
+      });
     });
   }
 
@@ -306,17 +317,26 @@ export class MessagesPage implements OnInit, OnDestroy {
     });
   }
 
-  handleBlockUser(message) {
-    this.coreFacade.feedback.run(() => this.coreFacade.blockMessage(message), {
-      success: 'User blocked.',
-      failure: 'Could not block this user.',
-    });
+  async handleBlockUser(message) {
+    const topFive = this.topFiveWithout(message);
+    const blocked = await this.coreFacade.feedback.run(
+      () => this.coreFacade.blockMessage(message),
+      { success: 'User blocked.', failure: 'Could not block this user.' }
+    );
+    if (blocked) {
+      this.closeTopFiveGap(topFive);
+    }
   }
 
-  handleUnmatch(message) {
-    this.coreFacade.feedback.run(() => this.coreFacade.removeFromChatsAndFriends(message), {
-      failure: 'Could not remove this friend.',
-    });
+  async handleUnmatch(message) {
+    const topFive = this.topFiveWithout(message);
+    const removed = await this.coreFacade.feedback.run(
+      () => this.coreFacade.removeFromChatsAndFriends(message),
+      { failure: 'Could not remove this friend.' }
+    );
+    if (removed) {
+      this.closeTopFiveGap(topFive);
+    }
   }
 
   handleReportUser(message) {
@@ -388,6 +408,10 @@ export class MessagesPage implements OnInit, OnDestroy {
       .valueChanges({ idField: 'id' })
       .pipe(take(1))
       .subscribe((data: any) => {
+        if (!data[0]) {
+          this.coreFacade.presentToast('This post is no longer available.');
+          return;
+        }
         data[0]['formatedStartDate'] = moment(data[0].startDate).format('MMM DD').split(' ')[1];
         data[0]['formatedStartMonth'] = moment(data[0].startDate).format('MMM DD').split(' ')[0];
         data[0]['formatedStartTime'] = moment(data[0].startTime).format('LT');
@@ -404,7 +428,8 @@ export class MessagesPage implements OnInit, OnDestroy {
   }
 
   getAdminImage(message) {
-    return message.participants.find((element) => element.isAdmin == true).photoUrl[0];
+    const admin = message.participants.find((element) => element.isAdmin == true);
+    return message.adminPhoto || [].concat(admin?.photoUrl || []).pop();
   }
 
   onPostAvatarClick({ participants }) {
@@ -438,68 +463,64 @@ export class MessagesPage implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.coreFacade.messageUserId = null;
     this.messages = [];
-    this.messagesSubscription.unsubscribe();
+    this.messagesSubscription?.unsubscribe();
   }
 
-  async handleAddUser(chat: Chat) {
-    this.isLoading = true;
-    const currentUserId = this.coreFacade.user.uid;
+  /** Slots of the Top 5 that are still free, by index. */
+  get emptyTopFiveSlots(): number[] {
+    const slots = [];
+    for (let i = this.topFiveChats.length; i < TOP_FIVE_SIZE; i++) {
+      slots.push(i);
+    }
+    return slots;
+  }
 
-    // If the item is already being updated, just complete the event
-    if (this.isUpdatingTopFive) {
-      this.isLoading = false;
+  trackByChatID(_index: number, chat: Chat): string {
+    return chat.chatID;
+  }
+
+  /** Puts someone in the next free slot of the Top 5. */
+  handleAddUser(chat: Chat) {
+    if (this.topFiveChats.length >= TOP_FIVE_SIZE) {
+      this.coreFacade.presentToast('Your Top 5 is full. Remove someone first.');
       return;
     }
-
-    // To avoid multiple updates, set a flag to indicate that the top five is being updated
-    this.isUpdatingTopFive = true;
-
-    // Check if the chat already has all top five positions filled
-    if (this.topFiveChats.length >= 5) {
-      // If so, remove the last chat from the top five
-      const lastChat = this.topFiveChats[this.topFiveChats.length - 1];
-      if (lastChat) {
-        await this.coreFacade.updateChatTopFiveStatus(lastChat.chatID, false, null, currentUserId);
-      }
-    }
-
-    // Get the chat to be added to top five
-    const chatToAdd: Chat = chat;
-
-    // Shift all other chats down by one position
-    for (let i = this.topFiveChats.length - 1; i > 0; i--) {
-      if (this.topFiveChats[i - 1]) {
-        // If there's a chat at position i-1, move it to position i
-        const chatToMove = this.topFiveChats[i - 1];
-        if (chatToMove) {
-          await this.coreFacade.updateChatTopFiveStatus(chatToMove.chatID, true, i, currentUserId);
-        }
-      }
-    }
-
-    // Add the new chat to the top position (0)
-    await this.coreFacade.updateChatTopFiveStatus(chatToAdd.chatID, true, 0, currentUserId);
-
-    this.isUpdatingTopFive = false;
-    this.isLoading = false;
+    this.saveTopFive([...this.topFiveChats, chat]);
   }
 
   // Handles the removal of a chat from the top five list
-  async handleRemoveFromTopFive(message) {
-    const currentUserId = this.coreFacade.user.uid;
-    const removedPosition = message.meta.topFivePosition[currentUserId];
-    await this.coreFacade.updateChatTopFiveStatus(message.chatID, false, null, currentUserId);
-    // if there are chats below the removed chat, shift them up by one position
-    for (let i = removedPosition + 1; i < this.topFiveChats.length; i++) {
-      const chatToMove = this.topFiveChats[i];
-      if (chatToMove) {
-        await this.coreFacade.updateChatTopFiveStatus(
-          chatToMove.chatID,
-          true,
-          i - 1,
-          currentUserId
-        );
-      }
+  handleRemoveFromTopFive(message: Chat) {
+    this.saveTopFive(this.topFiveWithout(message), message.chatID);
+  }
+
+  onReorderTopFive(event) {
+    // Moves the row on the screen as well.
+    this.topFiveChats = event.detail.complete(this.topFiveChats);
+    this.saveTopFive(this.topFiveChats);
+  }
+
+  private topFiveWithout(chat: Chat): Chat[] {
+    return this.topFiveChats.filter((other) => other.chatID !== chat.chatID);
+  }
+
+  private saveTopFive(chats: Chat[], removedChatID?: string) {
+    return this.coreFacade.feedback.run(
+      () =>
+        this.coreFacade.saveTopFive(
+          chats.map((chat) => chat.chatID),
+          removedChatID
+        ),
+      { failure: 'Could not update your Top 5.' }
+    );
+  }
+
+  /** After a friend was removed: the others move up if that friend was in the Top 5. */
+  private closeTopFiveGap(remaining: Chat[]) {
+    const moved = remaining.some(
+      (chat, index) => chat.meta.topFivePosition?.[this.currentUserId] !== index
+    );
+    if (moved) {
+      this.saveTopFive(remaining);
     }
   }
 
