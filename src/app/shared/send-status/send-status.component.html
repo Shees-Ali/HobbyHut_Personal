@@ -1,0 +1,10 @@
+<div class="send-status" role="status" *ngIf="isOffline || waiting > 0">
+  <ion-icon aria-hidden="true" name="cloud-offline-outline"></ion-icon>
+  <span *ngIf="waiting > 0">
+    Waiting for a connection. {{ waiting === 1 ? 'Your message' : waiting + ' messages' }} will be
+    sent when you are back online. Keep the app open.
+  </span>
+  <span *ngIf="!waiting">
+    You are offline. Messages will be sent when you are back online.
+  </span>
+</div>

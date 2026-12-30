@@ -1,0 +1,13 @@
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 20px;
+  margin: 16px 0;
+  font-size: 14px;
+
+  a {
+    padding: 4px;
+    text-decoration: underline;
+  }
+}

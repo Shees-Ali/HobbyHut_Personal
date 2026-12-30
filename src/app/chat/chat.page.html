@@ -1,0 +1,99 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start" class="back-btn-bg">
+      <ion-back-button
+        color="dark"
+        text=""
+        defaultHref="tabs/messages"
+        aria-label="Back"
+      ></ion-back-button>
+    </ion-buttons>
+    <ion-title mode="ios">
+      <ion-row class="ion-align-items-center ion-justify-content-center">
+        <ion-avatar (click)="onAvatarClick()">
+          <img
+            [src]="photoUrl"
+            onerror="this.src='../../../assets/images/palm-tree.png'"
+            [attr.alt]="displayName + ' profile photo'"
+          />
+        </ion-avatar>
+        <div class="name-wrapper">{{displayName}}</div>
+      </ion-row>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+<div class="chat">
+  <ion-content #ionContent>
+    <ng-container *ngIf="messages$ | async as rows; else loadingChat">
+      <div class="chat-empty" *ngIf="rows.length === 0">
+        <p class="chat-empty-title">Say hi to {{ displayName }} 👋</p>
+        <p class="chat-empty-text">Tap a quick reply below to break the ice.</p>
+      </div>
+      <ion-list class="message-list" lines="none" *ngIf="rows.length > 0">
+        <ng-container *ngFor="let row of rows; trackBy: trackRow">
+          <div class="day-separator" *ngIf="row.dayLabel" role="separator">
+            <span>{{ row.dayLabel }}</span>
+          </div>
+          <ion-item
+            class="message theme-chat-wrapper ion-no-padding"
+            [color]="row.mine ? 'primary' : 'medium'"
+            [ngClass]="{ 'user-message': row.mine, 'group-start': row.groupStart }"
+          >
+            <ion-label class="message-text">{{ row.message.text }}</ion-label>
+          </ion-item>
+          <div class="message-time" *ngIf="row.showTime" [class.mine]="row.mine">
+            {{ row.message.timestamp | date: 'shortTime' }}
+          </div>
+        </ng-container>
+      </ion-list>
+    </ng-container>
+    <ng-template #loadingChat>
+      <div class="chat-skeleton" role="status" aria-label="Loading messages">
+        <ion-skeleton-text animated class="bubble"></ion-skeleton-text>
+        <ion-skeleton-text animated class="bubble mine"></ion-skeleton-text>
+        <ion-skeleton-text animated class="bubble short"></ion-skeleton-text>
+        <ion-skeleton-text animated class="bubble mine short"></ion-skeleton-text>
+      </div>
+    </ng-template>
+  </ion-content>
+</div>
+
+<ion-footer class="ion-no-border">
+  <app-send-status [waiting]="waiting$ | async"></app-send-status>
+  <ion-toolbar color="light">
+    <form (submit)="sendMessage()" class="footer-form">
+      <div class="chat-option">
+        <ion-row class="ion-no-padding" style="height: 100%">
+          <ion-col size="4" class="ion-text-center ion-no-padding line"
+            ><button type="button" class="quick-reply" (click)="Addemoji(1)">
+              Wanna hang? 🤙
+            </button></ion-col
+          >
+          <ion-col size="4" class="ion-text-center ion-no-padding line"
+            ><button type="button" class="quick-reply" (click)="Addemoji(2)">
+              Next time
+            </button></ion-col
+          >
+          <ion-col size="4" class="remove-line ion-text-center ion-no-padding"
+            ><button type="button" class="quick-reply" (click)="Addemoji(3)">
+              Let's do it!
+            </button></ion-col
+          >
+        </ion-row>
+      </div>
+      <ion-item class="chat-input" lines="none">
+        <ion-textarea
+          [rows]="textareaRows$ | async"
+          [formControl]="chatInput"
+          placeholder="Write your message"
+          aria-label="Message"
+          autocapitalize
+        >
+        </ion-textarea>
+        <ion-button type="submit" fill="clear" aria-label="Send message">
+          <ion-icon name="send" aria-hidden="true"></ion-icon>
+        </ion-button>
+      </ion-item>
+    </form>
+  </ion-toolbar>
+</ion-footer>

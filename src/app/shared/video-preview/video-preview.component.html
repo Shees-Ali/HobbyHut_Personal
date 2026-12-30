@@ -1,0 +1,17 @@
+<div class="video-backdrop" (click)="onBackdropClick($event)">
+  <div class="video-window">
+    <video
+      #player
+      class="video-player"
+      [src]="video.src"
+      [poster]="video.thumbnail"
+      controls
+      playsinline
+      preload="metadata"
+    ></video>
+    <button class="close-btn" type="button" aria-label="Close video" (click)="close()">
+      <ion-icon name="close"></ion-icon>
+    </button>
+    <div class="video-title">{{ video.title }}</div>
+  </div>
+</div>

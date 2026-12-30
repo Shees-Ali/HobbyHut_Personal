@@ -1,0 +1,90 @@
+.profile-wrapper {
+  margin-top: 25px;
+}
+
+ion-content {
+  --background: #e1e6e8;
+}
+
+.profile-card {
+  background: #fff;
+}
+
+.profile-img {
+  height: 100px;
+  width: 100px;
+  border-radius: 51px;
+}
+
+.img-wrapper {
+  text-align: center;
+  width: 100%;
+  position: relative;
+}
+
+.upload-icon {
+  position: absolute;
+  font-size: 36px;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  align-items: center;
+  top: 36px;
+  height: 100%;
+  left: 26px;
+}
+
+.upload-icon ion-icon {
+  background: rgba(227, 227, 227, 0.7);
+  border-radius: 50%;
+  height: 30px;
+  width: 30px;
+  padding: 4px;
+}
+
+.footer-btn {
+  border: 2px solid var(--hh-surface);
+  box-shadow: var(--hh-surface) 0px 6px;
+  border-radius: 15px;
+  --border-radius: 20px;
+  margin-bottom: 20px;
+  height: 2.7em;
+  font-size: 18px;
+  font-weight: 600;
+  --background: #fff;
+  color: var(--ion-color-primary);
+}
+
+ion-datetime-button::part(native) {
+  background-color: transparent !important;
+  padding: 0%;
+  width: 250px;
+  text-align: left;
+}
+
+.input-item {
+  .date-time-label {
+    font-size: 14px;
+    margin-top: 8px;
+    background: white;
+    width: fit-content;
+    color: grey;
+    padding-left: 4px;
+    font-weight: 500;
+    padding-right: 4px;
+  }
+}
+
+.error-message {
+  padding: 0 16px 8px;
+}
+
+// Directly below the box of its field; the box leaves room for the next field's label.
+.outer-border + .error-message {
+  margin-top: -16px;
+  margin-bottom: 12px;
+}
+
+.footer-btn ion-spinner {
+  color: var(--ion-color-primary);
+}

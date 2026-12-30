@@ -1,0 +1,5 @@
+<p class="legal-links" *ngIf="links.length > 0">
+  <a *ngFor="let link of links" [href]="link.url" target="_blank" rel="noopener">{{
+    link.label
+  }}</a>
+</p>
