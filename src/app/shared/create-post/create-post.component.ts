@@ -29,6 +29,8 @@ export class CreatePostComponent implements OnInit {
   minEndDate = moment(this.now.format(), moment.ISO_8601).format().split('T')[0];
   editPost = {};
   pageName: string = 'Create';
+  /** The hobby room. Without it Ionic hides the back arrow when this tab has no earlier page. */
+  backHref = this.router.url.split(/\/(?:create|edit)-post/)[0];
   @ViewChild('myTextAreaDesc', { static: true }) private textAreaDesc: IonTextarea;
   @ViewChild('myTextAreaSub', { static: true }) private textAreaSub: IonTextarea;
   constructor(
