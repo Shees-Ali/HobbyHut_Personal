@@ -107,7 +107,7 @@
           ></ion-toggle>
         </ion-item>
       </ion-list>
-      <ion-list class="form-list theme-card-settings">
+      <ion-list *ngIf="guideVideos.length" class="form-list theme-card-settings">
         <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
           <ion-label class="ion-text-center">
             <h1>How-to videos</h1>

@@ -4,6 +4,19 @@
       "hosting": {
         "app": [
           "hobby-hut-dev"
+        ],
+        "admin": [
+          "hobbyhut-admin"
+        ]
+      }
+    },
+    "demo-hobbyhut": {
+      "hosting": {
+        "app": [
+          "demo-hobbyhut"
+        ],
+        "admin": [
+          "demo-hobbyhut-admin"
         ]
       }
     }

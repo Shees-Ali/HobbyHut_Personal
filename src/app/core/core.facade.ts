@@ -59,6 +59,8 @@ import {
   UserHobby,
   UserInfo,
 } from './core.model';
+import { DEFAULT_GUIDE_VIDEOS, parseGuideVideos } from './guide-videos';
+import { PreviewVideo } from '../shared/video-preview/video-preview.component';
 import {
   DEFAULT_PUSH_NOTIFICATION_SETTINGS,
   normalizeHobbyMember,
@@ -2339,6 +2341,17 @@ export class CoreFacade {
       }
     }
     await batch.commit();
+  }
+
+  /** The "How-to" videos of the settings page. Never rejects: falls back to the built-in ones. */
+  async getGuideVideos(): Promise<PreviewVideo[]> {
+    try {
+      const snapshot = await this.afFs.firestore.doc('appContent/settingsVideos').get();
+      return parseGuideVideos(snapshot.data());
+    } catch (error) {
+      console.error('Could not load the how-to videos', error);
+      return DEFAULT_GUIDE_VIDEOS;
+    }
   }
 
   async getAllAds() {
