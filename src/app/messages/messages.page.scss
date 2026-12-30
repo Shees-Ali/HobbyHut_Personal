@@ -83,7 +83,8 @@ ion-header {
 }
 
 .message-list {
-  // padding: 0 30px !important;
+  // The same on both tabs, so the width never changes.
+  padding-left: 5px !important;
   padding-right: 5px !important;
   position: relative;
 }

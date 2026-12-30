@@ -63,11 +63,7 @@
     <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
       <ion-refresher-content></ion-refresher-content>
     </ion-refresher>
-    <ion-list
-      class="message-list"
-      *ngIf="!isDisplayGroups"
-      [ngStyle]="{paddingLeft:messageLength<10?'5px':'30px'}"
-    >
+    <ion-list class="message-list" *ngIf="!isDisplayGroups">
       <div class="main-wrapper">
         <div
           *ngIf="isLoading && messages.length == 0"
