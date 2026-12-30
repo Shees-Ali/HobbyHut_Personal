@@ -46,6 +46,8 @@ src/app/
   shared/               reusable components, declared in shared.module.ts (timer, create-post, filters, ...)
   *.service.ts          auth, message, alert, strings services
 src/environments/       Firebase web config (public identifiers, not secrets)
+admin/                  the client's admin page (ads, how-to videos): plain HTML/JS, no build step; see
+                        docs/admin-page.md
 functions/              Cloud Functions (Node 18 runtime): sendNotification (FCM via firebase-admin)
 ios/App/                Capacitor iOS project (GoogleService-Info.plist lives here)
 resources/, scripts/    icon/splash sources and the copy script
@@ -70,5 +72,5 @@ This repository was previously compromised through forged commits that planted m
 - **No dynamic code execution.** No `eval`, `new Function`, `child_process` in app code, or fetching code at runtime.
 - **No secrets in git.** `.env*`, `*.p8` and `service-account*.json` are ignored. Cloud Functions use default credentials (`admin.initializeApp()`); don't reintroduce key files.
 - **Environment files ship inside the app.** `src/environments/*.ts` is compiled into the JavaScript bundle, so anyone can read it. Only public client config (the Firebase web config) belongs there: never secrets, and never encoded values such as base64 strings.
-- **Known weaknesses, don't spread them:** `firestore.rules` let any signed-in user the owner has not blocked read all public profiles (including email and phone number; the phone contact query cannot check for blocks), and any signed-in user read all games, and leave group chats made before private profiles open until their author's app fills them in; `sendNotification` requires sign-in but has no rate limit; `storage.rules` let any signed-in user read and write everything (to be tightened); phone sign-in has no App Check, which allowed SMS pumping from Sep to Nov 2026 (SMS is now limited to US numbers).
+- **Known weaknesses, don't spread them:** `firestore.rules` let any signed-in user the owner has not blocked read all public profiles (including email and phone number; the phone contact query cannot check for blocks), and any signed-in user read all games, and leave group chats made before private profiles open until their author's app fills them in; `sendNotification` requires sign-in but has no rate limit; phone sign-in has no App Check, which allowed SMS pumping from Sep to Nov 2026 (SMS is now limited to US numbers).
 - **Review red flags:** large whitespace-only diffs, very long lines or lines padded with spaces, base64 or otherwise encoded strings, unexpected new dependencies, and edits to `.gitignore`.

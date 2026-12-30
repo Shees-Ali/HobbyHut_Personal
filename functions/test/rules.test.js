@@ -1,6 +1,6 @@
 'use strict';
 
-// Tests firestore.rules against the emulator, using the web SDK the app uses.
+// Tests firestore.rules and storage.rules against the emulator, using the web SDK the app uses.
 // Run from functions/: npm run test:emulator
 
 const test = require('node:test');
@@ -8,6 +8,7 @@ const assert = require('node:assert/strict');
 const admin = require('firebase-admin');
 const firebase = require('firebase/compat/app').default;
 require('firebase/compat/firestore');
+require('firebase/compat/storage');
 
 const host = process.env.FIRESTORE_EMULATOR_HOST;
 const projectId = process.env.GCLOUD_PROJECT || 'demo-hobbyhut';
@@ -19,12 +20,29 @@ const seed = admin.initializeApp({ projectId }, 'rules-seed').firestore();
 const [hostname, port] = host.split(':');
 const apps = [];
 
-function as(uid) {
+function as(uid, claims = {}) {
   const app = firebase.initializeApp({ projectId, apiKey: 'emulator' }, `rules-${apps.length}`);
   apps.push(app);
   const db = app.firestore();
-  db.useEmulator(hostname, Number(port), { mockUserToken: { sub: uid, user_id: uid } });
+  db.useEmulator(hostname, Number(port), {
+    mockUserToken: { sub: uid, user_id: uid, ...claims },
+  });
   return db;
+}
+
+/** A user's view of the Storage bucket. */
+function filesAs(uid, claims = {}) {
+  const app = firebase.initializeApp(
+    { projectId, apiKey: 'emulator', storageBucket: `${projectId}.appspot.com` },
+    `rules-${apps.length}`,
+  );
+  apps.push(app);
+  const storage = app.storage();
+  const [storageHost, storagePort] = process.env.FIREBASE_STORAGE_EMULATOR_HOST.split(':');
+  storage.useEmulator(storageHost, Number(storagePort), {
+    mockUserToken: { sub: uid, user_id: uid, ...claims },
+  });
+  return storage;
 }
 
 const allowed = (promise) => assert.doesNotReject(promise);
@@ -329,4 +347,59 @@ test('app writes: filling in the visibility of older posts', async () => {
   );
   await allowed(ola.doc('cards/ola').set({ uid: 'ola' }));
   await allowed(ola.doc('active/ola').get());
+});
+
+test('settings videos: everyone reads the list, only admins change it', async () => {
+  const boss = as('boss', { admin: true });
+  const list = { videos: [{ id: 'v', title: 'V', src: 'https://x/v', thumbnail: 'https://x/t' }] };
+  // The app checks for the list before the client has ever saved one.
+  await allowed(alice.doc('appContent/settingsVideos').get());
+  await refused(alice.doc('appContent/settingsVideos').set(list));
+  await refused(as('fake', { admin: 'true' }).doc('appContent/settingsVideos').set(list));
+  await allowed(boss.doc('appContent/settingsVideos').set(list));
+  await refused(boss.doc('appContent/settingsVideos').set({ videos: 'none' }));
+  await refused(boss.doc('appContent/settingsVideos').delete());
+  await refused(boss.doc('appContent/other').set(list));
+  // Being an admin gives no access to people's data.
+  await refused(boss.doc('users/alice').update({ displayName: 'x' }));
+  await refused(boss.doc('devices/alice').get());
+});
+
+test('storage: only admins manage ads and videos', async () => {
+  const denied = (promise) => assert.rejects(promise, { code: 'storage/unauthorized' });
+  const bytes = new Uint8Array([1, 2, 3]);
+  const png = { contentType: 'image/png', customMetadata: { link: 'https://example.com' } };
+  const mp4 = { contentType: 'video/mp4' };
+  const boss = filesAs('boss', { admin: true });
+  const user = filesAs('alice');
+
+  await denied(user.ref('ads_new/a.png').put(bytes, png));
+  await allowed(boss.ref('ads_new/a.png').put(bytes, png));
+  await denied(boss.ref('ads_new/a.svg').put(bytes, { contentType: 'image/svg+xml' }));
+  await denied(boss.ref('ads_new/a.html').put(bytes, { contentType: 'text/html' }));
+  await denied(boss.ref('ads_new/big.png').put(new Uint8Array(5 * 1024 * 1024), png));
+
+  // What the app does to show ads.
+  const ads = await user.ref('ads_new').listAll();
+  assert.equal(ads.items.length, 1);
+  const meta = await ads.items[0].getMetadata();
+  assert.equal(meta.customMetadata.link, 'https://example.com');
+
+  await denied(user.ref('ads_new/a.png').updateMetadata({ customMetadata: { link: 'x' } }));
+  await allowed(boss.ref('ads_new/a.png').updateMetadata({ customMetadata: { link: 'x' } }));
+  await denied(user.ref('ads_new/a.png').delete());
+  await allowed(boss.ref('ads_new/a.png').delete());
+
+  await denied(user.ref('setting_videos/v.mp4').put(bytes, mp4));
+  await allowed(boss.ref('setting_videos/v.mp4').put(bytes, mp4));
+  await denied(boss.ref('setting_videos/v.png').put(bytes, png));
+  await allowed(boss.ref('setting_videos/thumbnails/v.png').put(bytes, png));
+  await denied(user.ref('setting_videos/thumbnails/v.png').put(bytes, png));
+  await denied(user.ref('setting_videos/v.mp4').delete());
+  await allowed(boss.ref('setting_videos/v.mp4').delete());
+
+  // Other people's photos and everything else stay closed, to admins too.
+  await denied(boss.ref('users/alice/profile-pic/p.png').put(bytes, png));
+  await allowed(user.ref('users/alice/profile-pic/p.png').put(bytes, png));
+  await denied(boss.ref('assets/x.png').put(bytes, png));
 });

@@ -25,29 +25,8 @@ export class SettingsPage implements OnInit {
   me$: Observable<User>;
   /** True from the moment the privacy switch is flipped until it is saved or cancelled. */
   isSavingPrivacy = false;
-  /** "How to use" videos, streamed from Firebase Storage; only the small thumbnails are bundled. */
-  readonly guideVideos: PreviewVideo[] = [
-    {
-      title: 'Gary',
-      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FGary.mp4?alt=media&token=d4380dae-fd45-411a-8002-6c982854b733',
-      thumbnail: 'assets/setting_video/garry_thumbnail.jpeg',
-    },
-    {
-      title: 'Barry',
-      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FBarry.mp4?alt=media&token=d372a753-ee0d-43d5-b6f9-5e5c5bb66059',
-      thumbnail: 'assets/setting_video/baary_thumnail.jpeg',
-    },
-    {
-      title: 'Jane',
-      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FJane_01.mp4?alt=media&token=97c06bbb-9250-4292-a25d-4185b6b58862',
-      thumbnail: 'assets/setting_video/jane_thumbnail.jpeg',
-    },
-    {
-      title: 'Jenny',
-      src: 'https://firebasestorage.googleapis.com/v0/b/hobby-hut-dev.appspot.com/o/setting_videos%2FJenny.mp4?alt=media&token=567b10f1-4d15-46b5-b8e0-566439129f3b',
-      thumbnail: 'assets/setting_video/jenny_thumbnail.jpeg',
-    },
-  ];
+  /** "How-to" videos; the client manages them on the admin page (docs/admin-page.md). */
+  guideVideos: PreviewVideo[] = [];
   /** Length of each guide video as "m:ss", keyed by `src`; filled in once its metadata loads. */
   durations: Record<string, string> = {};
 
@@ -78,12 +57,19 @@ export class SettingsPage implements OnInit {
     this.params = this.route.snapshot.params;
     this.me$ = this.coreFacade.user$;
     this.getCurrentUser();
+  }
+
+  private async loadGuideVideos() {
+    this.guideVideos = await this.coreFacade.getGuideVideos();
     this.loadVideoDurations();
   }
 
   /** Reads only each video's header, so the cards can show its length without downloading it. */
   private loadVideoDurations() {
     for (const video of this.guideVideos) {
+      if (this.durations[video.src]) {
+        continue;
+      }
       const probe = document.createElement('video');
       probe.preload = 'metadata';
       probe.onloadedmetadata = () => {
@@ -139,6 +125,7 @@ export class SettingsPage implements OnInit {
   }
 
   ionViewWillEnter() {
+    this.loadGuideVideos();
     this.coreFacade.updateLastLoginTime();
     // The Top 5 toggle can also be changed on the Contacts page.
     this.getCurrentUser();

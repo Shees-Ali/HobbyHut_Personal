@@ -224,6 +224,16 @@ service cloud.firestore {
           || resource.data.createdBy == me());
     }
 
+    // Content the client edits on the admin page (docs/admin-page.md).
+    match /appContent/settingsVideos {
+      allow get: if signedIn();
+      allow create, update: if signedIn()
+        && request.auth.token.get('admin', false) == true
+        && request.resource.data.keys().hasOnly(['videos', 'updatedAt'])
+        && request.resource.data.videos is list
+        && request.resource.data.videos.size() <= 50;
+    }
+
     // `notified/` (which one-off notifications were sent) is for Cloud Functions only.
   }
 }

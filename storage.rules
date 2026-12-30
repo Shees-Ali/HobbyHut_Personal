@@ -2,6 +2,17 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
 
+    // Set on an account with functions/scripts/set-admin.js. See docs/admin-page.md.
+    function isAdmin() {
+      return request.auth != null && request.auth.token.get('admin', false) == true;
+    }
+
+    // SVG is left out: it can contain scripts.
+    function isImageUnder(megabytes) {
+      return request.resource.size < megabytes * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp|gif)');
+    }
+
     // Profile photos. Only the owner can read, upload or delete their own files.
     // Other users see the photos through the download URLs saved in Firestore,
     // which carry their own token and are not checked by these rules.
@@ -13,9 +24,24 @@ service firebase.storage {
         && request.resource.contentType.matches('image/.*');
     }
 
-    // Ad banners are managed in the Firebase console. The app only reads them.
+    // Ad banners, managed on the admin page. The app only reads them.
     match /ads_new/{fileName} {
       allow read: if request.auth != null;
+      allow create, update: if isAdmin() && isImageUnder(5);
+      allow delete: if isAdmin();
+    }
+
+    // "How to use" videos, managed on the admin page. The app plays them through the
+    // download URLs in Firestore (appContent/settingsVideos), so it needs no access here.
+    match /setting_videos/{fileName} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin()
+        && request.resource.size < 200 * 1024 * 1024
+        && request.resource.contentType == 'video/mp4';
+    }
+    match /setting_videos/thumbnails/{fileName} {
+      allow read, delete: if isAdmin();
+      allow create, update: if isAdmin() && isImageUnder(5);
     }
 
     // Anything not matched above is denied.

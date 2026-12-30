@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>HobbyHut admin</title>
+    <link rel="icon" href="assets/icon.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <!-- Served by Firebase Hosting itself, so no third-party script host is needed. -->
+    <script defer src="/__/firebase/9.23.0/firebase-app-compat.js"></script>
+    <script defer src="/__/firebase/9.23.0/firebase-auth-compat.js"></script>
+    <script defer src="/__/firebase/9.23.0/firebase-firestore-compat.js"></script>
+    <script defer src="/__/firebase/9.23.0/firebase-storage-compat.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header class="top">
+      <div class="top-inner">
+        <img src="assets/icon.png" alt="" width="36" height="36" />
+        <span class="brand">HobbyHut admin</span>
+        <span id="who" class="who"></span>
+        <button id="sign-out" class="btn quiet" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <p id="view-loading" class="notice">Loading…</p>
+
+      <section id="view-sign-in" class="card gate" hidden>
+        <h1>Sign in</h1>
+        <p>Use the Google account that manages HobbyHut.</p>
+        <button id="sign-in" class="btn primary" type="button">Sign in with Google</button>
+        <p id="sign-in-error" class="error" role="alert"></p>
+      </section>
+
+      <section id="view-no-access" class="card gate" hidden>
+        <h1>No access yet</h1>
+        <p>
+          You are signed in as <strong id="no-access-email"></strong>, but this account cannot manage
+          HobbyHut. Ask your developer to give it access, then check again.
+        </p>
+        <button id="recheck" class="btn primary" type="button">Check again</button>
+      </section>
+
+      <div id="view-admin" hidden>
+        <section aria-labelledby="ads-title">
+          <div class="section-head">
+            <div>
+              <h1 id="ads-title">Ads</h1>
+              <p>Shown between people in the hobby rooms. Tapping an ad opens its link.</p>
+            </div>
+            <button id="add-ad" class="btn primary" type="button">Add ad</button>
+          </div>
+          <div id="ads" class="grid" aria-live="polite"></div>
+        </section>
+
+        <section aria-labelledby="videos-title">
+          <div class="section-head">
+            <div>
+              <h1 id="videos-title">How-to videos</h1>
+              <p>Shown in the app's settings, in this order.</p>
+            </div>
+            <button id="add-video" class="btn primary" type="button">Add video</button>
+          </div>
+          <div id="videos" class="grid" aria-live="polite"></div>
+        </section>
+      </div>
+    </main>
+
+    <dialog id="ad-dialog" aria-labelledby="ad-dialog-title">
+      <form id="ad-form" novalidate>
+        <h2 id="ad-dialog-title"></h2>
+        <label id="ad-file-row">
+          Image
+          <input id="ad-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <small>JPG, PNG, WebP or GIF, under 5 MB</small>
+        </label>
+        <label>
+          Link (optional)
+          <input id="ad-link" type="url" placeholder="https://example.com" autocomplete="off" />
+          <small>The page that opens when someone taps the ad</small>
+        </label>
+        <progress max="100" value="0" hidden></progress>
+        <p class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn quiet" type="button" data-close>Cancel</button>
+          <button class="btn primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="video-dialog" aria-labelledby="video-dialog-title">
+      <form id="video-form" novalidate>
+        <h2 id="video-dialog-title"></h2>
+        <label>
+          Title
+          <input id="video-title" type="text" maxlength="40" autocomplete="off" />
+        </label>
+        <label>
+          <span id="video-file-label"></span>
+          <input id="video-file" type="file" accept="video/mp4" />
+          <small>MP4, under 200 MB</small>
+        </label>
+        <label>
+          <span id="video-thumb-label"></span>
+          <input id="video-thumb" type="file" accept="image/jpeg,image/png,image/webp,image/gif" />
+          <small>A square image looks best. JPG, PNG, WebP or GIF, under 5 MB</small>
+        </label>
+        <progress max="100" value="0" hidden></progress>
+        <p class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn quiet" type="button" data-close>Cancel</button>
+          <button class="btn primary" type="submit">Save</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title">
+      <form id="delete-form" novalidate>
+        <h2 id="delete-title"></h2>
+        <p id="delete-text"></p>
+        <p class="error" role="alert"></p>
+        <div class="dialog-actions">
+          <button class="btn quiet" type="button" data-close>Cancel</button>
+          <button class="btn danger" type="submit">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status"></div>
+  </body>
+</html>

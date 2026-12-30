@@ -4,7 +4,7 @@ import { ModalController } from '@ionic/angular';
 /** A video that the app shows as a thumbnail and plays in a small in-app window. */
 export interface PreviewVideo {
   title: string;
-  /** Video URL: an asset path for now, a Firebase Storage URL later. */
+  /** Firebase Storage URL. */
   src: string;
   thumbnail: string;
 }
