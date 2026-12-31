@@ -103,7 +103,7 @@
 }
 
 .ticks {
-  stroke: var(--hh-on-primary);
+  stroke: var(--hh-timer-ink);
   transition:
     stroke 0.35s,
     opacity 0.35s;
@@ -164,7 +164,7 @@
 }
 
 .time-idle {
-  color: var(--hh-on-primary);
+  color: var(--hh-timer-ink);
 }
 
 .time-active {

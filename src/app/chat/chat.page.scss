@@ -16,7 +16,7 @@
     margin-top: 12px;
 }
 
-// Dark text on brand cyan: white on var(--ion-color-primary) is only 2:1.
+// White text on brand cyan.
 .user-message {
     --color: var(--hh-on-primary) !important;
     align-self: flex-end;
@@ -99,6 +99,10 @@
     font-size: var(--hh-text-body);
     padding: 5px 9px;
     white-space: normal;
+}
+
+.user-message .message-text {
+    color: var(--hh-on-primary);
 }
 
 .chat-input {
