@@ -62,7 +62,8 @@
 }
 
 .message-list {
-  // padding: 0 30px !important;
+  // The same on both tabs, so the width never changes.
+  padding-left: 0 !important;
   padding-right: 0 !important;
   position: relative;
 }

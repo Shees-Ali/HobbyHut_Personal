@@ -23,7 +23,8 @@ export class FilterHomePipe implements PipeTransform {
 
     if (hobbies) {
       for (let i = 0; i < hobbies.length; i++) {
-        hobbies[i].filtermemberInfo = hobbies[i].memberInfo;
+        // The members are loaded after the hobbies, so they may not be here yet.
+        hobbies[i].filtermemberInfo = hobbies[i].memberInfo || [];
         if (ageFilter) {
           hobbies[i].filtermemberInfo = hobbies[i].filtermemberInfo.filter((memberInfo) => {
             const memberAge = this.agePipe.transform(memberInfo.dob);

@@ -592,19 +592,22 @@ export class CoreFacade {
     }
   }
 
-  getUserList(hobbyID: string): Promise<HobbyMember[]> {
-    return new Promise(async (resolve, reject) => {
-      const members: HobbyMember[] = [];
-      const geocollection = this.GeoFirestore.collection(`hobbies/${hobbyID}/members`);
-      const location: any = await this.getCurrentLocation();
-      console.log('In Get Users List', this.radius);
-      const nearbyFriends = (await this.privateFriendMembers(hobbyID)).filter((member) =>
-        isWithin(member.coordinates as any, location, this.radius),
-      );
-      const query = geocollection.near({
-        center: new GeoPoint(location.lat, location.lng),
-        radius: this.radius,
-      });
+  async getUserList(hobbyID: string): Promise<HobbyMember[]> {
+    const location = await this.searchLocation();
+    if (!location) {
+      this.presentToast('Could not get your location, so the distance setting is not applied.');
+      return this.fetchHobbyMembersByHobbyId(hobbyID);
+    }
+    const members: HobbyMember[] = [];
+    const geocollection = this.GeoFirestore.collection(`hobbies/${hobbyID}/members`);
+    const nearbyFriends = (await this.privateFriendMembers(hobbyID)).filter((member) =>
+      isWithin(member.coordinates as any, location, this.radius),
+    );
+    const query = geocollection.near({
+      center: new GeoPoint(location.lat, location.lng),
+      radius: this.radius,
+    });
+    return new Promise((resolve, reject) => {
       this.geoLocationSubscription = query.onSnapshot((snapshot) => {
         snapshot.docChanges().forEach((change) => {
           const member = normalizeHobbyMember(change.doc.data());
@@ -613,8 +616,22 @@ export class CoreFacade {
           }
         });
         resolve(this.onlyContacts(this.mergeMembers(members, nearbyFriends)));
-      });
+      }, reject);
     });
+  }
+
+  /**
+   * Where to search from: the phone's location or, if it is off, refused or too slow, the
+   * last one saved in the profile. Null if there is neither.
+   */
+  private async searchLocation(): Promise<{ lat: number; lng: number } | null> {
+    try {
+      return (await this.getCurrentLocation()) as { lat: number; lng: number };
+    } catch (err) {
+      console.warn('Could not get the current location', err);
+      const saved = (this.user as any)?.coordinates;
+      return saved ? { lat: saved.latitude, lng: saved.longitude } : null;
+    }
   }
 
   /** The signed-in user's private friends, who are not in the shared hobby lists. */
@@ -2102,7 +2119,7 @@ export class CoreFacade {
    * someone who has blocked them are left out. Kept up to date.
    */
   async watchVisiblePosts(): Promise<Observable<PostEntry[]>> {
-    const location: any = this.isAllPosts ? null : await this.getCurrentLocation();
+    const location = this.isAllPosts ? null : await this.searchLocation();
     const radius = this.radius;
     const open = this.GeoFirestore.collection('posts').where('isPrivate', '==', false);
     const query = location
@@ -2325,24 +2342,23 @@ export class CoreFacade {
 
   async getAllAds() {
     const folderRef = this.afStorage.storage.ref('ads_new');
-    const adsArray = [];
 
     try {
       const result = await folderRef.listAll();
-      await Promise.all(
+      // In the order of the list, so the ads do not swap places when they are loaded again.
+      return await Promise.all(
         result.items.map(async (itemRef) => {
           const [url, metadata] = await Promise.all([
             itemRef.getDownloadURL(),
             itemRef.getMetadata(),
           ]);
 
-          adsArray.push({
+          return {
             image: url,
             link: metadata.customMetadata?.link ?? '',
-          });
+          };
         }),
       );
-      return adsArray;
     } catch (error) {
       console.error('Error fetching ads:', error);
       return []; // Return an empty array in case of an error

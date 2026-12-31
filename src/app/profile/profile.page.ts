@@ -61,6 +61,11 @@ export class ProfilePage implements OnInit {
     return isMessageRequestSend;
   }
   canEdit: boolean;
+  /**
+   * Where the back button leads when this tab has no earlier page, for example after opening
+   * a profile from another tab. Without it Ionic hides the button's arrow.
+   */
+  backHref: string;
   currentUser: User;
   currentActiveUser: any;
   params: Params;
@@ -175,6 +180,9 @@ export class ProfilePage implements OnInit {
     this.showPlaceholder1 = true;
     this.showPlaceholder2 = true;
     this.params = this.route.snapshot.params;
+    // The page this profile belongs to: Contacts, a hobby room, or else Home.
+    const parentUrl = this.router.url.split('/profile/')[0];
+    this.backHref = parentUrl === '/tabs' ? '/tabs/home-main' : parentUrl;
 
     if (this.params && this.params.hobbyID) {
       this.isFromHobbyRoom = true;

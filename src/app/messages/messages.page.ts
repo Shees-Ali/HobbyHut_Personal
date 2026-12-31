@@ -40,7 +40,6 @@ export class MessagesPage implements OnInit, OnDestroy {
   unreadRequest: any = [];
   isLoading: boolean = false;
   maxlength = 0;
-  messageLength: number;
   toptenString: string;
   isDisplayGroups: boolean = false;
   postMessage = [];
@@ -234,7 +233,6 @@ export class MessagesPage implements OnInit, OnDestroy {
       this.topFiveChats = resChats
         .filter((x) => x.meta.isInTopFive && x.meta.isInTopFive[currentUserId] === true)
         .sort((chat1, chat2) => position(chat1) - position(chat2));
-      this.messageLength = this.messages.length;
       this.isLoading = false;
       this.unreadRequest = origninalChats.filter(
         (x) => x.participants[0].uid == currentUserId && x.meta.isMessageRequest == true
