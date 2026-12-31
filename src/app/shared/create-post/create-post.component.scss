@@ -47,44 +47,60 @@ ion-header {
   left: var(--hh-gutter);
 }
 
-.create-post {
-  height: 100%;
-  border-top-left-radius: 40px;
-  border-top-right-radius: 40px;
-  background-color: #fff;
-  overflow: hidden;
-  box-shadow: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
-  padding: 16px;
-  margin-top: 8px;
+.create-post ion-content {
+  --padding-top: 24px;
+  --padding-start: var(--hh-gutter);
+  --padding-end: var(--hh-gutter);
+  --padding-bottom: var(--hh-timer-clearance);
 }
 
-.post-content {
-  margin-top: 0;
-}
-
-.post-detail {
-  height: auto !important;
+// Same boxes as the profile page: an ice blue heading sitting on the outline.
+.post-content .outer-border {
+  height: auto;
+  min-height: 56px;
+  margin-bottom: 20px;
 
   ion-item {
-    position: relative !important;
+    position: static;
+    --min-height: 54px;
+    --padding-start: 10px;
+    --inner-padding-end: 10px;
+  }
+
+  ion-label {
+    position: absolute;
+    z-index: 1;
+    top: -10px;
+    left: 8px;
+    margin: 0;
+    padding: 0 7px;
+    max-width: none;
+    background: #fff;
+    line-height: 20px;
+    transform: none;
+
+    span {
+      font-size: var(--hh-text-caption);
+      font-weight: 700;
+      color: var(--hh-label);
+    }
   }
 }
 
-.footer-btn {
-  border: 2px solid var(--hh-surface);
-  box-shadow: var(--hh-surface) 0px 6px;
-  border-radius: 15px;
-  --border-radius: 20px;
-  margin-bottom: 20px;
-  height: 2.7em;
-  font-size: var(--hh-text-body);
-  font-weight: 700;
-  --background: #fff;
-  color: var(--ion-color-primary);
+.description {
+  --padding-top: 16px;
+  --padding-bottom: 14px;
+  --padding-start: 0;
+  --placeholder-color: var(--hh-text-muted);
+  --placeholder-opacity: 1;
+  margin: 0;
+  line-height: var(--hh-leading);
 }
 
-.description{
-  line-height:2;
+.footer-btn {
+  --border-radius: var(--hh-radius-md);
+  height: 48px;
+  margin: 4px 0 16px;
 }
 
 ion-datetime-button {
@@ -92,13 +108,12 @@ ion-datetime-button {
 }
 
 ion-datetime-button::part(native) {
-  background-color: transparent !important;
-  padding: 0%;
   width: 100%;
+  margin: 0;
+  padding: 16px 0 14px;
+  background: transparent;
+  color: var(--hh-ink);
+  font-size: var(--hh-text-body);
+  line-height: var(--hh-leading);
   text-align: left;
-}
-
-.label-stacked {
-   width: fit-content;
-   background: #fff;
 }

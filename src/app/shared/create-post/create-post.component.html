@@ -7,18 +7,20 @@
       <ion-title> {{ pageName }} Post </ion-title>
     </ion-toolbar>
   </ion-header>
-  <div class="create-post">
+  <div class="create-post hh-sheet">
     <ion-content>
       <div class="post-content" [formGroup]="postForm">
         <div class="outer-border medium-text-area-wrapper post-detail">
           <ion-item lines="none">
-            <ion-label position="floating">
+            <ion-label position="stacked">
               <span>Subject</span>
             </ion-label>
             <ion-textarea
               #myTextAreaSub
               placeholder="Type Subject Here..."
               formControlName="subject"
+              autoGrow="true"
+              rows="1"
               class="description"
               autocapitalize
             ></ion-textarea>
@@ -26,13 +28,15 @@
         </div>
         <div class="outer-border medium-text-area-wrapper post-detail">
           <ion-item lines="none">
-            <ion-label position="floating">
+            <ion-label position="stacked">
               <span>Description</span>
             </ion-label>
             <ion-textarea
               #myTextAreaDesc
               placeholder="Type Description Here..."
               formControlName="description"
+              autoGrow="true"
+              rows="4"
               class="description"
               autocapitalize
             ></ion-textarea>
