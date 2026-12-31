@@ -540,7 +540,7 @@ export class MessagesPage implements OnInit, OnDestroy {
   async displaySearchFriends() {
     const modal = await this.modalController.create({
       component: SearchFriendsComponent,
-      cssClass: 'homeFilterModal',
+      cssClass: ['homeFilterModal', 'searchModal'],
     });
     await modal.present();
   }

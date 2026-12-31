@@ -347,6 +347,11 @@ button:focus-visible,
   }
 }
 
+// The keyboard is open here, so keep room for the result above it on small phones.
+.searchModal {
+  --height: max(72vh, min(420px, calc(100vh - 24px)));
+}
+
 // Small in-app video window (shared/video-preview); the component draws the window itself.
 .videoPreviewModal {
   --background: transparent;

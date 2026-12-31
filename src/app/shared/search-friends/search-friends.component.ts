@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { ModalController } from '@ionic/angular';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { IonSearchbar, ModalController } from '@ionic/angular';
 import { CoreFacade } from 'src/app/core/core.facade';
 import { SearchUser } from './models/SearchUser';
 
@@ -9,6 +9,7 @@ import { SearchUser } from './models/SearchUser';
   styleUrls: ['./search-friends.component.scss'],
 })
 export class SearchFriendsComponent implements OnInit {
+  @ViewChild(IonSearchbar) private searchbar: IonSearchbar;
   searchQuery: string = '';
   searchResults: SearchUser[] = [];
   isSearching: boolean = false;
@@ -18,6 +19,11 @@ export class SearchFriendsComponent implements OnInit {
   constructor(private modalCtrl: ModalController, private coreFacade: CoreFacade) {}
 
   ngOnInit() {}
+
+  /** Opens the keyboard as soon as the pop-up is up, ready to type. */
+  ionViewDidEnter() {
+    this.searchbar.setFocus();
+  }
 
   dismiss() {
     this.modalCtrl.dismiss();

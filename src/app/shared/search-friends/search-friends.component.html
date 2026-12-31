@@ -5,7 +5,7 @@
         <ion-icon aria-hidden="true" slot="icon-only" name="close-sharp"></ion-icon>
       </ion-button>
     </ion-buttons>
-    <ion-title>Search Friends</ion-title>
+    <ion-title>Search HangTime</ion-title>
   </ion-toolbar>
 </ion-header>
 
@@ -14,18 +14,11 @@
     <ion-searchbar
       [(ngModel)]="searchQuery"
       (ionChange)="onSearchChange($event)"
-      placeholder="Enter exact username"
+      placeholder="Enter exact Nickname"
+      autocapitalize="off"
       debounce="300"
     ></ion-searchbar>
   </div>
-
-  <ng-container *ngIf="!searchQuery || searchQuery.trim().length === 0">
-    <div class="empty-state">
-      <ion-text class="empty-text">
-        <p>Search by exact username</p>
-      </ion-text>
-    </div>
-  </ng-container>
 
   <ng-container *ngIf="searchQuery && searchQuery.trim().length > 0">
     <div *ngIf="isSearching" class="loading-state">
@@ -35,7 +28,7 @@
     <ng-container *ngIf="!isSearching && searchResults.length === 0">
       <div class="empty-state">
         <ion-text class="empty-text">
-          <p>No one found. Check the spelling of the username.</p>
+          <p>No one found. Check the spelling of the Nickname.</p>
         </ion-text>
       </div>
     </ng-container>

@@ -6,7 +6,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 200px;
+  min-height: 72px;
+  padding: 0 16px;
   text-align: center;
 }
 
@@ -18,7 +19,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 200px;
+  min-height: 72px;
 }
 
 .from-contact-button {
