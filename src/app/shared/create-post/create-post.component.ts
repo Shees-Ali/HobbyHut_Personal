@@ -15,11 +15,12 @@ import { AlertsService } from 'src/app/alert.service';
 })
 export class CreatePostComponent implements OnInit {
   now = moment();
+  defaultEnd = this.now.clone().add(1, 'hour');
   postForm = this.formBuilder.group({
     startDate: [moment(this.now.format(), moment.ISO_8601).format(), [Validators.required]],
     startTime: [moment(this.now.format(), moment.ISO_8601).format(), [Validators.required]],
-    endTime: [moment(this.now.format(), moment.ISO_8601).format(), [Validators.required]],
-    endDate: [moment(this.now.format(), moment.ISO_8601).format(), [Validators.required]],
+    endTime: [this.defaultEnd.format(), [Validators.required]],
+    endDate: [this.defaultEnd.format(), [Validators.required]],
     subject: ['', [Validators.required]],
     description: ['', [Validators.required]],
   });
@@ -51,6 +52,7 @@ export class CreatePostComponent implements OnInit {
         description: this.editPost['data'].description,
       });
     }
+    this.postForm.controls['startTime'].valueChanges.subscribe(() => this.keepEndAfterStart());
   }
 
   async ngOnInit() {
@@ -160,6 +162,21 @@ export class CreatePostComponent implements OnInit {
 
     // Format the date to ISO 8601 and fix the time zone
     this.postForm.controls['endDate'].setValue(moment(endDate.format(), moment.ISO_8601).format());
+    this.keepEndAfterStart();
+  }
+
+  // The end stays one hour after the start until someone picks an end themselves;
+  // after that it only moves when it would no longer be after the start.
+  private keepEndAfterStart() {
+    const { startDate, startTime, endDate, endTime } = this.postForm.controls;
+    const start = this.toDateTime(startDate.value, startTime.value);
+    const chosen = this.pageName === 'Edit' || endDate.dirty || endTime.dirty;
+    if (chosen && this.toDateTime(endDate.value, endTime.value).isAfter(start)) {
+      return;
+    }
+    const end = start.clone().add(1, 'hour').format();
+    endDate.setValue(end);
+    endTime.setValue(end);
   }
 
   // onChangeTime(event, type: string) {
