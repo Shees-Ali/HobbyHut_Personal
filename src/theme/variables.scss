@@ -7,8 +7,8 @@
     /** primary **/
     --ion-color-primary: #01c8f8;
     --ion-color-primary-rgb: 1, 200, 248;
-    --ion-color-primary-contrast: #000000;
-    --ion-color-primary-contrast-rgb: 0, 0, 0;
+    --ion-color-primary-contrast: #0b2533;
+    --ion-color-primary-contrast-rgb: 11, 37, 51;
     --ion-color-primary-shade: #01b0da;
     --ion-color-primary-tint: #1acef9;
     /** secondary **/
@@ -84,6 +84,25 @@
     --hh-text-muted: #5f6672; /* secondary text on white, 5.9:1 */
     --hh-danger-text: #c62828; /* destructive text/outline on white, 5.6:1 */
     --hh-danger-surface: #fdecec;
+    --hh-ink: #16232e; /* headings and main text */
+    --hh-line: #e1e8f0; /* card outlines and dividers */
+    --hh-line-strong: #c3cedb; /* input and chip outlines */
+    /** shape, depth and spacing: pick from these so every screen matches **/
+    --hh-radius-sm: 8px; /* small tiles */
+    --hh-radius-md: 12px; /* buttons, inputs, tabs */
+    --hh-radius-lg: 16px; /* cards */
+    --hh-radius-sheet: 40px; /* the white sheet and the tab bar */
+    --hh-shadow-card: rgb(136 165 191 / 32%) 0px 2px 8px; /* photos and floating controls; outlined cards stay flat */
+    --hh-shadow-sheet: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
+    --hh-gutter: 16px; /* space between content and the screen edge */
+    --hh-timer-size: min(38.5vw, 22vh, 168px); /* Ready Now timer: as big as the tab icons allow */
+    --hh-timer-clearance: calc(var(--hh-timer-size) * 1.2 - 34px); /* room below content for it */
+    /** type sizes **/
+    --hh-text-title: 20px;
+    --hh-text-heading: 18px;
+    --hh-text-body: 16px;
+    --hh-text-small: 14px;
+    --hh-text-caption: 13px;
     /** fonts **/
     --ion-font-family: 'Roboto', sans-serif !important;
 }

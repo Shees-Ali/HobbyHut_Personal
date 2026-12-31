@@ -16,7 +16,6 @@ import {
   AlertController,
   LoadingController,
   Platform,
-  AnimationController,
 } from '@ionic/angular';
 import {
   BehaviorSubject,
@@ -196,7 +195,6 @@ export class CoreFacade {
   // Add BehaviorSubject for user
   private userSubject = new BehaviorSubject<User | null>(null);
   selfData = { id: '', firstName: '', lastName: '' };
-  animationObject: any = null;
   currentSelectedhobby: any;
   filters: any;
   hobbiesList = [];
@@ -222,7 +220,6 @@ export class CoreFacade {
     private androidPermissions: AndroidPermissions,
     // private diagnostic: Diagnostic,
     private geolocation: Geolocation,
-    public animationCtrl: AnimationController,
     /** For telling the user what happened to something they did. */
     public feedback: FeedbackService,
   ) {
@@ -2037,40 +2034,6 @@ export class CoreFacade {
       duration: 3000,
     });
     toast.present().catch();
-  }
-
-  createAnimationInstance(objelement) {
-    if (this.animationObject == null) {
-      this.animationObject = this.animationCtrl
-        .create()
-        .addElement(objelement)
-        .duration(1000)
-        .iterations(Infinity)
-        .keyframes([
-          { offset: 0, transform: 'scale(1)' },
-          { offset: 0.5, transform: 'scale(1.15) ' },
-          { offset: 1, transform: 'scale(1) ' },
-        ]);
-    }
-    return this.animationObject;
-  }
-
-  playAnimation() {
-    if (this.animationObject != null) {
-      this.animationObject.play();
-    }
-  }
-
-  stopAnimation() {
-    this.animationObject && this.animationObject.stop();
-  }
-
-  destroyAnimation() {
-    if (this.animationObject) {
-      this.animationObject.stop();
-      this.animationObject.destroy();
-      this.animationObject = null;
-    }
   }
 
   updateInfo(info: UserInfo, user: Pick<User, 'uid'>) {

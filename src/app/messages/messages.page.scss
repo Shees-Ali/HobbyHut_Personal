@@ -3,35 +3,14 @@
   background: var(--hh-surface-2);
 }
 
-// header-set
-ion-header {
-  --background: transparent;
-  ion-toolbar {
-    --background: transparent;
-    --min-height: 80px;
-  }
-}
-
-// header-set end
 .contacts {
   position: relative;
-  height: 100%;
-  // The list gets the space below the tabs, so its last row can be scrolled into view.
-  display: flex;
-  flex-direction: column;
-  border-top-left-radius: 40px;
-  border-top-right-radius: 40px;
-  background-color: #fff;
-  overflow: hidden;
-  box-shadow: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
-  margin-top: 6px;
   .segment-wrapper {
-    padding: 12px 20px;
     @include c-ion-segment;
     .message-segment {
       position: absolute;
       top: -3px;
-      right: 171px;
+      right: 50%;
       padding: 3px;
       z-index: 1;
       .unread-message {
@@ -84,22 +63,22 @@ ion-header {
 
 .message-list {
   // padding: 0 30px !important;
-  padding-right: 5px !important;
+  padding-right: 0 !important;
   position: relative;
 }
 
 .main-wrapper {
-  margin-bottom: 80px !important;
+  margin-bottom: var(--hh-timer-clearance) !important;
 }
 
 .theme-card-wrapper {
-  margin-bottom: 36px !important;
+  margin-bottom: 24px !important;
   width: 100%;
 }
 
 // The Groups list ends with its card, so the card keeps clear of the Ready Now button.
 .message-list > .theme-card-wrapper {
-  margin-bottom: 80px !important;
+  margin-bottom: var(--hh-timer-clearance) !important;
 }
 
 .placeholder-item ion-item {
@@ -107,9 +86,9 @@ ion-header {
 }
 
 .placeholder-item ion-avatar {
-  width: 34px;
-  height: 34px;
-  margin: 4px 8px 4px 16px;
+  width: 40px;
+  height: 40px;
+  margin: 8px 12px 8px 16px;
 }
 
 // Leaves room for the name next to the menu and the drag handle.
@@ -132,7 +111,8 @@ ion-header {
 }
 
 .message-date {
-  font-size: 12px;
+  font-size: var(--hh-text-caption);
+  color: var(--hh-text-muted);
   // display: block;
   // position: absolute;
   // right: 30px;
@@ -194,8 +174,8 @@ img {
 }
 
 .bold {
-  font-weight: 900;
-  color: #777;
+  font-weight: 700;
+  color: var(--hh-ink);
 }
 
 .messageAction {
@@ -270,13 +250,13 @@ ion-avatar {
 }
 
 ion-item {
-  border-bottom: 1px solid var(--hh-surface);
-  min-height: 55px;
+  border-bottom: 1px solid var(--hh-line);
+  min-height: 56px;
   ion-label {
     h2 {
-      font-size: 18px;
+      font-size: var(--hh-text-body);
       font-weight: 600;
-      margin-bottom: 5px;
+      margin-bottom: 4px;
     }
   }
 }
@@ -344,7 +324,7 @@ ion-item {
 // }
 
 .post-subject {
-  font-size: 18px !important;
+  font-size: var(--hh-text-body) !important;
 }
 // .unread-message {
 
@@ -356,20 +336,17 @@ ion-item {
 
   .list-number {
     position: absolute;
-    height: 50px;
-    width: 50px;
-    border-radius: 50%;
-    border: 2px solid #ddd;
-    display: flex;
-    font-size: 16px;
-    font-weight: 500;
+    left: 0;
+    top: 0;
+    bottom: 0;
     z-index: 3;
+    width: 32px;
+    display: flex;
     align-items: center;
-    left: -20px;
-    top: -20px;
-    padding-left: 24px;
-    padding-top: 10px;
-    color: #a6a6a6;
+    justify-content: center;
+    font-size: var(--hh-text-small);
+    font-weight: 600;
+    color: var(--hh-text-muted);
   }
 }
 
@@ -383,11 +360,7 @@ ion-item {
 }
 
 .toolbar-button {
-  display: flex;
-  font-size: 14px;
-  flex-direction: column;
-  align-items: center;
-  font-weight: 500;
+  position: relative;
 }
 
 .list-skeleton {
@@ -426,9 +399,9 @@ ion-item {
   align-items: center;
   gap: 8px;
   width: 100%;
-  padding: 4px 12px 4px 6px;
-  font-size: 12px;
-  color: #999;
+  padding: 8px 12px;
+  font-size: var(--hh-text-caption);
+  color: var(--hh-text-muted);
 }
 
 .footnote p {
@@ -449,6 +422,6 @@ ion-item {
   margin: 0;
   font-style: italic;
   font-weight: 700;
-  color: #b7b7b7;
+  color: var(--hh-text-muted);
   font-size: 14px;
 }

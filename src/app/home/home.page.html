@@ -1,60 +1,62 @@
 <ng-container *ngIf="{user: (vm$ | async)?.user, hobbies: (vm$ | async)?.hobbies} as vm">
-  <ion-header class="ion-no-padding ion-padding-top ion-padding-horizontal">
+  <ion-header class="hh-header">
     <ion-toolbar>
-      <div class="toolbar-space">
-        <h1>Hi {{ vm?.user?.displayName}},</h1>
-        <h2 class="what-like-to-play ion-padding-bottom">
-          Choose a room and<br />
-          see who's around?
-        </h2>
-      </div>
+      <ion-buttons slot="start" class="hh-back">
+        <ion-button color="dark" (click)="goBack()" aria-label="Back">
+          <ion-icon slot="icon-only" aria-hidden="true" name="chevron-back"></ion-icon>
+        </ion-button>
+      </ion-buttons>
+      <ion-title mode="ios">{{ selectedRoom }}</ion-title>
       <ion-buttons slot="end">
         <ion-button color="dark" (click)="openFilters()" style="height: auto">
-          <div class="cust-inner-button">
-            <img src="../../assets/icon/search_add.svg" style="height: 30px" alt="" />
-            <div class="cust-search-setting">
-              Search<br />
-              Settings
-            </div>
+          <div class="hh-header-action">
+            <img src="../../assets/icon/search_add.svg" style="height: 24px" alt="" />
+            <span>Search<br />Settings</span>
           </div>
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <ion-content>
-    <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
-      <ion-refresher-content></ion-refresher-content>
-    </ion-refresher>
-    <ion-row class="w-100">
-      <ion-col size="12">
-        <ion-item lines="none" class="ion-no-padding">
-          <ion-button fill="clear" slot="start" (click)="goBack()" class="back-btn ion-no-padding" aria-label="Back">
-            <ion-icon aria-hidden="true" name="chevron-back"></ion-icon>
-          </ion-button>
-        </ion-item>
-      </ion-col>
-    </ion-row>
-    <div class="list-section">
-      <ion-list lines="none" class="hobby-list">
-        <ion-row class="w-100" *ngFor="let hobby of vm?.hobbies | filterHome:filters">
-          <ion-col size="12" *ngIf="hobby.showGame">
-            <ion-item button detail="false" class="c-item">
-              <div class="c-item-inner" (click)="onHobbyClick(hobby)">
-                <ion-label
-                  class="hobby-list-single"
-                  stacked
-                  [ngClass]="{'hobby-chosen': hobby.isChosen, 'hobby-notavailable': !hobby.isAvailable}"
-                >
-                  <span class="label-text">{{hobby.name | titleCase}}</span>
-                </ion-label>
-              </div>
-            </ion-item>
-          </ion-col>
-        </ion-row>
+  <div class="hh-sheet">
+    <ion-content>
+      <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
+        <ion-refresher-content></ion-refresher-content>
+      </ion-refresher>
+      <div class="hobby-list">
+        <section class="hobby-group" *ngIf="hasHobbies(vm?.hobbies | filterHome:filters, true)">
+          <h2 class="hh-group-label">Your hobbies</h2>
+          <ng-container *ngFor="let hobby of vm?.hobbies | filterHome:filters">
+            <button
+              *ngIf="hobby.showGame && hobby.isChosen"
+              type="button"
+              class="hobby-row"
+              [ngClass]="{'hobby-chosen': hobby.isChosen, 'hobby-notavailable': !hobby.isAvailable}"
+              (click)="onHobbyClick(hobby)"
+            >
+              <span>{{ hobby.name | titleCase }}</span>
+              <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+            </button>
+          </ng-container>
+        </section>
+        <section class="hobby-group" *ngIf="hasHobbies(vm?.hobbies | filterHome:filters, false)">
+          <h2 class="hh-group-label">More to try</h2>
+          <ng-container *ngFor="let hobby of vm?.hobbies | filterHome:filters">
+            <button
+              *ngIf="hobby.showGame && !hobby.isChosen"
+              type="button"
+              class="hobby-row"
+              [ngClass]="{'hobby-chosen': hobby.isChosen, 'hobby-notavailable': !hobby.isAvailable}"
+              (click)="onHobbyClick(hobby)"
+            >
+              <span>{{ hobby.name | titleCase }}</span>
+              <ion-icon name="chevron-forward" aria-hidden="true"></ion-icon>
+            </button>
+          </ng-container>
+        </section>
         <p class="list-empty" *ngIf="vm?.hobbies && vm.hobbies.length === 0">
           Nothing in this room yet. Please check back soon.
         </p>
-      </ion-list>
-    </div>
-  </ion-content>
+      </div>
+    </ion-content>
+  </div>
 </ng-container>

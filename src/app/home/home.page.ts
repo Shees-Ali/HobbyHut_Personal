@@ -176,6 +176,11 @@ export class HomePage implements OnInit {
   }
 
   // new functions _ July 2024
+  /** True when the room has rows to show for this group: the user's own hobbies, or the rest. */
+  hasHobbies(hobbies: any[] | undefined, chosen: boolean): boolean {
+    return (hobbies || []).some((hobby) => hobby.showGame && !!hobby.isChosen === chosen);
+  }
+
   goBack() {
     this.router.navigate(['tabs/home-main']);
   }

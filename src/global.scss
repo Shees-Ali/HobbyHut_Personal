@@ -45,21 +45,23 @@
 @mixin c-ion-segment {
   ion-segment {
     --background: transparent;
-    border: 2px solid var(--hh-surface);
-    box-shadow: var(--hh-surface) 0px 6px;
-    padding: 2px;
-    border-radius: 10px;
+    background: var(--hh-surface-2);
+    padding: 4px;
+    border-radius: var(--hh-radius-md);
     .segment-button-checked {
-      --background: var(--hh-accent-sky);
-      background: var(--hh-accent-sky);
+      --background: var(--ion-color-primary);
+      background: var(--ion-color-primary);
+      --color-checked: var(--hh-on-primary);
       color: var(--hh-on-primary);
+      font-weight: 600;
       --indicator-color: transparent;
       min-height: 40px;
       font-size: 16px;
       line-height: 40px;
       --border-width: 0;
-      --border-radius: 10px;
+      --border-radius: var(--hh-radius-sm);
       --border-color: transparent;
+      border-radius: var(--hh-radius-sm);
     }
     ion-segment-button {
       min-height: 40px;
@@ -71,8 +73,8 @@
 
 // input customize start
 .outer-border {
-  border: 2px solid #777777;
-  border-radius: 12px;
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-md);
   position: relative;
   height: 56px;
   margin-bottom: 20px;
@@ -93,7 +95,7 @@
       span {
         background: #fff;
         padding: 5px 7px 0;
-        color: #7c7c7c;
+        color: var(--hh-text-muted);
         font-weight: 700;
       }
     }
@@ -107,7 +109,7 @@
       span {
         background: #fff;
         padding: 5px 7px 0;
-        color: #7c7c7c;
+        color: var(--hh-text-muted);
         font-weight: 700;
       }
     }
@@ -121,7 +123,7 @@
       span {
         background: #fff;
         padding: 5px 7px 0;
-        color: #7c7c7c;
+        color: var(--hh-text-muted);
         font-weight: 700;
       }
     }
@@ -172,26 +174,122 @@ ion-tab-bar {
       margin-top: 8px;
     }
     ion-label {
-      color: #000;
-      font-family: 'Roboto', sans-serif;
-      font-weight: 700;
+      color: var(--hh-text-muted);
+      font-weight: 600;
       padding-top: 3px;
     }
   }
 }
 
+ion-tab-bar ion-tab-button.tab-selected ion-label {
+  color: var(--hh-ink);
+}
+
 // common-card
 .theme-card-wrapper {
   background: #fff;
-  border: 2px solid var(--hh-surface);
-  box-shadow: var(--hh-surface) 0px 10px;
-  border-radius: 12px;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius-lg);
   overflow: hidden;
 }
 
+// The page frame: a soft blue-grey header with the content on a white sheet below it.
+// Use `hh-header` on ion-header, `hh-sheet` around ion-content, and give the page's
+// :host the --hh-surface-2 background.
+.hh-header {
+  --background: transparent;
+  position: relative;
+  ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+    --min-height: 72px;
+    --padding-start: var(--hh-gutter);
+    --padding-end: var(--hh-gutter);
+  }
+  ion-title {
+    font-size: var(--hh-text-title);
+    font-weight: 700;
+    color: var(--hh-ink);
+  }
+}
+
+.hh-sheet {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  border-top-left-radius: var(--hh-radius-sheet);
+  border-top-right-radius: var(--hh-radius-sheet);
+  background-color: #fff;
+  box-shadow: var(--hh-shadow-sheet);
+  position: relative;
+  overflow: hidden;
+}
+
+// Content fades out behind the Ready Now timer instead of running underneath it.
+ion-tabs .hh-sheet::after,
+ion-tabs .profile::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  height: 64px;
+  background: linear-gradient(to top, #fff 25%, rgb(255 255 255 / 0%));
+  pointer-events: none;
+}
+
+// Names a group of rows or cards.
+.hh-group-label {
+  margin: 0 0 8px;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
+  color: var(--hh-ink);
+}
+
+// Native buttons and custom controls: visible press and keyboard focus.
+button:active,
+.hh-header-action:active {
+  opacity: 0.7;
+}
+
+button:focus-visible,
+[role='button']:focus-visible {
+  outline: 2px solid var(--hh-primary-strong);
+  outline-offset: 2px;
+}
+
+.hh-sheet > .segment-wrapper {
+  padding: 16px var(--hh-gutter) 12px;
+}
+
+// Back button: the same white tile in the same place on every page.
+.hh-back {
+  width: 40px;
+  height: 40px;
+  margin: 0;
+  justify-content: center;
+  border-radius: var(--hh-radius-md);
+  background: #fff;
+  box-shadow: var(--hh-shadow-card);
+}
+
+// Icon with a label under it, at the end of a page header.
+.hh-header-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--hh-text-caption);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--hh-ink);
+}
+
 .list-heading-wrapper {
-  font-size: 20px;
-  color: #000;
+  font-size: var(--hh-text-heading);
+  color: var(--hh-ink);
   font-weight: 700;
   padding-top: 25px;
   padding-bottom: 20px;
@@ -280,7 +378,7 @@ ion-tab-bar {
 ion-title {
   padding-inline: 50px;
   padding: 0px;
-  font-size: 22px;
+  font-size: var(--hh-text-title);
 }
 
 .w-100 {

@@ -19,7 +19,10 @@ ion-tabs {
 .unread-count {
   position: absolute;
   top: 0px;
-  right: 0px;
+  left: calc(50% + 5px);
+  @media screen and (max-width: 340px) {
+    left: 50%;
+  }
   width: 22px;
   height: 22px;
   border-radius: 50%;
@@ -62,9 +65,15 @@ ion-tabs {
 }
 
 ion-tab-bar {
-  border-top-left-radius: 40px;
-  border-top-right-radius: 40px;
-  box-shadow: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
+  --background: #fff;
+  border-top-left-radius: var(--hh-radius-sheet);
+  border-top-right-radius: var(--hh-radius-sheet);
+  box-shadow: var(--hh-shadow-sheet);
+  // Room for the Ready Now timer. The other tabs share the rest evenly.
+  .timer-slot {
+    flex: 0 0 min(32vw, 140px);
+    max-width: none;
+  }
   .home-wrapper {
     border-top-left-radius: 40px;
   }

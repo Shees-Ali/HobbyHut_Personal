@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router, NavigationEnd } from '@angular/router';
 import { Subject } from 'rxjs';
 import { filter, takeUntil } from 'rxjs/operators';
@@ -12,8 +12,6 @@ import { TimerService } from './timer.service';
   styleUrls: ['./timer-button.component.scss'],
 })
 export class TimerButtonComponent implements OnInit, OnDestroy {
-  @ViewChild('demo', { static: false }) demo: ElementRef;
-
   private destroy$ = new Subject<void>();
   public inActivityRoom: boolean = false;
 
@@ -50,18 +48,11 @@ export class TimerButtonComponent implements OnInit, OnDestroy {
       .subscribe(() => {
         this.updateDisplayHobbyId();
       });
-
-    this.timerService.tick$
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.updateAnimation();
-      });
   }
 
   ngOnDestroy() {
     this.destroy$.next();
     this.destroy$.complete();
-    this.coreFacade.destroyAnimation();
   }
 
   isRunning(): boolean {
@@ -96,19 +87,6 @@ export class TimerButtonComponent implements OnInit, OnDestroy {
       this.displayHobbyId = latest.hobbyId;
     } else {
       this.displayHobbyId = null;
-    }
-  }
-
-  private updateAnimation(): void {
-    if (!this.demo?.nativeElement || this.destroy$.closed) {
-      return;
-    }
-
-    if (this.isRunning()) {
-      this.coreFacade.createAnimationInstance(this.demo.nativeElement);
-      this.coreFacade.playAnimation();
-    } else {
-      this.coreFacade.stopAnimation();
     }
   }
 }

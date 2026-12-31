@@ -1,6 +1,6 @@
-<ion-header>
+<ion-header class="hh-header">
   <ion-toolbar>
-    <ion-buttons slot="start" *ngIf="activeSection === 'account'" class="back-btn-bg">
+    <ion-buttons slot="start" *ngIf="activeSection === 'account'" class="hh-back">
       <ion-button
         (click)="activeSection = 'notifications'"
         color="dark"
@@ -18,11 +18,11 @@
 
 <!-- TODO:: Need to use modals for accounts settings instead of section wise-->
 
-<div class="settings">
+<div class="settings hh-sheet">
   <ion-content>
     <!-- MAIN SETTINGS: Notification toggles + Account Settings btn -->
     <ng-container *ngIf="activeSection === 'notifications'">
-      <ion-list class="form-list theme-card-settings">
+      <ion-list class="form-list theme-card-settings theme-card-wrapper">
         <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
           <ion-label class="ion-text-center">
             <h1>Notify me when...</h1>
@@ -64,7 +64,7 @@
           ></ion-toggle>
         </ion-item>
       </ion-list>
-      <ion-list class="form-list theme-card-settings">
+      <ion-list class="form-list theme-card-settings theme-card-wrapper">
         <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
           <ion-label class="ion-text-center">
             <h1>Ready Now</h1>
@@ -82,7 +82,7 @@
           ></ion-toggle>
         </ion-item>
       </ion-list>
-      <ion-list *ngIf="me$ | async as me" class="form-list theme-card-settings">
+      <ion-list *ngIf="me$ | async as me" class="form-list theme-card-settings theme-card-wrapper">
         <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
           <ion-label class="ion-text-center">
             <h1>Privacy</h1>
@@ -107,7 +107,10 @@
           ></ion-toggle>
         </ion-item>
       </ion-list>
-      <ion-list *ngIf="guideVideos.length" class="form-list theme-card-settings">
+      <ion-list
+        *ngIf="guideVideos.length"
+        class="form-list theme-card-settings theme-card-wrapper"
+      >
         <ion-item class="card-box-heading" lines="none" style="padding-left: 0 !important">
           <ion-label class="ion-text-center">
             <h1>How-to videos</h1>

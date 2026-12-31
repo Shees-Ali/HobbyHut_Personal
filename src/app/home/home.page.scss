@@ -1,174 +1,68 @@
-.what-like-to-play {
-  font-size: 16px;
-  font-family: 'Roboto', sans-serif;
-  margin-bottom: 0;
-  opacity: 0.8;
-}
-
-.no-shadow {
-  &::after {
-    content: none;
-  }
-  .in-toolbar {
-    --border-width: 0;
-  }
-}
-
-ion-toolbar {
-  --padding-bottom: 0px;
-  border-bottom: 2px solid var(--hh-accent-sky);
-}
-
-.toolbar-space {
-  padding: 10px 20px;
+:host {
+  background: var(--hh-surface-2);
 }
 
 ion-content {
-  .hobby-list {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding-top: 10px;
-    // Room for the Ready Now button, which covers the end of the page.
-    padding-bottom: 80px;
-    overflow-y: scroll;
-    height: 100%;
-    // Centres a short list; a long one can be scrolled from its first to its last row.
-    > :first-child {
-      margin-top: auto;
-    }
-    > :last-child {
-      margin-bottom: auto;
-    }
-    .c-item {
-      // --padding-start: 0;
-      // --inner-padding-end: 0;
-      --min-height: 36px;
-      .c-item-inner {
-        width: 100%;
-        .hobby-list-single {
-          // position: absolute;
-          // bottom: 32px;
-          // left: 20px;
-          // max-height: 40px;
-          // height: 40px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-weight: 400;
-          color: #999;
-          font-size: 28px;
-        }
-        .hobby-chosen {
-          color: #000;
-          font-weight: 700;
-          font-size: 30px;
-        }
-        ion-label {
-          white-space: normal;
-          width: 100%;
-          text-align: center;
-          font-family: 'Roboto', sans-serif;
-        }
-      }
-    }
+  --background: transparent;
+  --padding-top: 24px;
+  --padding-start: var(--hh-gutter);
+  --padding-end: var(--hh-gutter);
+  --padding-bottom: var(--hh-timer-clearance);
+}
+
+.hobby-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.hobby-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hobby-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 1px solid var(--hh-line);
+  border-radius: var(--hh-radius-lg);
+  background: #fff;
+  font-family: inherit;
+  font-size: var(--hh-text-body);
+  font-weight: 500;
+  text-align: left;
+  color: var(--hh-ink);
+
+  ion-icon {
+    flex: 0 0 auto;
+    font-size: 18px;
+    color: var(--hh-text-muted);
   }
 }
 
-.hobby-list ion-col:nth-child(odd) {
-  padding-right: 10px;
+// Nobody in this hobby matches the current search settings.
+.hobby-notavailable {
+  color: var(--hh-text-muted);
 }
 
-.hobby-list ion-col:nth-child(even) {
-  padding-left: 10px;
+.hobby-chosen {
+  border-color: transparent;
+  background: var(--hh-surface-2);
+  font-weight: 700;
+
+  ion-icon {
+    color: var(--hh-primary-strong);
+  }
 }
 
 .list-empty {
   margin: 24px 16px;
   text-align: center;
   color: var(--hh-text-muted);
-  font-size: 15px;
-}
-
-.dynamic-hobbies-icon {
-  position: absolute;
-  top: 15px;
-  left: 0;
-  width: 100%;
-  display: flex;
-  justify-content: center;
-  @media screen and (max-width: 359px) {
-    top: 12px;
-  }
-  img {
-    height: 30px;
-    @media screen and (max-width: 359px) {
-      height: 25px;
-    }
-    @media screen and (min-width: 376px) {
-      height: 40px;
-    }
-  }
-}
-
-.cust-inner-button {
-  display: flex;
-  flex-direction: column;
-}
-.cust-search-setting {
-  font-size: 12px;
-  font-weight: bold;
-  padding-top: 6px;
-}
-.list-section {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 90%;
-}
-
-.main-rooms {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-
-.disabled-card {
-  pointer-events: none;
-  opacity: 0.8;
-
-  .card-title {
-    color: #fff !important;
-  }
-}
-
-.card {
-  height: 250px;
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-
-  .card-title {
-    font-size: 20px;
-    font-weight: 700;
-    color: #000;
-  }
-}
-
-.hobby-notavailable {
-  color: #999;
-}
-
-.back-btn {
-  font-size: 24px;
-  background: #f7f7f7;
-  height: 40px;
-  width: 40px;
-  border-radius: 8px;
-  display: flex;
-  justify-content: center;
-  margin-left: 8px;
-  align-items: center;
-  color: #000;
+  font-size: var(--hh-text-body);
 }

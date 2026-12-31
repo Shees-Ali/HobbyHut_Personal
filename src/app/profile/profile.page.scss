@@ -37,33 +37,24 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  background: var(--hh-surface-2);
-  padding: 10px 20px;
-  min-height: 66px;
+  padding: 4px 16px;
+  min-height: 56px;
 }
 
 .back-btn-bg {
-  background: rgb(255 255 255 / 60%);
-  //   background: #ffffff4d;
-  height: 40px;
-  width: 40px;
-  border-radius: 8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  color: #000;
   position: absolute;
-  top: 30px;
-  left: 20px;
+  top: 16px;
+  left: var(--hh-gutter);
 }
 
 .hobby {
   display: inline-block;
-  border: 2px solid #8c8c8c;
-  padding: 5px 12px;
-  margin-right: 7px;
-  margin-bottom: 7px;
-  font-weight: bold;
+  border: 1px solid var(--hh-line-strong);
+  padding: 6px 14px;
+  margin: 0 4px 8px;
+  font-size: var(--hh-text-small);
+  font-weight: 600;
+  color: var(--hh-ink);
   border-radius: 30px;
 }
 
@@ -79,8 +70,8 @@
 }
 
 .selectedHobby {
-  border: 2px solid var(--hh-accent-sky);
-  background: var(--hh-accent-sky);
+  border-color: var(--ion-color-primary);
+  background: var(--ion-color-primary);
   color: var(--hh-on-primary);
 }
 
@@ -93,9 +84,8 @@
   font-weight: 600;
   margin: 0;
   padding: 0;
-  background: var(--hh-surface-2);
-  padding: 10px 20px;
-  min-height: 66px;
+  padding: 4px 16px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -103,8 +93,9 @@
   h3 {
     margin: 0;
     padding: 0;
-    font-size: 22px;
-    font-weight: 600;
+    font-size: var(--hh-text-heading);
+    font-weight: 700;
+    color: var(--hh-ink);
     display: flex;
     align-items: center;
   }
@@ -346,46 +337,56 @@ ion-header {
 }
 
 .profile {
-  border-top-left-radius: 40px;
-  border-top-right-radius: 40px;
+  border-top-left-radius: var(--hh-radius-sheet);
+  border-top-right-radius: var(--hh-radius-sheet);
   background-color: #fff;
   overflow: hidden;
   box-shadow: rgb(115 115 115 / 20%) 0px 2px 5px 1px, rgb(96 96 96 / 40%) -6px -2px 8px 0px;
   margin-top: 6px;
   height: 100%;
-  overflow: hidden;
-  padding: 15px;
+  position: relative;
+  padding: var(--hh-gutter) var(--hh-gutter) 0;
 }
 
 // header-set end
 .profile ion-content {
   // Room for the Ready Now button, which covers the end of the page.
-  --padding-bottom: 40px;
+  --padding-top: 8px;
+  --padding-bottom: var(--hh-timer-clearance);
 }
 
 ion-content {
   --background: transparent;
 
   .add-remove-hobby-and-timer {
-    padding-bottom: 20px;
+    padding-bottom: 24px;
+
+    ion-col.ion-padding-end {
+      padding-right: 6px !important;
+    }
+
+    ion-col.ion-padding-start {
+      padding-left: 6px !important;
+    }
 
     ion-button {
       --background: #fff;
-      --color: #000;
-      --border-radius: 12px !important;
-      height: 4em;
-      font-size: 12px;
-      --border-color: var(--hh-surface);
-      --box-shadow: var(--hh-surface) 0px 6px;
+      --color: var(--hh-ink);
+      --border-radius: var(--hh-radius-md) !important;
+      height: 48px;
+      margin: 0;
+      --border-color: var(--hh-line-strong);
+      --box-shadow: none;
       width: 100%;
-      --border-width: 2px;
+      --border-width: 1px;
       --border-style: solid;
     }
   }
 
   .btn-add-remove-hobby,
   .btn-turn-off-times {
-    font-size: 14px;
+    font-size: var(--hh-text-small);
+    font-weight: 600;
     text-wrap: auto;
   }
 }
@@ -395,7 +396,7 @@ ion-content {
 }
 
 .bottom-line {
-  border-bottom: 1px solid var(--hh-surface);
+  border-bottom: 1px solid var(--hh-line);
 }
 
 .record-book-content-winner {
@@ -522,7 +523,7 @@ ion-content {
 }
 
 .c-border-row {
-  border: 2px solid #8c8c8c3b;
+  border: 1px solid var(--hh-line-strong);
   border-radius: 30px;
   padding-left: 5px;
 }
@@ -533,7 +534,7 @@ ion-content {
 }
 
 .c-inner-border {
-  border: 2px solid #8c8c8c3b;
+  border: 1px solid var(--hh-line-strong);
   border-radius: 30px;
   padding: 1px 5px;
 }
@@ -614,7 +615,7 @@ ion-content {
 }
 ion-label {
   span {
-    color: #3dc2ff !important;
+    color: var(--hh-primary-strong) !important;
   }
 }
 

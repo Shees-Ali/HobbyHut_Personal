@@ -2,13 +2,13 @@
     display: flex;
     align-items: center;
     font-family: var(--ion-font-family-nanami-bold);
-    background: var(--hh-surface-2);
     min-height: 56px;
 }
 
 .profile-details-skills {
-    font-size: 22px;
-    font-weight: 600;
+    font-size: var(--hh-text-heading);
+    font-weight: 700;
+    text-transform: capitalize;
     margin-right: 10px;
     display: flex;
     align-items: center;

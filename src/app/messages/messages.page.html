@@ -1,8 +1,8 @@
-<ion-header>
+<ion-header class="hh-header">
   <ion-toolbar>
-    <ion-buttons class="ion-padding-start" slot="start">
+    <ion-buttons slot="start">
       <div
-        class="toolbar-button"
+        class="toolbar-button hh-header-action"
         role="button"
         tabindex="0"
         aria-label="Add friends"
@@ -12,14 +12,14 @@
         <img
           class="no-bg-img"
           src="../../assets/icon/add_friend.png"
-          style="width: 30px; padding-bottom: 4px" alt="" />
+          style="width: 28px" alt="" />
         <div class="request-text">Add</div>
       </div>
     </ion-buttons>
     <ion-title mode="ios">Contacts</ion-title>
-    <ion-buttons class="ion-padding-end" slot="end">
+    <ion-buttons slot="end">
       <div
-        class="toolbar-button"
+        class="toolbar-button hh-header-action"
         role="button"
         tabindex="0"
         [attr.aria-label]="'Friend requests' + (unreadRequest.length ? ', ' + unreadRequest.length + ' new' : '')"
@@ -29,7 +29,7 @@
         <img
           class="no-bg-img"
           src="../../assets/icon/request_icon.png"
-          style="width: 30px; padding-bottom: 4px" alt="" />
+          style="width: 28px" alt="" />
         <div class="request-text">Requests</div>
         <ion-badge class="unread-count" *ngIf="unreadRequest.length > 0 " color="primary">
           <span>{{unreadRequest.length}}</span>
@@ -38,7 +38,7 @@
     </ion-buttons>
   </ion-toolbar>
 </ion-header>
-<div class="contacts">
+<div class="contacts hh-sheet">
   <div class="segment-wrapper">
     <ion-segment #segment (ionChange)="onSegmentChanged($event)" value="messages">
       <div class="message-segment" *ngIf="unreadMessage != 0">
@@ -66,7 +66,7 @@
     <ion-list
       class="message-list"
       *ngIf="!isDisplayGroups"
-      [ngStyle]="{paddingLeft:messageLength<10?'5px':'30px'}"
+      [ngStyle]="{paddingLeft:messageLength<10?'0':'30px'}"
     >
       <div class="main-wrapper">
         <div
@@ -84,6 +84,7 @@
           </div>
         </div>
         <ng-container *ngIf="!isLoading">
+          <h2 class="hh-group-label">Top 5</h2>
           <div class="theme-card-wrapper">
             <ion-reorder-group
               [disabled]="topFiveChats.length < 2"
@@ -122,6 +123,7 @@
           </div>
 
           <!-- Regular Messages -->
+          <h2 class="hh-group-label" *ngIf="messages.length">More contacts</h2>
           <ng-container *ngFor="let message of messages;let i = index">
             <app-chat-item
               [message]="message"

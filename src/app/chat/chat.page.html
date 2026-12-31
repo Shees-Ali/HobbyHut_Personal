@@ -1,6 +1,6 @@
-<ion-header>
+<ion-header class="hh-header">
   <ion-toolbar>
-    <ion-buttons slot="start" class="back-btn-bg">
+    <ion-buttons slot="start" class="hh-back">
       <ion-back-button
         color="dark"
         text=""
@@ -22,7 +22,7 @@
     </ion-title>
   </ion-toolbar>
 </ion-header>
-<div class="chat">
+<div class="chat hh-sheet">
   <ion-content #ionContent>
     <ng-container *ngIf="messages$ | async as rows; else loadingChat">
       <div class="chat-empty" *ngIf="rows.length === 0">

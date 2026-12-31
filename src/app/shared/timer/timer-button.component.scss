@@ -1,182 +1,303 @@
+// The button is the round watch itself, so the tab icons beside it stay easy to tap.
+// Its size comes from --hh-timer-size in theme/variables.scss.
 .timer-btn {
-  --box-shadow: 0px;
-  --border-width: 0;
   position: fixed;
-  bottom: 12px;
+  bottom: 21px;
+  left: 50%;
   z-index: 1000;
-  height: 130px;
-  width: 130px;
-  left: 0;
-  right: 0;
-  margin: 0 auto;
-  --background-color: transparent;
-  @media screen and(max-height: 667px) {
-    bottom: 4px;
+  width: var(--hh-timer-size);
+  height: var(--hh-timer-size);
+  margin: 0 0 0 calc(var(--hh-timer-size) / -2);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-family: var(--ion-font-family);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+
+  &:focus {
+    outline: none;
+  }
+  &:focus-visible {
+    outline: 3px solid var(--hh-ink);
+    outline-offset: 2px;
+  }
+  &:disabled {
+    filter: grayscale(100%);
+    opacity: 0.8;
+    cursor: default;
   }
 }
 
-.grayscale-timer {
-  filter: grayscale(100%);
-  opacity: 0.8;
-  transition:
-    filter 0.3s ease-in-out,
-    opacity 0.3s ease-in-out;
+.watch,
+.face,
+.dial,
+.shine,
+.glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  pointer-events: none;
 }
 
-.round-space {
-  content: '';
-  width: 100px;
-  height: 100px;
+.watch {
+  filter: drop-shadow(0 3px 5px rgb(22 35 46 / 24%));
+  transition: transform 0.15s ease-out;
+}
+
+.rim {
   position: absolute;
-  border-radius: 100%;
-  left: -4px;
-  right: 0;
-  margin: 0 auto;
-  top: 12px;
-  z-index: 999999;
+  top: -24.77%;
+  left: -15.42%;
+  width: 130.84%;
+  max-width: none;
+}
+
+.crown {
+  position: absolute;
+  top: -18.22%;
+  left: 37.85%;
+  width: 24.3%;
+  pointer-events: auto;
+  transition: transform 0.15s ease-out;
+}
+
+// See-through, so the page shows behind it.
+.face {
+  top: 6.5%;
+  left: 6.5%;
+  width: 87%;
+  height: 87%;
+  opacity: 0.52;
+  background: radial-gradient(circle at 40% 26%, #7be5ff, #01c8f8 55%, #00a5d8 90%);
+
   &::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: var(--hh-accent-sky);
     border-radius: 50%;
-    animation-name: pulse;
-    animation-duration: 2s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    animation-delay: 1s;
-    z-index: -1;
-  }
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: var(--hh-accent-sky);
-    border-radius: 50%;
-    animation-name: pulse;
-    animation-duration: 2s;
-    animation-timing-function: linear;
-    animation-iteration-count: infinite;
-    z-index: -1;
+    opacity: 0;
+    background: radial-gradient(circle at 40% 26%, #35c3f0, #0aa5dc 55%, #007fb4 90%);
+    transition: opacity 0.35s ease-out;
   }
 }
 
-.timer-img-bg {
-  background: #808080;
+.shine {
+  top: 9%;
+  left: 12%;
+  width: 76%;
+  height: 50%;
+  border-radius: 50% 50% 50% 50% / 75% 75% 25% 25%;
+  background: linear-gradient(to bottom, rgb(255 255 255 / 45%), rgb(255 255 255 / 0%) 65%);
+}
+
+.dial circle {
+  fill: none;
+}
+
+.ticks {
+  stroke: var(--hh-on-primary);
+  transition:
+    stroke 0.35s,
+    opacity 0.35s;
+}
+
+.ticks-minor {
+  stroke-width: 2;
+  stroke-dasharray: 0.9 3.498;
+  stroke-dashoffset: 0.45;
+  opacity: 0.7;
+}
+
+.ticks-major {
+  stroke-width: 5.5;
+  stroke-dasharray: 2 19.049;
+  stroke-dashoffset: 1;
+}
+
+.track,
+.gold-line {
+  stroke-width: 5;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.track {
+  stroke: #fff;
+}
+
+// One dash as long as the circle, then a gap just as long: sliding it draws the line round,
+// then lets its tail catch up.
+.gold-line {
+  stroke: #ffc001;
+  stroke-linecap: round;
+  stroke-dasharray: 254 256;
+  stroke-dashoffset: 764.8;
+}
+
+.time {
   position: absolute;
-  bottom: 19px;
-  height: 95px;
-  width: 95px;
-  left: 0px;
-  border-radius: 100px;
-  z-index: 0;
+  top: 27%;
+  left: 0;
+  right: 0;
+  font-size: calc(var(--hh-timer-size) * 0.1);
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  transition:
+    opacity 0.1s,
+    transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+
+  .number {
+    display: block;
+    font-size: calc(var(--hh-timer-size) * 0.35);
+    font-weight: 900;
+    line-height: 0.95;
+  }
 }
 
-.timer-btn-active .timer-img-bg {
-  background: #01c7f8;
+.time-idle {
+  color: var(--hh-on-primary);
+}
+
+.time-active {
+  color: #fff;
+  opacity: 0;
+  transform: scale(0.8);
+  text-shadow:
+    0 1px 0 #55636f,
+    1px 2px 1px rgb(60 72 84 / 85%);
+}
+
+.ready-now {
+  position: absolute;
+  bottom: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--hh-ink);
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.glow {
+  opacity: 0;
+  background: radial-gradient(circle, rgb(1 200 248 / 30%) 50%, rgb(1 200 248 / 50%) 70%);
+}
+
+.timer-btn:enabled:active {
+  opacity: 1;
+  .watch {
+    transform: scale(0.95);
+  }
+  .crown {
+    transform: translateY(28%);
+  }
 }
 
 .timer-btn-active {
-  .border-grey {
-    border: 5px solid #ffeebb;
-    position: absolute;
-    bottom: 17px;
-    height: 100px;
-    width: 100px;
-    left: -3px;
-    border-radius: 100px;
-    z-index: 999999;
+  .watch {
+    animation: timer-press 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
   }
-}
-
-.timer-img {
-  position: relative;
-  z-index: 9999999;
-  bottom: 10px;
-}
-
-.countdown-time {
-  position: absolute;
-  color: #f9f9f9;
-  font-weight: 900;
-  font-family: var(--ion-font-family);
-  font-size: 2.25rem;
-  text-shadow: 0.5px 0.5px black;
-  &-not-started {
-    top: 40px;
-    left: 27px;
-    z-index: 999;
-    color: #80808059;
+  .face {
+    opacity: 0.58;
+    &::after {
+      opacity: 1;
+    }
   }
-}
-
-.left-22 {
-  left: 22px !important;
-}
-
-.c-countdown-time-active {
-  top: 40px;
-  left: 27px;
-  z-index: 9999999;
-}
-
-.super {
-  display: block;
-  font-size: 0.6rem;
-  font-weight: normal;
-  line-height: 1;
-  margin-top: 0;
-}
-
-.countdown-copy {
-  position: absolute;
-  bottom: 0;
-  color: #000000;
-  font-size: 1rem;
-  font-weight: 800;
-  z-index: 999999999;
-  left: 6px;
-  // Keeps clear of the tab labels next to it on narrow phones.
-  @media screen and (max-width: 374px) {
-    font-size: 14px;
-    left: 10px;
+  .ticks {
+    stroke: #fff;
+    opacity: 0.55;
   }
-}
-
-@keyframes pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0;
+  .track {
+    opacity: 0.2;
   }
-  10% {
+  .gold-line {
     opacity: 1;
+    animation: timer-lap 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) 0.15s infinite;
+  }
+  .glow {
+    animation: timer-glow 2.6s cubic-bezier(0.2, 0.6, 0.35, 1) 0.15s infinite;
+  }
+  .glow-second {
+    animation-delay: 1.45s;
+  }
+  .time-idle {
+    opacity: 0;
+    transform: scale(1.15);
+  }
+  .time-active {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// The old number leaves before the new one arrives, so they never overlap.
+.timer-btn-active .time-active,
+.timer-btn:not(.timer-btn-active) .time-idle {
+  transition-delay: 0.1s;
+}
+
+@keyframes timer-press {
+  0% {
+    transform: scale(0.95);
+  }
+  60% {
+    transform: scale(1.035);
   }
   100% {
-    transform: scale(1.8);
-    opacity: 0;
+    transform: scale(1);
   }
 }
 
-@-webkit-keyframes scale {
+@keyframes timer-lap {
   0% {
-    -webkit-transform: scale(1);
+    stroke-dashoffset: 764.8;
   }
   50% {
-    -webkit-transform: scale(1.15);
+    stroke-dashoffset: 510;
   }
   100% {
-    -webkit-transform: scale(1);
+    stroke-dashoffset: 254.8;
   }
 }
 
-.timer-btn-active {
-  .gif-wrapper {
-    position: absolute;
-    z-index: 9999999999;
-    bottom: 25px;
-    svg {
-      width: 85px;
-      height: 80px;
+@keyframes timer-glow {
+  0% {
+    transform: scale(0.95);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+// People who turn motion down see a full gold ring and a still glow.
+@media (prefers-reduced-motion: reduce) {
+  .timer-btn-active {
+    .watch,
+    .gold-line,
+    .glow {
+      animation: none;
+    }
+    .gold-line {
+      stroke-dashoffset: 510;
+    }
+    .glow:first-child {
+      opacity: 0.45;
+      transform: scale(1.15);
     }
   }
 }

@@ -36,7 +36,7 @@
   <div class="profile-img-shadow"></div>
   <ion-header>
     <ion-toolbar>
-      <ion-buttons slot="start" *ngIf="!canEdit" class="back-btn-bg">
+      <ion-buttons slot="start" *ngIf="!canEdit" class="hh-back back-btn-bg">
         <ion-back-button color="dark" text="" aria-label="Back"></ion-back-button>
       </ion-buttons>
       <div *ngIf="vm?.user && !vm.user.unavailable" class="user-profile-name">
@@ -198,7 +198,7 @@
               <ion-row>
                 <ion-col class="ion-text-center ion-padding-end" size="6">
                   <ion-button *ngIf="canEdit" (click)="presentModal()">
-                    <span class="btn-add-remove-hobby">Add / Remove Hobbies</span>
+                    <span class="btn-add-remove-hobby">Edit Hobbies</span>
                   </ion-button>
                 </ion-col>
                 <ion-col class="ion-text-center ion-padding-start" size="6">

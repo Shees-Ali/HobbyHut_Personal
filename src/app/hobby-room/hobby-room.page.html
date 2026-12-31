@@ -1,12 +1,12 @@
 <ng-container>
-  <ion-header>
+  <ion-header class="hh-header">
     <ion-toolbar>
-      <ion-buttons slot="start" class="back-btn-bg">
+      <ion-buttons slot="start" class="hh-back">
         <ion-button (click)="pop()" color="dark" text="" aria-label="Back">
           <ion-icon aria-hidden="true" slot="icon-only" name="chevron-back"></ion-icon>
         </ion-button>
       </ion-buttons>
-      <ion-title class="title-font">
+      <ion-title mode="ios" class="title-font">
         {{((hobbiesList[hobbyIndex]?.name || hobbyName || 'Hobby') | titleCase) + " Room"}}
       </ion-title>
       <ion-buttons slot="end">
@@ -16,18 +16,15 @@
           style="height: auto"
           [disabled]="!loadhobbyUsers"
         >
-          <div class="cust-inner-button">
+          <div class="hh-header-action">
             <ion-icon slot="icon-only" name="options-sharp"></ion-icon>
-            <div class="cust-search-setting">
-              Skill<br />
-              Settings
-            </div>
+            <span>Skill<br />Settings</span>
           </div>
         </ion-button>
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <div class="hobby-room">
+  <div class="hobby-room hh-sheet">
     <!-- <div class="hobby-room-header"> -->
     <div class="segment-wrapper">
       <ion-segment #segment (ionChange)="onSegmentChanged($event)" value="friends">
