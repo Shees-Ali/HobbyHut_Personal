@@ -62,9 +62,18 @@ export class HomePage implements OnInit {
         return { user, hobbies: markUsersHobbies(filteredHobbies, user) };
       }),
       map((resDetail: any) => {
-        resDetail.hobbies.forEach(async (hobby: any) => {
-          let members = await this.coreFacade.fetchHobbyMembersByHobbyId(hobby.hobbyID);
-          hobby['memberInfo'] = members;
+        Promise.all(
+          resDetail.hobbies.map(async (hobby: any) => {
+            hobby['memberInfo'] = await this.coreFacade
+              .fetchHobbyMembersByHobbyId(hobby.hobbyID)
+              .catch((err) => {
+                console.error('Could not load the members of a hobby', err);
+                return [];
+              });
+          }),
+        ).then(() => {
+          // A new object makes the list apply the filters again, now with the members.
+          this.filters = { ...this.filters };
         });
         this.coreFacade.hobbiesList = [];
         (resDetail.user?.hobbies || []).forEach(async (hobby: any) => {
@@ -141,9 +150,12 @@ export class HomePage implements OnInit {
     });
 
     await modal.present();
-    const {
-      data: { ageRange, gender, radius },
-    } = await modal.onDidDismiss();
+    const { data } = await modal.onDidDismiss();
+    if (!data) {
+      // Closed by tapping outside: nothing was chosen.
+      return;
+    }
+    const { ageRange, gender, radius } = data;
 
     if (radius && radius.value) {
       this.radius = radius;
@@ -154,7 +166,9 @@ export class HomePage implements OnInit {
       gender,
     };
     localStorage.setItem('filters', JSON.stringify(this.filters));
-    localStorage.setItem('filters-radius', JSON.stringify(this.radius));
+    if (this.radius) {
+      localStorage.setItem('filters-radius', JSON.stringify(this.radius));
+    }
   }
   private async go(hobbyID) {
     // let location =  await this.coreFacade.checkGPSPermission();

@@ -65,7 +65,12 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
 
   async openAd(ad: any) {
     if (ad?.link) {
-      await Browser.open({ url: ad.link });
+      try {
+        // On iPhone the default style opens in a window that is never shown.
+        await Browser.open({ url: ad.link, presentationStyle: 'popover' });
+      } catch (err) {
+        this.coreFacade.feedback.error(err, 'Could not open this link.');
+      }
     }
   }
 
@@ -84,7 +89,8 @@ export class AnyoneReadyComponent implements OnInit, OnDestroy, AfterViewInit {
       this.filters.gender = storedFilters.gender;
     }
     const storedRadiusStr = localStorage.getItem('filters-radius');
-    if (storedRadiusStr !== null) {
+    // Older versions could save the text 'undefined'.
+    if (storedRadiusStr !== null && storedRadiusStr !== 'undefined') {
       this.filters.radius = JSON.parse(storedRadiusStr);
     }
     if (!this.filters.gender) {
