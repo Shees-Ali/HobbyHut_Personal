@@ -1,5 +1,20 @@
+:host {
+  background: var(--hh-surface-2);
+}
+
 ion-content {
-  --background: #e1e6e8;
+  --padding-top: 24px;
+  --padding-start: var(--hh-gutter);
+  --padding-end: var(--hh-gutter);
+  --padding-bottom: 24px;
+}
+
+// Smallest phones: start the title at the edge so it clears "Sign out".
+@media screen and (max-width: 360px) {
+  ion-title {
+    padding: 0 88px 0 var(--hh-gutter);
+    text-align: left;
+  }
 }
 
 .status {
@@ -13,8 +28,8 @@ ion-content {
 }
 
 .intro {
-  margin: 8px 4px 0;
+  margin: 0 0 24px;
   color: var(--hh-text-muted);
   font-size: var(--hh-text-body);
-  line-height: 1.4;
+  line-height: var(--hh-leading);
 }

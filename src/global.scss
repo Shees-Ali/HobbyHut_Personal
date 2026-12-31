@@ -164,6 +164,70 @@
   }
 }
 
+// Form boxes with an ice blue heading sitting on the outline, as on the profile page.
+// Put `hh-form` around the .outer-border boxes and use position="stacked" labels.
+.hh-form {
+  .outer-border {
+    height: auto;
+    min-height: 56px;
+    margin-bottom: 20px;
+  }
+  .outer-border ion-item {
+    position: static;
+    --min-height: 54px;
+    --padding-start: 10px;
+    --inner-padding-end: 10px;
+  }
+  .outer-border .item ion-label {
+    position: absolute;
+    z-index: 1;
+    top: -10px;
+    left: 8px;
+    margin: 0;
+    padding: 0 7px;
+    max-width: none;
+    background: #fff;
+    line-height: 20px;
+    transform: none;
+    span {
+      font-size: var(--hh-text-caption);
+      font-weight: 700;
+      color: var(--hh-label);
+    }
+  }
+  .outer-border ion-input,
+  .outer-border ion-textarea,
+  .outer-border ion-select {
+    --padding-top: 16px;
+    --padding-bottom: 14px;
+    --padding-start: 0;
+    --placeholder-color: var(--hh-text-muted);
+    --placeholder-opacity: 1;
+    margin: 0;
+    line-height: var(--hh-leading);
+  }
+  .outer-border ion-select,
+  ion-datetime-button {
+    width: 100%;
+    max-width: none;
+  }
+  ion-datetime-button::part(native) {
+    width: 100%;
+    margin: 0;
+    padding: 16px 0 14px;
+    background: transparent;
+    color: var(--hh-ink);
+    font-size: var(--hh-text-body);
+    line-height: var(--hh-leading);
+    text-align: left;
+  }
+  .footer-btn {
+    --border-radius: var(--hh-radius-md);
+    height: 48px;
+    margin: 4px 0 16px;
+  }
+}
+
 // input customize end
 ion-tab-bar {
   contain: inherit !important;
