@@ -217,7 +217,7 @@ export class Player1GameComponent implements OnInit {
       }
       return this.timer[this.coreFacade.homeStatus$.value] / 1000;
     } else {
-      return 0;
+      return this.timer[this.coreFacade.homeStatus$.value] === 0 ? 0 : 30;
     }
   }
 
@@ -459,8 +459,8 @@ export class Player1GameComponent implements OnInit {
 
   ionViewWillLeave() {
     if (
-      this.game.status == GameStatus.SCORE_SENT ||
-      this.game.status == GameStatus.CORRECTED_SCORE_SENT
+      this.game?.status == GameStatus.SCORE_SENT ||
+      this.game?.status == GameStatus.CORRECTED_SCORE_SENT
     ) {
       this.OnTimeOut();
       this.stopTimerforScoreRequest();

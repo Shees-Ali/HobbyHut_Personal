@@ -27,6 +27,7 @@ import { AndroidPermissions } from '@ionic-native/android-permissions/ngx';
 // import { LocationAccuracy } from '@ionic-native/location-accuracy/ngx';
 import { HttpClientModule } from '@angular/common/http';
 import { Player2GameComponent } from './shared/player2-game/player2-game.component';
+import { StopwatchModule } from './shared/stopwatch/stopwatch.module';
 import { MessageService } from './message.service';
 // import { SignInWithApple } from '@awesome-cordova-plugins/sign-in-with-apple/ngx';
 import { Badge } from '@awesome-cordova-plugins/badge/ngx';
@@ -52,7 +53,8 @@ const emulatorProviders = environment.useEmulators
     AngularFirestoreModule,
     AngularFireAuthModule,
     AngularFireStorageModule,
-    HttpClientModule
+    HttpClientModule,
+    StopwatchModule,
   ],
   providers: [
     // SignInWithApple,

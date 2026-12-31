@@ -1,0 +1,22 @@
+<div class="timer-btn" [class.timer-btn-active]="running" [class.word]="isWord">
+  <span class="glow"></span>
+  <span class="glow glow-second"></span>
+
+  <span class="watch">
+    <img class="crown" src="assets/icon/ready-now-crown.svg" alt="" />
+    <img class="rim" src="assets/icon/ready-now-watch.svg" alt="" />
+    <span class="face"></span>
+    <svg class="dial" viewBox="16.5 26.5 107 107" aria-hidden="true">
+      <circle class="ticks ticks-minor" cx="70" cy="80" r="42" />
+      <circle class="ticks ticks-major" cx="70" cy="80" r="40.2" />
+      <circle class="track" cx="70" cy="80" r="40.5" />
+      <circle class="gold-line" cx="70" cy="80" r="40.5" transform="rotate(-90 70 80)" />
+    </svg>
+    <span class="shine"></span>
+  </span>
+
+  <span class="time" [class.time-idle]="!running" [class.time-active]="running">
+    <span class="number">{{ value }}</span>
+    {{ unit }}
+  </span>
+</div>

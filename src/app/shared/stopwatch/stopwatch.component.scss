@@ -1,0 +1,31 @@
+// Same look as the Ready Now timer; only the placement differs.
+@import '../timer/timer-button.component';
+
+:host {
+  display: block;
+  width: var(--hh-timer-size);
+  // The crown stands above the round part.
+  padding-top: calc(var(--hh-timer-size) * 0.25);
+}
+
+.timer-btn {
+  position: relative;
+  bottom: auto;
+  left: auto;
+  z-index: auto;
+  margin: 0;
+  cursor: inherit;
+}
+
+.crown {
+  pointer-events: none;
+}
+
+.word .time {
+  top: 36%;
+
+  .number {
+    font-size: calc(var(--hh-timer-size) * 0.24);
+    line-height: 1.2;
+  }
+}

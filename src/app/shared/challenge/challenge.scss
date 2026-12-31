@@ -1,0 +1,292 @@
+// Layout shared by both sides of a challenge (player1-game sends it, player2-game answers it).
+:host {
+  background: var(--hh-surface-2);
+}
+
+.close-btn {
+  position: absolute;
+  top: 16px;
+  left: var(--hh-gutter);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--hh-radius-md);
+  background: #fff;
+  box-shadow: var(--hh-shadow-card);
+  color: var(--hh-ink);
+  font-size: 24px;
+}
+
+ion-content {
+  --padding-top: 24px;
+  --padding-bottom: 24px;
+  --padding-start: 24px;
+  --padding-end: 24px;
+}
+
+app-stopwatch {
+  --hh-timer-size: min(36vw, 18vh, 140px);
+}
+
+// Room for the glow, so it stays off the words.
+.step app-stopwatch {
+  margin-bottom: 16px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100%;
+  text-align: center;
+  font-size: var(--hh-text-body);
+  line-height: var(--hh-leading);
+  color: var(--hh-ink);
+
+  h2,
+  h3,
+  p {
+    margin: 0;
+  }
+  h2 {
+    font-size: var(--hh-text-title);
+    font-weight: 700;
+    line-height: var(--hh-leading-tight);
+  }
+}
+
+// These steps give up picture height first, so the words fit without scrolling.
+.step-fit {
+  height: 100%;
+
+  @media (max-height: 600px) {
+    gap: 8px;
+  }
+}
+
+// Not centred: the card would move under the finger when the keyboard opens or closes.
+.step-top {
+  justify-content: flex-start;
+}
+
+.big-name {
+  margin: 4px 0 !important;
+  font-size: var(--hh-text-display);
+  font-weight: 700;
+  line-height: var(--hh-leading-tight);
+  text-transform: capitalize;
+}
+
+.muted {
+  color: var(--hh-text-muted);
+}
+
+.art {
+  flex: 0 1 200px;
+  min-height: 60px;
+
+  img {
+    display: block;
+    height: 100%;
+    max-width: 100%;
+    object-fit: contain;
+  }
+}
+
+.art-large {
+  flex-basis: 300px;
+}
+
+// Record Book: short, so the whole score card fits above the Send button.
+.logo {
+  height: 84px;
+
+  @media (max-height: 700px) {
+    display: none;
+  }
+}
+
+// Stays at the bottom, below the scrolling part.
+.actions {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 12px var(--hh-gutter) calc(20px + env(safe-area-inset-bottom));
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+}
+
+.primary-btn,
+.secondary-btn {
+  flex: 1;
+  height: 48px;
+  margin: 0;
+  --border-radius: var(--hh-radius-md);
+  --box-shadow: none;
+}
+
+.secondary-btn {
+  --background: #fff;
+  --background-activated: var(--hh-surface-2);
+  --color: var(--hh-ink);
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--hh-line-strong);
+}
+
+.ok-btn {
+  flex: none;
+  width: 160px;
+}
+
+// The watch as a button: "Send".
+.send-watch {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-family: inherit;
+
+  &:focus-visible {
+    outline: 3px solid var(--hh-ink);
+    outline-offset: 6px;
+    border-radius: 24px;
+  }
+}
+
+.watch-caption {
+  display: block;
+  margin-top: 8px;
+  color: var(--hh-ink);
+  font-size: var(--hh-text-small);
+  font-weight: 700;
+}
+
+.score-card {
+  width: 100%;
+
+  h3 {
+    padding: 16px;
+    background: var(--hh-surface-2);
+    font-size: var(--hh-text-heading);
+    font-weight: 700;
+    text-transform: capitalize;
+  }
+}
+
+.score-note {
+  padding: 16px 16px 0;
+}
+
+.score-row {
+  display: grid;
+  grid-template-columns: 40px 1fr 72px 56px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 16px;
+  text-align: left;
+
+  ion-avatar {
+    width: 40px;
+    height: 40px;
+  }
+
+  @media (max-width: 360px) {
+    grid-template-columns: 40px 1fr 56px 48px;
+    gap: 8px;
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}
+
+.score-head {
+  padding-top: 16px;
+  padding-bottom: 0;
+  color: var(--hh-text-muted);
+  font-size: var(--hh-text-small);
+  text-align: center;
+}
+
+.score-row:last-child {
+  padding-bottom: 16px;
+}
+
+.score-name {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.score-input,
+.winner-box {
+  position: relative;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hh-line-strong);
+  border-radius: var(--hh-radius-sm);
+  background: #fff;
+  color: var(--hh-ink);
+  font-family: inherit;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
+  text-align: center;
+  -webkit-appearance: none;
+  appearance: none;
+  -moz-appearance: textfield;
+
+  &:disabled {
+    background: var(--hh-surface);
+    color: var(--hh-ink);
+    opacity: 1;
+    -webkit-text-fill-color: var(--hh-ink);
+  }
+  &:focus {
+    outline: 2px solid var(--ion-color-primary);
+    outline-offset: -1px;
+  }
+}
+
+.score-input::-webkit-outer-spin-button,
+.score-input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.winner-cell {
+  position: relative;
+}
+
+// Sits on top of the "W" the box holds.
+.win-img {
+  position: absolute;
+  inset: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  background: #fff;
+  pointer-events: none;
+
+  img {
+    height: 24px;
+  }
+}
+
+.friendly {
+  justify-self: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--ion-color-primary);
+}

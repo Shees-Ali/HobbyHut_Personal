@@ -216,7 +216,7 @@ export class Player2GameComponent implements OnInit {
       }
       return this.timer[this.coreFacade.homeStatus$.value] / 1000;
     } else {
-      return 30;
+      return this.timer[this.coreFacade.homeStatus$.value] === 0 ? 0 : 30;
     }
   }
   getPhoto(user: any) {

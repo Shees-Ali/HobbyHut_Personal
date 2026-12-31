@@ -26,6 +26,7 @@ import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
 import { VideoPreviewComponent } from './video-preview/video-preview.component';
 import { SendStatusComponent } from './send-status/send-status.component';
 import { LegalLinksComponent } from './legal-links/legal-links.component';
+import { StopwatchModule } from './stopwatch/stopwatch.module';
 
 @NgModule({
   entryComponents: [
@@ -69,7 +70,14 @@ import { LegalLinksComponent } from './legal-links/legal-links.component';
     SendStatusComponent,
     LegalLinksComponent,
   ],
-  imports: [CommonModule, IonicModule, FormsModule, ReactiveFormsModule, CapitalizeFirstModule],
+  imports: [
+    CommonModule,
+    IonicModule,
+    FormsModule,
+    ReactiveFormsModule,
+    CapitalizeFirstModule,
+    StopwatchModule,
+  ],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   exports: [
     SkillLevelComponent,
