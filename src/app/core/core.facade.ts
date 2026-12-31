@@ -1160,8 +1160,8 @@ export class CoreFacade {
   }
 
   /**
-   * Adds a user as a friend. A public user is added straight away and a chat is opened.
-   * A private user is sent a request instead. If they had already asked, it is accepted.
+   * Asks a user to be friends, the same as "Message" on their profile: they have to accept
+   * first, public or private. If they had already asked, their request is accepted.
    */
   async addFriend(otherUid: string): Promise<'added' | 'requested'> {
     const { me, other } = await this.requireOtherUser(otherUid);
@@ -1171,17 +1171,11 @@ export class CoreFacade {
       await this.acceptRequest(chat.chatID);
       return 'added';
     }
-    if (other.isPrivate && state !== 'friends') {
-      await this.sendMessageRequest(other.uid);
-      return 'requested';
+    if (state === 'friends') {
+      return 'added';
     }
-    const db = this.afFs.firestore;
-    const batch = db.batch();
-    batch.update(db.doc(`users/${me.uid}`), { friend: arrayUnion(other.uid) });
-    batch.update(db.doc(`users/${other.uid}`), { friend: arrayUnion(me.uid) });
-    await batch.commit();
-    await this.initiateChat(other, false);
-    return 'added';
+    await this.sendMessageRequest(other.uid);
+    return 'requested';
   }
 
   async loginWithPhone(confirmationCode, verificationId): Promise<void> {

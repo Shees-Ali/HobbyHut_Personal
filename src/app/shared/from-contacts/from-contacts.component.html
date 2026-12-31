@@ -48,10 +48,21 @@
           class="from-contact-button"
           fill="outline"
           color="primary"
+          *ngIf="!contact.isRequested"
           (click)="addContact(contact)"
         >
           <ion-icon name="person-add-outline"></ion-icon>
           Add Friend
+        </ion-button>
+        <ion-button
+          class="from-contact-button"
+          fill="outline"
+          color="medium"
+          disabled
+          *ngIf="contact.isRequested"
+        >
+          <ion-icon name="time-outline"></ion-icon>
+          Requested
         </ion-button>
       </ion-item>
     </ng-container>

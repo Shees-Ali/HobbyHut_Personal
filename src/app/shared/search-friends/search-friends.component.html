@@ -51,15 +51,7 @@
           />
         </ion-avatar>
         <ion-label>
-          <h2>
-            {{ user.displayName }}
-            <ion-icon
-              *ngIf="user.isPrivate"
-              class="private-lock"
-              name="lock-closed"
-              aria-label="Private profile"
-            ></ion-icon>
-          </h2>
+          <h2>{{ user.displayName }}</h2>
           <p>@{{ user.username }}</p>
         </ion-label>
         <ion-button

@@ -50,7 +50,7 @@ export class SearchFriendsComponent implements OnInit {
     this.isSearching = false;
   }
 
-  /** Adds a public user, asks a private one, or accepts the request they already sent. */
+  /** Sends a friend request, or accepts the one they already sent. */
   async addAsFriend(user: SearchUser) {
     if (this.addingUid) {
       return;

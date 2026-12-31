@@ -136,9 +136,8 @@ export class FromContactsComponent implements OnInit {
     this.unregisteredContacts = this.contacts.filter((contact) => contact && !contact.isRegistered);
   }
   /**
-   * Adds a contact to the user's friend list.
-   * @param contact - The contact to be added.
-   * This function is a placeholder and should be implemented to handle the logic of adding a contact
+   * Sends a contact a friend request, or accepts the one they already sent.
+   * @param contact - The contact to ask.
    */
   async addContact(contact: AddContacts) {
     this.coreFacade.messageUserId = null;
@@ -151,6 +150,10 @@ export class FromContactsComponent implements OnInit {
       this.coreFacade.feedback.toast(
         result === 'added' ? 'Contact added as friend successfully 🙂' : 'Friend request sent',
       );
+      if (result === 'requested') {
+        contact.isRequested = true; // Stays in the list, with the button showing "Requested"
+        return;
+      }
       contact.isInChats = true; // Update the contact's status to indicate they are now in chats
       this.filterContacts(); // Re-filter contacts to update the view
     }

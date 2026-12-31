@@ -55,7 +55,7 @@ result, even with the exact username.
 ## Rules
 
 - New and existing accounts are public until the user switches.
-- Adding a private user always needs their approval. Adding a public user works as it does today.
+- Adding anyone, public or private, sends a request that they have to accept.
 - The owner can still browse public profiles, hobby rooms and posts.
 - Messaging or challenging a private user requires being friends.
 - Accepted chats need no data change: accepting a request already makes both users friends.

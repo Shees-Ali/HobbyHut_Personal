@@ -18,8 +18,8 @@ export function contactState(
   if (chat?.meta?.isMessageRequest) {
     return chat.meta.lastSenderID === me.uid ? 'requested' : 'incoming';
   }
-  if (!other.isPrivate) {
-    return chat || me.friend.includes(other.uid) ? 'friends' : 'none';
+  if (!other.isPrivate && (chat || me.friend.includes(other.uid))) {
+    return 'friends';
   }
   // Asked before and the chat is gone: the request was declined. It still reads as sent.
   return !chat && me.chats.includes(other.uid) ? 'requested' : 'none';
