@@ -118,6 +118,7 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
   async refresh(event) {
     await this.coreFacade.refreshFromServer();
     this.init();
+    this.loadAds();
     event.target.complete();
   }
 
@@ -202,6 +203,9 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         // Someone who has blocked this user is not shown.
         this.membersList = await this.vmMember(data.filter((member) => !member.unavailable));
         this.loadhobbyUsers = true;
+      }, (err) => {
+        this.loadhobbyUsers = true;
+        this.coreFacade.feedback.error(err, 'Could not load the people in this room.');
       });
     subscriptions.add(membersSubscription);
 
@@ -251,6 +255,9 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
           .getCurrentPhoto(post.data.createdBy, post.data.userProfile)
           .then((photo) => (post.data.userProfile = photo));
       });
+    }, (err) => {
+      this.loadPost = true;
+      this.coreFacade.feedback.error(err, 'Could not load the posts in this room.');
     });
     subscriptions.add(postsSubscription);
   }
@@ -326,9 +333,16 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
     }
   }
 
-  async ionViewDidEnter() {
-    if (!this.ads.length) {
-      this.ads = await this.coreFacade.getAllAds();
+  ionViewDidEnter() {
+    this.loadAds();
+  }
+
+  /** Asks again each time, because ads and their links can change on the admin page. */
+  private async loadAds() {
+    const ads = await this.coreFacade.getAllAds();
+    // Empty also means they could not be loaded: then keep what is shown.
+    if (ads.length) {
+      this.ads = ads;
     }
   }
 
@@ -340,7 +354,12 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
 
   async openAd(ad: any) {
     if (ad?.link) {
-      await Browser.open({ url: ad.link });
+      try {
+        // On iPhone the default style opens in a window that is never shown.
+        await Browser.open({ url: ad.link, presentationStyle: 'popover' });
+      } catch (err) {
+        this.coreFacade.feedback.error(err, 'Could not open this link.');
+      }
     }
   }
 

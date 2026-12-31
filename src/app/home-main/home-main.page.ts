@@ -99,8 +99,12 @@ export class HomeMainPage implements OnInit {
       }),
       map((resDetail: any) => {
         resDetail.hobbies.forEach(async (hobby: any) => {
-          let members = await this.coreFacade.fetchHobbyMembersByHobbyId(hobby.hobbyID);
-          hobby['memberInfo'] = members;
+          hobby['memberInfo'] = await this.coreFacade
+            .fetchHobbyMembersByHobbyId(hobby.hobbyID)
+            .catch((err) => {
+              console.error('Could not load the members of a hobby', err);
+              return [];
+            });
         });
         this.coreFacade.hobbiesList = [];
         (resDetail.user?.hobbies || []).forEach(async (hobby: any) => {
@@ -176,9 +180,12 @@ export class HomeMainPage implements OnInit {
     });
 
     await modal.present();
-    const {
-      data: { ageRange, gender, radius },
-    } = await modal.onDidDismiss();
+    const { data } = await modal.onDidDismiss();
+    if (!data) {
+      // Closed by tapping outside: nothing was chosen.
+      return;
+    }
+    const { ageRange, gender, radius } = data;
 
     if (radius && radius.value) {
       this.radius = radius;
@@ -189,7 +196,9 @@ export class HomeMainPage implements OnInit {
       gender,
     };
     localStorage.setItem('filters', JSON.stringify(this.filters));
-    localStorage.setItem('filters-radius', JSON.stringify(this.radius));
+    if (this.radius) {
+      localStorage.setItem('filters-radius', JSON.stringify(this.radius));
+    }
   }
 
   async anyoneReadyNow() {
