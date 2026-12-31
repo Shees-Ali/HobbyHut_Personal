@@ -26,6 +26,7 @@ import { PhotoCropperComponent } from './photo-cropper/photo-cropper.component';
 import { VideoPreviewComponent } from './video-preview/video-preview.component';
 import { SendStatusComponent } from './send-status/send-status.component';
 import { LegalLinksComponent } from './legal-links/legal-links.component';
+import { PostNoteComponent } from './post-note/post-note.component';
 import { StopwatchModule } from './stopwatch/stopwatch.module';
 
 @NgModule({
@@ -69,6 +70,7 @@ import { StopwatchModule } from './stopwatch/stopwatch.module';
     TitleCaseWordsPipe,
     SendStatusComponent,
     LegalLinksComponent,
+    PostNoteComponent,
   ],
   imports: [
     CommonModule,
@@ -91,6 +93,7 @@ import { StopwatchModule } from './stopwatch/stopwatch.module';
     TitleCaseWordsPipe,
     SendStatusComponent,
     LegalLinksComponent,
+    PostNoteComponent,
   ],
 })
 export class SharedModule {}

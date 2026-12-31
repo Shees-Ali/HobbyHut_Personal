@@ -24,7 +24,7 @@
       </ion-buttons>
     </ion-toolbar>
   </ion-header>
-  <div class="hobby-room hh-sheet">
+  <div class="hobby-room hh-sheet" [class.cork]="!isFriendsVisible">
     <!-- <div class="hobby-room-header"> -->
     <div class="segment-wrapper">
       <ion-segment #segment (ionChange)="onSegmentChanged($event)" value="friends">
@@ -112,79 +112,37 @@
         <ion-refresher-content></ion-refresher-content>
       </ion-refresher>
       <div *ngIf="!loadPost" class="loading-hooby-members">Loading...</div>
-      <div class="members-list" *ngIf="loadPost">
-        <ion-row class="w-100">
-          <ion-col size="6">
-            <div class="invite-friends">
-              <ion-button shape="round" (click)="createPost()"> Create Post </ion-button>
-            </div>
-          </ion-col>
-          <ng-container *ngFor="let post of posts">
-            <ion-col
-              size="6"
-              class="c-col-wrapper ion-no-padding ion-margin-bottom cc-color"
-              (click)="onClickPost(post)"
-            >
-              <ion-card class="post-card ion-no-margin">
-                <div class="card_content">
-                  <div class="post-blog">
-                    <div class="profile-img">
-                      <img
-                        [src]="post.data.userProfile"
-                        onerror="this.src = '../../../assets/images/palm-tree.png'"
-                        alt=""
-                      />
-                      <div class="skill-img">
-                        <img
-                          style="width: 25px; height: auto; min-width: 25px"
-                          [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
-                      </div>
-                    </div>
-                    <div class="card-date">
-                      <ion-text>
-                        <h4>{{post.data.formatedStartDate}}</h4>
-                        <h5>{{post.data.formatedStartMonth}}</h5>
-                        <p style="width: max-content">{{post.data.formatedStartTime}}</p>
-                      </ion-text>
-                    </div>
-                  </div>
-                  <div class="post-blog-1">
-                    <!-- <div>
-                                            <img style="width: 25px; height: auto;min-width: 25px;" [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
-                                        </div> -->
-                    <div class="title">
-                      <div
-                        class="heading-text"
-                        style="
-                          -webkit-box-orient: vertical;
-                          overflow-wrap: anywhere;
-                          white-space: inherit;
-                        "
-                      >
-                        {{post.data.subject}}
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card-text">
-                    <div
-                      class="subheading-text"
-                      style="overflow-wrap: anywhere; -webkit-box-orient: vertical"
-                    >
-                      {{post.data.description}}
-                    </div>
-                    <div class="comment-number">
-                      <div class="count-message">{{post.data.messageCount}}</div>
-                      <img src="../../assets/icon/speach-mark.png" alt="" />
-                    </div>
-                  </div>
-                </div>
-              </ion-card>
-            </ion-col>
+      <div class="board" *ngIf="loadPost">
+        <div class="board-column">
+          <ion-button class="create-post" shape="round" (click)="createPost()"> Create Post </ion-button>
+          <ng-container *ngFor="let post of posts; let i = index">
+            <app-post-note
+              *ngIf="i % 2 === 1"
+              [post]="post.data"
+              [index]="i"
+              role="button"
+              tabindex="0"
+              (click)="onClickPost(post, i)"
+              (keydown.enter)="onClickPost(post, i)"
+            ></app-post-note>
           </ng-container>
-        </ion-row>
-        <p class="list-empty" *ngIf="!posts.length">
-          No posts here yet. Create the first one to get people together.
-        </p>
+        </div>
+        <div class="board-column">
+          <ng-container *ngFor="let post of posts; let i = index">
+            <app-post-note
+              *ngIf="i % 2 === 0"
+              [post]="post.data"
+              [index]="i"
+              role="button"
+              tabindex="0"
+              (click)="onClickPost(post, i)"
+              (keydown.enter)="onClickPost(post, i)"
+            ></app-post-note>
+          </ng-container>
+          <p class="board-empty" *ngIf="!posts.length">
+            No posts here yet. Create the first one to get people together.
+          </p>
+        </div>
       </div>
     </ion-content>
   </div>

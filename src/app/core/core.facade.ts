@@ -2036,6 +2036,18 @@ export class CoreFacade {
     toast.present().catch();
   }
 
+  /** Confirms that something was sent: at the top, so the timer and tab icons stay free. */
+  async presentSentToast(message: string): Promise<void> {
+    const toast = await this.toastController.create({
+      message,
+      duration: 3000,
+      position: 'top',
+      icon: 'checkmark-circle',
+      cssClass: 'sent-toast',
+    });
+    toast.present().catch();
+  }
+
   updateInfo(info: UserInfo, user: Pick<User, 'uid'>) {
     return this.fsUsersCollection.doc(user.uid).update({
       info: info,

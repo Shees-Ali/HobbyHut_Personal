@@ -290,7 +290,7 @@ export class FromContactsComponent implements OnInit {
 
       await this.sendSms(phoneNumbers, message);
 
-      this.presentToast(`Invites sent to ${this.selectedContacts.length} contacts!`);
+      this.coreFacade.presentSentToast(`Invites sent to ${this.selectedContacts.length} contacts!`);
       this.selectedContacts = []; // Clear selections
       this.isMultiSelectMode = false; // Exit multi-select mode
     } catch (error) {

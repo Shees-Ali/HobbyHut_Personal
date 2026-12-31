@@ -1,95 +1,45 @@
+// The post stays pinned to the same cork board as on the noticeboard.
 :host {
-  background: var(--hh-surface-2);
+  background: #d9ad77 url('../../assets/images/cork.jpg') 0 0 / 240px;
 }
-ion-header {
-  ion-toolbar {
-    --background: var(--hh-surface-2);
-    .post-date {
-      display: flex;
-      align-items: flex-start;
-      padding: 16px 45px 0px;
-      justify-content: flex-start;
-    }
-    .time-and-date {
-      text-align: center;
-      min-width: 90px;
-      .date-wrapper-box {
-        background: #fff;
-        border: 2px solid #000;
-        margin-bottom: 5px;
-        // margin-right: 16px;
-        .month {
-          font-size: var(--hh-text-small);
-          font-weight: 700;
-        }
-        .date {
-          font-size: var(--hh-text-display);
-          font-weight: 700;
-          line-height: var(--hh-leading-tight);
-        }
-      }
-      .time{
-        font-size: var(--hh-text-caption);
-        text-align: center;
-      }
-    }
-    .back-btn-bg {
-      position: absolute;
-      top: 30px;
-      left: 16px;
-    }
-    .name-wrapper {
-      font-size: var(--hh-text-small);
-      color: var(--hh-ink);
-      font-weight: 700;
-      line-height: var(--hh-leading);
-      text-transform: none;
-      padding-left: 10px;
-      white-space: pre-line;
-    }
-    .post-wrap {
-      // white-space: pre;
-      font-size: var(--hh-text-small);
-      font-weight: 400;
-      color: var(--hh-ink);
-      line-height: var(--hh-leading);
-      white-space: pre-line;
-    overflow-wrap: anywhere;
-    }
-    .post-data {
-      display: flex;
-      flex-direction: column;
-      margin-left: 14px;
-      .name-wrapper {
-        font-size: var(--hh-text-body);
-        line-height: var(--hh-leading);
-      }
-    }
-    
-    .post-message {
-      font-size: var(--hh-text-small);
-      color: var(--hh-ink);
-      line-height: var(--hh-leading);
-      font-weight: 400;
-      text-transform: capitalize;
-    }
-    .image-post {
-      display: flex;
-      align-items: center;
-    }
-    .admin {
-      display: flex;
-      align-items: center;
-      ion-text {
-        font-size: var(--hh-text-small);
-        color: var(--hh-ink);
-        line-height: var(--hh-leading);
-        font-weight: 400;
-        margin: 0 10px;
-      }
-    }
+
+ion-header ion-toolbar {
+  --background: transparent;
+  --border-width: 0;
+  --padding-start: 12px;
+  --padding-end: 12px;
+}
+
+.board {
+  padding: 14px 0 20px;
+}
+
+.actions,
+.owner-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.actions {
+  margin-bottom: 10px;
+}
+
+.board.typing {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+
+  .actions {
+    margin: 0;
+  }
+  app-post-note {
+    flex: 1;
+    min-width: 0;
   }
 }
+
 .chat-input {
   border-radius: 16px;
 }
@@ -100,7 +50,7 @@ ion-header {
   border-top-right-radius: 40px;
   background-color: #fff;
   overflow: hidden;
-  box-shadow: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
+  box-shadow: 0 -2px 10px rgb(60 30 0 / 25%);
   overflow: hidden;
   padding: 16px;
 }
@@ -222,8 +172,4 @@ ion-footer {
 
 .admin-text-visible {
   visibility: hidden;
-}
-.edit-post-icon {
-  width: 20px;
-  height: 20px;
 }

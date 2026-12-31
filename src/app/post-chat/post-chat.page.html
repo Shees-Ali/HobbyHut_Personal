@@ -1,67 +1,29 @@
 <ion-header>
   <ion-toolbar>
-    <div mode="ios">
-      <ion-buttons slot="start" class="back-btn-bg">
-        <ion-back-button color="dark" text="" defaultHref="tabs/messages" aria-label="Back"></ion-back-button>
-      </ion-buttons>
-      <div class="post-date">
-        <div class="time-and-date">
-          <div class="date-wrapper-box">
-            <div class="month">{{post.data.formatedStartMonth}}</div>
-            <div class="date">{{post.data.formatedStartDate}}</div>
-          </div>
-          <div class="time">
-            {{post.data.formatedStartTime}}-{{post.data.formatedEndTime}}
-          </div>
+    <div class="board" [class.typing]="isTyping">
+      <div class="actions">
+        <ion-buttons class="hh-back">
+          <ion-back-button color="dark" text="" defaultHref="tabs/messages" aria-label="Back"></ion-back-button>
+        </ion-buttons>
+        <div class="owner-actions" *ngIf="isAdmin() && !isTyping">
+          <ion-buttons class="hh-back">
+            <ion-button color="dark" (click)="editPost()" aria-label="Edit post">
+              <ion-icon aria-hidden="true" name="create-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <ion-buttons class="hh-back">
+            <ion-button color="dark" (click)="deletePost()" aria-label="Delete post">
+              <ion-icon aria-hidden="true" name="trash-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </ion-buttons>
         </div>
-        <ion-row class="ion-align-items-start post-data">
-          <div class="name-wrapper" style="padding-left: 0;"> {{post.data.subject }}</div>
-          <div class="post-wrap">
-            {{post.data.description}}
-            <!-- <div>
-              {{post.data.formatedStartMonth}}
-              {{post.data.formatedStartDate}}, 
-              {{post.data.formatedStartTime}}
-            </div>
-            <div>
-              {{post.data.formatedEndMonth}}
-              {{post.data.formatedEndDate}},  
-              {{post.data.formatedEndTime}}
-            </div> -->
-          </div>
-        </ion-row>
       </div>
-      <ion-row>
-        <div class="ion-padding-start post-message">
-          
-        </div>
-      </ion-row>
-      <div>
-        <ion-row class="ion-align-items-center ion-justify-content-between ion-padding" style="padding-bottom: 10px;">
-          <div class="image-post">
-            <ion-avatar>
-              <img [src]="getPhoto(post.data.createdBy) || post.data.userProfile" onerror="this.src='../../../assets/images/palm-tree.png'" alt="" />
-            </ion-avatar>
-            <div class="name-wrapper">{{post.data.userDisplayName}}</div>
-          </div>
-          <div class="image-post">
-            <div class="admin">
-              <div>
-                <img style="width: 25px; height: auto;" [src]="getSkillPhoto(post.data.userSkill)" [attr.alt]="post.data.userSkill ? post.data.userSkill + ' skill level' : ''" />
-              </div>
-              <ion-text>Admin</ion-text>
-            </div>
-            <div>
-              <ion-button color="light" *ngIf="isAdmin()" (click)="editPost()" aria-label="Edit post">
-                <ion-icon aria-hidden="true" name="create-outline" slot="icon-only" class="edit-post-icon"></ion-icon>
-              </ion-button>
-              <ion-button color="light" *ngIf="isAdmin()" (click)="deletePost()" aria-label="Delete post">
-                <ion-icon aria-hidden="true" name="trash" slot="icon-only" class="edit-post-icon"></ion-icon>
-              </ion-button>
-            </div>
-          </div>
-        </ion-row>
-      </div>
+      <app-post-note
+        [post]="post.data"
+        [photo]="getPhoto(post.data.createdBy)"
+        [variant]="isTyping ? 'compact' : 'full'"
+        [index]="post.noteIndex ?? 1"
+      ></app-post-note>
     </div>
   </ion-toolbar>
 </ion-header>
@@ -102,7 +64,8 @@
               </ion-row>
           </div> -->
       <ion-item class="chat-input" lines="none">
-        <ion-textarea [rows]="textareaRows$ | async" [formControl]="chatInput" placeholder="Write your message">
+        <ion-textarea [rows]="textareaRows$ | async" [formControl]="chatInput" placeholder="Write your message"
+          (ionFocus)="setTyping(true)" (ionBlur)="setTyping(false)">
         </ion-textarea>
         <ion-button type="submit" fill="clear" aria-label="Send message">
           <ion-icon aria-hidden="true" name="send"></ion-icon>

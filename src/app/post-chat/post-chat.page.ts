@@ -3,7 +3,7 @@ import { FormControl, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { startWith, throttleTime, map } from 'rxjs/operators';
 import { CoreFacade } from '../core/core.facade';
-import { User, SkillLevel } from '../core/core.model';
+import { User } from '../core/core.model';
 import { Location } from '@angular/common';
 import { AlertController } from '@ionic/angular';
 import { Observable, Subscription } from 'rxjs';
@@ -29,6 +29,9 @@ export class PostChatPage implements OnInit, OnDestroy {
   /** Current profile pictures by user id; the ones stored in the chat may be old. */
   private photos: { [uid: string]: string } = {};
   private chatSubscription?: Subscription;
+  /** While typing, the note shrinks to leave room for the chat. */
+  isTyping = false;
+  private typingTimer?: ReturnType<typeof setTimeout>;
   private isVisible = false;
   private isDeleted = false;
 
@@ -66,7 +69,18 @@ export class PostChatPage implements OnInit, OnDestroy {
     })
   }
 
+  /** Waits a moment after typing, so the page does not move under a tap on Send. */
+  setTyping(typing: boolean) {
+    clearTimeout(this.typingTimer);
+    if (typing) {
+      this.isTyping = true;
+    } else {
+      this.typingTimer = setTimeout(() => (this.isTyping = false), 250);
+    }
+  }
+
   ngOnDestroy() {
+    clearTimeout(this.typingTimer);
     this.chatSubscription?.unsubscribe();
   }
 
@@ -105,17 +119,6 @@ export class PostChatPage implements OnInit, OnDestroy {
       });
   }
 
-  getSkillPhoto(userSkill) {
-    if (userSkill == SkillLevel.BEGINNER) {
-      return "../../../assets/icon/icon-beginner.png";
-    } else if (userSkill == SkillLevel.INTERMEDIATE) {
-      return "../../../assets/icon/icon-intermediate.png";
-    } else if (userSkill == SkillLevel.ADVANCED) {
-      return "../../../assets/icon/icon-advanced.png";
-    } else {
-      return "../../../assets/icon/icon-pro.png";
-    }
-  }
   isAdmin() {
     return this.post['data'].createdBy === this.currentUser.uid;
   }

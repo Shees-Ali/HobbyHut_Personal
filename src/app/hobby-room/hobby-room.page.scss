@@ -153,168 +153,61 @@
   top: 30px;
 }
 
-.post-card {
-  border-radius: var(--hh-radius-lg);
-  box-shadow: var(--hh-shadow-card);
-  .card_content {
-    // background: #cafdff;
-    padding: 5px 8px;
-    position: relative;
-    .post-blog {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 8px;
-      .card-date {
-        background: rgb(255 255 255 / 60%);
-        padding: 5px 12px;
-        margin-left: 5px;
-        position: relative;
-        top: -5px;
-        right: -10px;
-        border-bottom-left-radius: 15px;
-        h4 {
-          font-size: var(--hh-text-display);
-          color: var(--hh-ink);
-          font-weight: 700;
-          line-height: var(--hh-leading-tight);
-          margin: 0;
-          text-align: center;
-        }
-        h5 {
-          font-size: var(--hh-text-small);
-          color: var(--hh-ink);
-          font-weight: 700;
-          line-height: var(--hh-leading);
-          margin: 0;
-          text-transform: uppercase;
-          text-align: center;
-        }
-        p {
-          font-size: var(--hh-text-caption);
-          color: var(--hh-ink);
-          font-weight: 700;
-          line-height: var(--hh-leading);
-          margin: 0;
-          text-transform: uppercase;
-          text-align: center;
-        }
-      }
-      .profile-img {
-        img {
-          height: 64px;
-          width: 64px;
-          border-radius: 50%;
-        }
-      }
-    }
-    .post-blog-1 {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      margin-bottom: 8px;
-      .title {
-        p {
-          font-size: var(--hh-text-heading);
-          color: var(--hh-ink);
-          font-weight: 700;
-          line-height: var(--hh-leading);
-          margin: 0 0 0 5px;
-          display: flex;
-          flex-wrap: wrap;
-          white-space: pre-line;
-        }
-      }
-    }
-    .card-text {
-      ion-text {
-        font-size: var(--hh-text-small);
-        line-height: var(--hh-leading);
-        color: var(--hh-ink);
-        font-weight: 400;
-      }
-      .comment-number {
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        text-align: center;
-        position: relative;
-        height: 30px;
-        .count-message {
-          position: absolute;
-          top: 0;
-          right: 0;
-          height: 26px;
-          width: 36px;
-          z-index: 9;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: var(--hh-text-small);
-          font-weight: 700;
-        }
-        img {
-          height: 30px;
-          width: 36px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: var(--hh-ink);
-          position: absolute;
-          top: 0;
-          right: 0;
-        }
-      }
-    }
+// The noticeboard: sticky notes on cork, in two columns.
+.cork {
+  background: #d9ad77 url('../../assets/images/cork.jpg') 0 0 / 240px;
+
+  ion-content {
+    --background: transparent;
+    --padding-start: 9px;
+    --padding-end: 9px;
+  }
+  &::after {
+    background: linear-gradient(to top, #d9ad77 25%, rgb(217 173 119 / 0%));
+  }
+  .loading-hooby-members {
+    color: var(--hh-ink);
+    font-weight: 700;
   }
 }
-.cc-color {
-  &:nth-child(n + 1) {
-    .card_content {
-      background: #cafdff;
-    }
-  }
-  &:nth-child(2n + 1) {
-    .card_content {
-      background: #efeda3;
-    }
-  }
-  &:nth-child(3n + 1) {
-    .card_content {
-      background: #c7f2c5;
-    }
-  }
-  &:nth-child(4n + 1) {
-    .card_content {
-      background: #f3d9dc;
-    }
-  }
+
+.board {
+  display: flex;
+  gap: 10px;
+  padding-top: 16px;
+  margin-bottom: var(--hh-timer-clearance);
 }
-.cc-color {
-  .title {
-    .heading-text {
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      overflow: hidden !important;
-      font-size: var(--hh-text-body);
-      color: var(--hh-ink);
-      font-weight: 700;
-      line-height: var(--hh-leading);
-      margin: 0 0 0 5px;
-      display: flex;
-      flex-wrap: wrap;
-      white-space: pre-line;
-    }
-  }
-  .subheading-text {
-    // white-space: pre;
-    margin: 0 0 0 5px;
-    font-size: var(--hh-text-small);
-    line-height: var(--hh-leading);
-    display: -webkit-box !important;
-    -webkit-line-clamp: 3 !important;
-    overflow: hidden !important;
-  }
+
+.board-column {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+app-post-note {
+  cursor: pointer;
+}
+
+.create-post {
+  height: 48px;
+  margin: 34px 6px;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
+  --border-radius: var(--hh-radius-md);
+  --box-shadow: 0 3px 8px rgb(22 35 46 / 25%);
+}
+
+.board-empty {
+  margin: 0;
+  padding: 16px;
+  border-radius: 2px;
+  background: #fffef9;
+  box-shadow: 5px 11px 13px -3px rgb(60 30 0 / 42%);
+  font-size: var(--hh-text-small);
+  line-height: var(--hh-leading);
+  color: var(--hh-ink);
 }
 
 .profile-img {

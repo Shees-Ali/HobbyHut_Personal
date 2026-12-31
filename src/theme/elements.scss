@@ -82,3 +82,37 @@ hr {
   background: var(--ion-color-light);
   height: 2px;
 }
+
+// "Sent" message at the top of the screen.
+.sent-toast {
+  --background: #fff;
+  --color: var(--hh-ink);
+  --border-radius: var(--hh-radius-lg);
+  --box-shadow: 0 6px 24px rgb(22 35 46 / 22%);
+  --start: var(--hh-gutter);
+  --end: var(--hh-gutter);
+  --max-width: 480px;
+
+  &::part(message) {
+    font-size: var(--hh-text-small);
+    font-weight: 700;
+    line-height: var(--hh-leading);
+  }
+  &::part(icon) {
+    color: var(--ion-color-primary);
+    font-size: 32px;
+  }
+
+  // Keeps the Ready Now message on one line.
+  @media (max-width: 360px) {
+    --start: 6px;
+    --end: 6px;
+
+    &::part(icon) {
+      font-size: 22px;
+    }
+    &::part(message) {
+      letter-spacing: -0.02em;
+    }
+  }
+}

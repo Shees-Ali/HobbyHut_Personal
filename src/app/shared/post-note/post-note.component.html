@@ -1,0 +1,56 @@
+<div class="note">
+  <span class="pin"></span>
+
+  <ng-container *ngIf="variant !== 'compact'; else compact">
+    <div class="top">
+      <div class="person">
+        <img
+          class="photo"
+          [src]="photo || post.userProfile || 'assets/images/palm-tree.png'"
+          onerror="this.onerror = null; this.src = 'assets/images/palm-tree.png'"
+          alt=""
+        />
+        <img
+          class="medal"
+          [src]="skillIcon"
+          [attr.alt]="post.userSkill ? post.userSkill + ' skill level' : ''"
+        />
+      </div>
+      <div class="name" *ngIf="variant === 'full'">
+        <strong>{{ post.userDisplayName }}</strong>
+        <span>Admin</span>
+      </div>
+      <div class="calendar">
+        <span class="month">{{ month }}</span>
+        <span class="date">{{ date }}</span>
+      </div>
+    </div>
+
+    <div class="when">
+      <span>{{ day }}</span>
+      <span>{{ variant === 'full' ? timeRange : startTime }}</span>
+    </div>
+
+    <h3 class="title">{{ post.subject }}</h3>
+    <p *ngIf="variant === 'board'" class="text">{{ post.description }}</p>
+    <div
+      *ngIf="variant === 'full'"
+      #text
+      class="text scroll-text"
+      tabindex="0"
+      (scroll)="markMoreText()"
+    >{{ post.description }}</div>
+
+    <div class="count" *ngIf="variant === 'board'">
+      <img src="assets/icon/speach-mark.png" alt="Messages:" />
+      <span>{{ post.messageCount || 0 }}</span>
+    </div>
+  </ng-container>
+
+  <ng-template #compact>
+    <h3 class="title">{{ post.subject }}</h3>
+    <div class="when">
+      <span>{{ day }} {{ month }} {{ date }}, {{ timeRange }}</span>
+    </div>
+  </ng-template>
+</div>

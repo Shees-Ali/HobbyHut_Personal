@@ -111,7 +111,7 @@ export class TimerService {
       if (currentUser?.pushNotificationSettings?.timerToTop5Contacts) {
         const chatMembers: any = await this.coreFacade.getContacts();
           this.coreFacade.sendNotificationToTop5Contacts(chatMembers, hobbyId);
-          this.coreFacade.presentToast('A Ready Now Notification has been Sent To Your Top 5');
+          this.coreFacade.presentSentToast('Ready Now Notification Sent to Top 5');
       }
     } catch (error) {
       console.error('Failed to notify contacts:', error);

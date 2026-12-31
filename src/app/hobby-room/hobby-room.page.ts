@@ -419,8 +419,11 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
     }
   }
 
-  onClickPost(postInfo) {
-    this.router.navigate(['/post-chat', postInfo.id], { state: postInfo });
+  onClickPost(postInfo, index: number) {
+    // The group chat shows the same note in the same colour.
+    this.router.navigate(['/post-chat', postInfo.id], {
+      state: { ...postInfo, noteIndex: index },
+    });
   }
 
   identify(item: any) {
