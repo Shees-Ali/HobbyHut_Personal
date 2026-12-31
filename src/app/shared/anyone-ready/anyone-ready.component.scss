@@ -122,17 +122,17 @@
   padding: 10px 10px;
 
   .members-card-title {
-    font-size: 18px;
-    color: var(--hh-accent-deep);
-    font-weight: 600;
+    font-size: var(--hh-text-heading);
+    color: var(--hh-primary-strong);
+    font-weight: 700;
     margin: 0;
   }
 
   .hobby-name {
-    font-size: 14px;
+    font-size: var(--hh-text-small);
     color: var(--hh-accent-deep);
     margin: 4px 0 0;
-    font-weight: 500;
+    font-weight: 400;
   }
 }
 

@@ -1,23 +1,76 @@
+// Text defaults. Sizes are explained in theme/variables.scss.
+h1,
+h2,
+h3,
+h4,
+h5 {
+  font-weight: 700;
+  line-height: var(--hh-leading-tight);
+}
+
 h1,
 h2,
 h3 {
-  font-family: var(--ion-font-family-nanami-bold);
-}
-
-h1 {
-  font-weight: 900;
-
   &:first-of-type {
     margin-top: 0;
   }
 }
 
-h2,
-h3 {
-  font-weight: 400;
+ion-title,
+ion-button {
+  letter-spacing: normal;
+}
 
-  &:first-of-type {
-    margin-top: 0;
+ion-card-content {
+  color: var(--hh-text-muted);
+}
+
+ion-card-title {
+  --color: var(--hh-ink);
+  font-size: var(--hh-text-display);
+}
+
+ion-card-subtitle {
+  --color: var(--hh-text-muted);
+  font-size: var(--hh-text-small);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+ion-button {
+  font-size: var(--hh-text-body);
+  font-weight: 700;
+}
+
+ion-segment-button {
+  --color: var(--hh-ink);
+  font-weight: 400;
+  &.segment-button-checked {
+    font-weight: 700;
+  }
+}
+
+ion-item,
+ion-label,
+ion-input,
+ion-textarea,
+ion-searchbar,
+ion-datetime-button {
+  font-size: var(--hh-text-body);
+}
+
+:root ion-label {
+  h2,
+  h3 {
+    font-size: var(--hh-text-body);
+    font-weight: 400;
+    line-height: var(--hh-leading);
+  }
+  p {
+    font-size: var(--hh-text-small);
+    line-height: var(--hh-leading);
+    color: var(--hh-text-muted);
   }
 }
 

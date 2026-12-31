@@ -127,10 +127,10 @@
                     (click)="sendMessage(vm.user)"
                     *ngIf="!isAlreadyMessaged || isAccepted"
                   >
-                    <span class="btn-add-remove-hobby"> MESSAGE</span>
+                    <span class="btn-add-remove-hobby"> Message</span>
                   </ion-button>
                   <ion-button disabled="true" *ngIf="isAlreadyMessaged && !isAccepted">
-                    <span class="btn-add-remove-hobby"> REQUESTED</span>
+                    <span class="btn-add-remove-hobby"> Requested</span>
                   </ion-button>
                 </ion-col>
                 <ion-col class="ion-no-padding ion-padding-start" size="6">
@@ -139,7 +139,7 @@
                     [ngClass]="{'c-disable':!isAccepted || !isFromHobbyRoom}"
                     (click)="presentGameModal(vm.user)"
                   >
-                    <span class="btn-add-remove-hobby"> CHALLENGE</span>
+                    <span class="btn-add-remove-hobby"> Challenge</span>
                   </ion-button>
                 </ion-col>
               </ion-row>
@@ -452,31 +452,29 @@
                     </ion-col>
                     <ion-col size="10">
                       <ion-row class="f-13 lh-22 record-book-content-winner">
-                        <ion-col size="5" class="ion-no-padding">
+                        <ion-col size="4.5" class="ion-no-padding">
                           <div class="game-name-wrapper">
                             <div class="user-profile-game">
                               {{ userGameRecord.game.hobby.name | titleCase }}
                             </div>
                           </div>
                         </ion-col>
-                        <ion-col size="7" class="ion-no-padding">
+                        <ion-col size="7.5" class="ion-no-padding">
                           <ion-row class="ion-no-padding c-border-row border-bottom-none">
-                            <ion-col size="8" class="ion-no-padding">
+                            <ion-col size="9" class="ion-no-padding">
                               <div class="user-name-winner">
                                 <div
                                   [className]="'skill-icon-wrapper skill-icon-' + (userGameRecord.player1Skill ? userGameRecord.player1Skill.toLowerCase() : 'beginner')"
-                                  style="margin-right: 10px"
+                                  style="margin-right: 4px"
                                 ></div>
-                                <span class="skill-label" style="font-size: 10px; margin-right: 5px"
-                                  >{{userGameRecord.player1Skill}}</span
-                                >
                                 <div class="name-wrapper">
                                   {{currentUser.uid === userGameRecord.game.player1.uid ? 'You' :
                                   userGameRecord.game.player1.displayName}}
                                 </div>
+                                <span class="skill-label">{{userGameRecord.player1Skill}}</span>
                               </div>
                             </ion-col>
-                            <ion-col size="4" class="ion-no-padding">
+                            <ion-col size="3" class="ion-no-padding">
                               <ion-row class="ion-no-padding c-inner-border border-top-bottom-none">
                                 <ion-col size="8" class="ion-no-padding">
                                   <div class="winner-number">
@@ -498,29 +496,27 @@
                         </ion-col>
                       </ion-row>
                       <ion-row class="f-13 lh-22 record-book-content-looser">
-                        <ion-col size="5" class="ion-no-padding">
+                        <ion-col size="4.5" class="ion-no-padding">
                           <div class="date-wrapper">
                             {{userGameRecord.game.createdAt | date: 'MMM dd, yyyy' }}
                           </div>
                         </ion-col>
-                        <ion-col size="7" class="ion-no-padding">
+                        <ion-col size="7.5" class="ion-no-padding">
                           <ion-row class="ion-no-padding c-border-row">
-                            <ion-col size="8" class="ion-no-padding">
+                            <ion-col size="9" class="ion-no-padding">
                               <div class="user-name-looser">
                                 <div
                                   [className]="'skill-icon-wrapper skill-icon-' + (userGameRecord.player2Skill ? userGameRecord.player2Skill.toLowerCase() : 'beginner')"
-                                  style="margin-right: 10px"
+                                  style="margin-right: 4px"
                                 ></div>
-                                <span class="skill-label" style="font-size: 10px; margin-right: 5px"
-                                  >{{userGameRecord.player2Skill}}</span
-                                >
                                 <div class="name-wrapper">
                                   {{currentUser.uid === userGameRecord.game.player2.uid ? 'You' :
                                   userGameRecord.game.player2.displayName}}
                                 </div>
+                                <span class="skill-label">{{userGameRecord.player2Skill}}</span>
                               </div>
                             </ion-col>
-                            <ion-col size="4" class="ion-no-padding">
+                            <ion-col size="3" class="ion-no-padding">
                               <ion-row class="ion-no-padding c-inner-border border-top-bottom-none">
                                 <ion-col size="8" class="ion-no-padding">
                                   <div class="looser-number">

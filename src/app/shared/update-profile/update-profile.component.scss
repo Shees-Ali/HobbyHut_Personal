@@ -49,8 +49,8 @@ ion-content {
   --border-radius: 20px;
   margin-bottom: 20px;
   height: 2.7em;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
   --background: #fff;
   color: var(--ion-color-primary);
 }
@@ -64,13 +64,13 @@ ion-datetime-button::part(native) {
 
 .input-item {
   .date-time-label {
-    font-size: 14px;
+    font-size: var(--hh-text-small);
     margin-top: 8px;
     background: white;
     width: fit-content;
-    color: grey;
+    color: var(--hh-text-muted);
     padding-left: 4px;
-    font-weight: 500;
+    font-weight: 400;
     padding-right: 4px;
   }
 }

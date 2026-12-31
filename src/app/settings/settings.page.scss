@@ -5,7 +5,7 @@
 // Padding (not a margin on the last button) so the space reliably counts in the scroll height.
 ion-content {
     --background: transparent;
-    --padding-top: 24px;
+    --padding-top: 16px;
     --padding-start: var(--hh-gutter);
     --padding-end: var(--hh-gutter);
     --padding-bottom: var(--hh-timer-clearance);
@@ -27,7 +27,7 @@ ion-content {
 
 .danger-zone-note {
     margin: 0 4px 8px;
-    font-size: 13px;
+    font-size: var(--hh-text-caption);
     text-align: center;
     color: var(--hh-text-muted);
 }
@@ -65,7 +65,7 @@ ion-content {
 }
 
 .swipe-hint {
-    font-size: 13px;
+    font-size: var(--hh-text-caption);
     color: var(--hh-text-muted);
 }
 
@@ -135,15 +135,15 @@ ion-content {
 .thumb-title {
     display: block;
     margin-top: 8px;
-    font-size: 14px;
-    font-weight: 600;
+    font-size: var(--hh-text-small);
+    font-weight: 700;
     color: var(--hh-ink);
 }
 
 .thumb-meta {
     display: block;
     margin-top: 2px;
-    font-size: 12px;
+    font-size: var(--hh-text-caption);
     color: var(--hh-text-muted);
 }
 
@@ -154,10 +154,6 @@ ion-content {
 
     ion-icon[slot='start'] {
         margin-inline-end: 16px;
-    }
-
-    h2 {
-        font-weight: 600;
     }
 
     p {
@@ -174,7 +170,7 @@ ion-content {
     margin: 0 0 12px;
     height: 48px;
     font-size: var(--hh-text-body);
-    font-weight: 600;
+    font-weight: 700;
 }
 
 .primary-btn {
@@ -204,7 +200,7 @@ ion-content {
 }
 
 .ion-text-bold {
-    font-weight: 500;
+    font-weight: 700;
 }
 
 .settings a {
@@ -216,7 +212,8 @@ ion-content {
 }
 
 .text-big {
-    font-size: var(--hh-text-heading);
+    margin-bottom: 8px;
+    font-size: var(--hh-text-body);
     color: var(--hh-ink);
     margin-top: 10px;
 }

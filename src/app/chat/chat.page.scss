@@ -29,7 +29,7 @@
 .message-time {
     align-self: flex-start;
     margin: 2px 6px 0;
-    font-size: 12px;
+    font-size: var(--hh-text-caption);
     color: var(--hh-text-muted);
     &.mine {
         align-self: flex-end;
@@ -45,8 +45,8 @@
         border-radius: 12px;
         background: var(--hh-surface-2);
         color: var(--hh-text-muted);
-        font-size: 12px;
-        font-weight: 500;
+        font-size: var(--hh-text-caption);
+        font-weight: 700;
     }
 }
 
@@ -60,13 +60,13 @@
     padding: 24px;
     .chat-empty-title {
         margin: 0 0 6px;
-        font-size: 18px;
-        font-weight: 600;
+        font-size: var(--hh-text-heading);
+        font-weight: 700;
     }
     .chat-empty-text {
         margin: 0;
         color: var(--hh-text-muted);
-        font-size: 15px;
+        font-size: var(--hh-text-body);
     }
 }
 
@@ -95,7 +95,8 @@
 
 .message-text {
     margin: 0;
-    font-size: 16px;
+    color: var(--hh-ink);
+    font-size: var(--hh-text-body);
     padding: 5px 9px;
     white-space: normal;
 }
@@ -141,7 +142,7 @@ ion-footer {
         color: var(--hh-primary-strong);
         font-family: inherit;
         font-size: var(--hh-text-small);
-        font-weight: 600;
+        font-weight: 700;
     }
     .line {
         border-right: 1px solid rgb(11 37 51 / 15%);

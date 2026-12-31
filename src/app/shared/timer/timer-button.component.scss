@@ -148,7 +148,7 @@
   left: 0;
   right: 0;
   font-size: calc(var(--hh-timer-size) * 0.1);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1;
   text-align: center;
   transition:
@@ -182,8 +182,8 @@
   left: 50%;
   transform: translateX(-50%);
   color: var(--hh-ink);
-  font-size: 15px;
-  font-weight: 800;
+  font-size: var(--hh-text-small);
+  font-weight: 700;
   line-height: 18px;
   white-space: nowrap;
 }

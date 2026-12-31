@@ -95,14 +95,20 @@
     --hh-shadow-card: rgb(136 165 191 / 32%) 0px 2px 8px; /* photos and floating controls; outlined cards stay flat */
     --hh-shadow-sheet: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
     --hh-gutter: 16px; /* space between content and the screen edge */
-    --hh-timer-size: min(38.5vw, 22vh, 168px); /* Ready Now timer: as big as the tab icons allow */
+    --hh-timer-size: min(32.7vw, 18.7vh, 143px); /* Ready Now timer; the tab icons are spaced to suit it */
     --hh-timer-clearance: calc(var(--hh-timer-size) * 1.2 - 34px); /* room below content for it */
-    /** type sizes **/
-    --hh-text-title: 20px;
-    --hh-text-heading: 18px;
-    --hh-text-body: 16px;
-    --hh-text-small: 14px;
-    --hh-text-caption: 13px;
+    /** text: one size per job, in regular (400) or bold (700) only **/
+    --hh-text-display: 24px; /* greeting and profile names */
+    --hh-text-title: 20px; /* page and pop-up titles */
+    --hh-text-heading: 18px; /* section and card headings */
+    --hh-text-body: 16px; /* main text, rows, inputs, full-width buttons */
+    --hh-text-small: 14px; /* supporting text, half-width buttons, chips */
+    --hh-text-caption: 12px; /* dates, times and other details */
+    --hh-text-tab: 11px; /* bottom tab labels and count badges only */
+    --hh-leading-tight: 1.2; /* headings */
+    --hh-leading: 1.35; /* everything else */
+    --ion-text-color: #16232e;
+    --ion-text-color-rgb: 22, 35, 46;
     /** fonts **/
     --ion-font-family: 'Roboto', sans-serif !important;
 }

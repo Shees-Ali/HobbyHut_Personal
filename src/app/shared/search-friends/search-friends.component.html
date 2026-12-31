@@ -21,7 +21,7 @@
 
   <ng-container *ngIf="!searchQuery || searchQuery.trim().length === 0">
     <div class="empty-state">
-      <ion-text color="medium">
+      <ion-text class="empty-text">
         <p>Search by exact username</p>
       </ion-text>
     </div>
@@ -34,7 +34,7 @@
 
     <ng-container *ngIf="!isSearching && searchResults.length === 0">
       <div class="empty-state">
-        <ion-text color="medium">
+        <ion-text class="empty-text">
           <p>No one found. Check the spelling of the username.</p>
         </ion-text>
       </div>

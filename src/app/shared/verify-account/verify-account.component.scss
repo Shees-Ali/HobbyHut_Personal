@@ -28,8 +28,8 @@ ion-content {
     margin-top: 20px;
     margin-bottom: 20px;
     height: 2.7em;
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--hh-text-body);
+    font-weight: 700;
     --background: #fff;
     color: var(--ion-color-primary);
 }

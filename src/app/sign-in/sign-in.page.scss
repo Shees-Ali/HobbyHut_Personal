@@ -65,7 +65,7 @@ ion-app {
             flex-direction: column;
             align-items: center;
             h2 {
-                font-size: 33px;
+                font-size: var(--hh-text-display);
                 font-weight: 700;
                 color: #fff;
             }
@@ -74,8 +74,8 @@ ion-app {
             padding: 20px;
         }
         .sub-content {
-            font-size: 24px;
-            font-weight: 500;
+            font-size: var(--hh-text-heading);
+            font-weight: 400;
             color: #fff;
             padding: 0 50px;
         }
@@ -90,13 +90,19 @@ ion-app {
             backdrop-filter: blur(4px);
             border-radius: 15px;
             .card-heading {
-                font-size: 20px;
-                color: #000;
+                font-size: var(--hh-text-heading);
+                color: var(--hh-ink);
                 font-weight: 700;
             }
             .card-sub-heading {
-                font-size: 14px;
-                color: #000;
+                font-size: var(--hh-text-small);
+                color: var(--hh-ink);
+            }
+            .signInButtons ion-label {
+                font-weight: 700;
+                @media screen and (max-width: 340px) {
+                    font-size: var(--hh-text-small);
+                }
             }
             .signInButtons.apple {
                 --background: #fff;
@@ -140,7 +146,7 @@ ion-app {
                 }
                 ion-label {
                     margin-left: 5px;
-                    color: #000;
+                    color: var(--hh-ink);
                 }
             }
         }
@@ -155,7 +161,7 @@ ion-app {
             @include sliderContent;
             .heading-content {
                 h2 {
-                    color: #000 !important;
+                    color: var(--hh-ink) !important;
                 }
             }
         }
@@ -172,7 +178,7 @@ ion-app {
             @include sliderContent;
             .heading-content {
                 h2 {
-                    color: #000 !important;
+                    color: var(--hh-ink) !important;
                     margin-bottom: 20px;
                 }
             }
@@ -195,7 +201,7 @@ ion-app {
         padding-top: 50px;
     }
     h2 {
-        font-size: 31px !important;
+        font-size: var(--hh-text-display) !important;
     }
 }
 
@@ -205,7 +211,7 @@ ion-app {
     --box-shadow: #5ac5f35e 0px 6px;
     --border-radius: 15px;
     height: 3em;
-    font-size: 18px;
+    font-size: var(--hh-text-body);
 }
 
 .login-card-wrapper {
@@ -235,7 +241,7 @@ ion-app {
 
 @media screen and(max-height:667px) {
     .startSlider h2 {
-        font-size: 30px !important;
+        font-size: var(--hh-text-display) !important;
     }
     .slide-1-wrapper .heading-content {
         width: 91% !important;
@@ -253,7 +259,7 @@ ion-app {
             padding-top: 30px !important;
         }
         h2 {
-            font-size: 24px !important;
+            font-size: var(--hh-text-display) !important;
         }
     }
 }

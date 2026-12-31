@@ -19,10 +19,10 @@
 }
 
 .profile-title {
-  font-weight: 600;
+  font-weight: 700;
   display: flex;
   justify-content: space-between;
-  font-size: 32px;
+  font-size: var(--hh-text-display);
 }
 
 // Dark text on purpose: the global `ion-label span` blue is hard to read on white.
@@ -53,7 +53,7 @@
   padding: 6px 14px;
   margin: 0 4px 8px;
   font-size: var(--hh-text-small);
-  font-weight: 600;
+  font-weight: 700;
   color: var(--hh-ink);
   border-radius: 30px;
 }
@@ -80,8 +80,8 @@
 }
 
 .profile-form-label {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: var(--hh-text-heading);
+  font-weight: 700;
   margin: 0;
   padding: 0;
   padding: 4px 16px;
@@ -105,20 +105,20 @@
 //   color: var(--ion-color-primary);
 // }
 .profile-form-input {
-  font-size: smaller;
+  font-size: var(--hh-text-body);
 }
 
 .sc-ion-textarea-ios-h {
   --placeholder-color: lightgray !important;
   --placeholder-opacity: 1;
-  font-size: 14px !important;
+  font-size: var(--hh-text-body) !important;
   padding-top: 5px !important;
 }
 
 .sc-ion-input-ios-h {
   --placeholder-color: lightgray !important;
   --placeholder-opacity: 1;
-  font-size: 14px !important;
+  font-size: var(--hh-text-body) !important;
   padding-top: 5px !important;
 }
 
@@ -128,7 +128,7 @@
 
     &::placeholder {
       padding-left: 3px;
-      font-size: 12px !important;
+      font-size: var(--hh-text-body) !important;
     }
   }
 }
@@ -141,8 +141,8 @@
     position: absolute;
     top: 7px;
     left: 2px;
-    color: lightgray;
-    font-size: 14px;
+    color: var(--hh-text-muted);
+    font-size: var(--hh-text-small);
   }
 
   .placeholder.active {
@@ -178,11 +178,11 @@ ion-avatar {
 }
 
 .f-13 {
-  font-size: 13px;
+  font-size: var(--hh-text-caption);
 }
 
 .lh-22 {
-  line-height: 22px;
+  line-height: var(--hh-leading);
 }
 
 .upload-icon {
@@ -254,7 +254,7 @@ ion-avatar {
     border-radius: 20px;
     background: rgb(0 0 0 / 55%);
     color: #fff;
-    font-size: 14px;
+    font-size: var(--hh-text-small);
     white-space: nowrap;
     pointer-events: none;
   }
@@ -283,7 +283,7 @@ ion-header {
   position: absolute;
   bottom: 4px;
   left: 20px;
-  font-size: 30px;
+  font-size: var(--hh-text-display);
   font-weight: 700;
   text-transform: capitalize;
   color: #fff;
@@ -291,12 +291,12 @@ ion-header {
 
   .username {
     text-transform: none !important;
-    font-size: 24px;
-    font-weight: 500;
+    font-size: var(--hh-text-body);
+    font-weight: 400;
   }
 
   .last-seen {
-    font-size: 12px;
+    font-size: var(--hh-text-caption);
     font-weight: 400;
   }
 }
@@ -308,12 +308,12 @@ ion-header {
   }
 
   ~ ion-header .user-profile-name {
-    color: #1f2937;
+    color: var(--hh-ink);
     text-shadow: none;
 
     .username,
     .last-seen {
-      color: #1f2937;
+      color: var(--hh-ink);
     }
   }
 }
@@ -386,7 +386,7 @@ ion-content {
   .btn-add-remove-hobby,
   .btn-turn-off-times {
     font-size: var(--hh-text-small);
-    font-weight: 600;
+    font-weight: 700;
     text-wrap: auto;
   }
 }
@@ -399,6 +399,24 @@ ion-content {
   border-bottom: 1px solid var(--hh-line);
 }
 
+// Smallest phones: keep the photo off the text; the coloured dot already shows the level.
+@media screen and (max-width: 340px) {
+  .record-book-content-winner .game-name-wrapper,
+  .record-book-content-looser .date-wrapper {
+    padding-left: 6px;
+  }
+  .record-book-content-winner .game-name-wrapper .user-profile-game {
+    font-size: var(--hh-text-body);
+  }
+  .record-book-content-looser .date-wrapper {
+    white-space: nowrap;
+  }
+  .user-name-winner .skill-label,
+  .user-name-looser .skill-label {
+    display: none;
+  }
+}
+
 .record-book-content-winner {
   .game-name-wrapper {
     display: flex;
@@ -406,9 +424,9 @@ ion-content {
     height: 100%;
 
     .user-profile-game {
-      font-size: 18px;
-      font-weight: 600;
-      color: #000;
+      font-size: var(--hh-text-heading);
+      font-weight: 700;
+      color: var(--hh-ink);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -419,14 +437,14 @@ ion-content {
     height: 100%;
     display: flex;
     align-items: center;
-    color: #000;
+    color: var(--hh-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .win {
-    color: #000;
+    color: var(--hh-ink);
   }
 }
 
@@ -438,7 +456,19 @@ ion-content {
   }
 }
 
+.skill-label {
+  min-width: 0;
+  margin-left: 4px;
+  color: var(--hh-text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// The name stays readable; the skill level beside it gives way first.
 .name-wrapper {
+  flex: 0 0 auto;
+  max-width: 75%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -449,14 +479,14 @@ ion-content {
     height: 100%;
     display: flex;
     align-items: center;
-    color: #000;
+    color: var(--hh-ink);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
   .looser-number {
-    color: #000;
+    color: var(--hh-ink);
     text-align: right;
 
     @media screen and (min-width: 376px) {
@@ -465,7 +495,7 @@ ion-content {
   }
 
   .looser {
-    color: #000;
+    color: var(--hh-ink);
   }
 }
 
@@ -554,7 +584,7 @@ ion-content {
   }
 }
 .c-disable {
-  color: #cfcdcd;
+  color: var(--hh-text-muted);
 }
 
 .custom-textarea-wrapper {
@@ -570,10 +600,10 @@ ion-content {
       width: 100%;
       height: 50%;
       background-color: #fff;
-      color: #d3d3d3;
-      font-size: 14px;
+      color: var(--hh-text-muted);
+      font-size: var(--hh-text-body);
       font-weight: 400;
-      line-height: 16px;
+      line-height: var(--hh-leading);
       padding: 32px 10px 0 6px;
       box-sizing: border-box;
       display: flex;
@@ -625,23 +655,23 @@ ion-label {
   align-items: center;
   text-align: center;
   padding: 40px 24px;
-  color: #1f2937;
+  color: var(--hh-ink);
 
   > ion-icon {
     font-size: 40px;
-    color: #64748b;
+    color: var(--hh-text-muted);
   }
 
   h2 {
     margin: 16px 0 8px;
-    font-size: 18px;
-    font-weight: 600;
+    font-size: var(--hh-text-heading);
+    font-weight: 700;
   }
 
   p {
     margin: 0 0 24px;
-    font-size: 14px;
-    color: #475569;
+    font-size: var(--hh-text-small);
+    color: var(--hh-text-muted);
   }
 
   ion-button {

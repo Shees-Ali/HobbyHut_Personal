@@ -18,7 +18,7 @@
         background: red;
         height: 18px;
         width: 18px;
-        font-size: 10px;
+        font-size: var(--hh-text-tab);
       }
       .unread-message span {
         width: 100% !important;
@@ -39,7 +39,7 @@
         background: red;
         height: 18px;
         width: 18px;
-        font-size: 10px;
+        font-size: var(--hh-text-tab);
       }
       .unread-group span {
         width: 100% !important;
@@ -164,12 +164,10 @@ img {
 }
 
 .participant-name {
-  font-family: var(--ion-font-family-nanami-extralight);
 }
 
 /* Unread chats are shown in bold, in the Top 5 and in the list below it. */
 .participant-name.unread {
-  font-family: var(--ion-font-family-nanami-regular);
   font-weight: 700;
 }
 
@@ -255,7 +253,7 @@ ion-item {
   ion-label {
     h2 {
       font-size: var(--hh-text-body);
-      font-weight: 600;
+      font-weight: 700;
       margin-bottom: 4px;
     }
   }
@@ -287,9 +285,9 @@ ion-item {
       background: transparent;
     }
     .request-text {
-      font-size: 12px;
-      color: #000;
-      font-weight: 500;
+      font-size: var(--hh-text-caption);
+      color: var(--hh-ink);
+      font-weight: 700;
       margin-top: -2px;
     }
     .unread-count {
@@ -312,7 +310,7 @@ ion-item {
   margin: 0;
   padding: 0;
   animation: scroll 3.5s linear infinite;
-  color: #a6a6a6;
+  color: var(--hh-text-muted);
 }
 // @keyframes scroll {
 //   0% {
@@ -345,7 +343,7 @@ ion-item {
     align-items: center;
     justify-content: center;
     font-size: var(--hh-text-small);
-    font-weight: 600;
+    font-weight: 700;
     color: var(--hh-text-muted);
   }
 }
@@ -390,7 +388,7 @@ ion-item {
   margin: 24px 16px;
   text-align: center;
   color: var(--hh-text-muted);
-  font-size: 15px;
+  font-size: var(--hh-text-body);
 }
 
 .footnote {
@@ -423,5 +421,5 @@ ion-item {
   font-style: italic;
   font-weight: 700;
   color: var(--hh-text-muted);
-  font-size: 14px;
+  font-size: var(--hh-text-small);
 }

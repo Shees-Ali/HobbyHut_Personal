@@ -14,7 +14,7 @@ ion-content {
 
 .intro {
   margin: 8px 4px 0;
-  color: #4a5560;
-  font-size: 15px;
+  color: var(--hh-text-muted);
+  font-size: var(--hh-text-body);
   line-height: 1.4;
 }

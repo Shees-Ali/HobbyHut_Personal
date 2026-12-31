@@ -3,7 +3,6 @@
 }
 
 * {
-  font-family: var(--ion-font-family-nanami);
 }
 
 // header-set
@@ -14,7 +13,7 @@ ion-header {
     --background: transparent;
     --min-height: 80px;
     ion-title {
-      font-size: 22px;
+      font-size: var(--hh-text-title);
       .hobby-name {
         display: flex;
         align-items: center;
@@ -45,7 +44,7 @@ ion-header {
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #000;
+  color: var(--hh-ink);
   position: absolute;
   top: 18px;
   left: 20px;
@@ -93,10 +92,10 @@ ion-content {
 }
 
 .hint-copy {
-  color: var(--ion-color-medium);
+  color: var(--hh-text-muted);
   padding: 0 50px;
   margin-top: 16px;
-  font-size: 12px;
+  font-size: var(--hh-text-caption);
 }
 
 ion-toolbar {
@@ -113,7 +112,7 @@ ion-toolbar {
   padding-top: 80px;
   ion-button {
     text-transform: capitalize !important;
-    font-size: 20px;
+    font-size: var(--hh-text-body);
     --padding-start: 2.1em;
     --padding-end: 2.1em;
   }
@@ -121,10 +120,9 @@ ion-toolbar {
 
 .countdown-time {
   position: absolute;
-  color: #333;
+  color: var(--hh-ink);
   font-weight: 900;
   line-height: 1;
-  font-family: var(--ion-font-family);
   font-size: 2rem;
   top: 76px;
   &-not-started {
@@ -138,7 +136,6 @@ ion-toolbar {
   color: #fff;
   font-weight: 900;
   line-height: 1;
-  font-family: var(--ion-font-family);
   font-size: 1rem;
   top: 85px;
   &-not-started {
@@ -212,10 +209,9 @@ ion-toolbar {
 }
 
 .heading-sub-content {
-  font-size: 22px;
+  font-size: var(--hh-text-body);
   // font-weight: 500;
-  color: #000;
-  font-family: var(--ion-font-family-nanami);
+  color: var(--hh-ink);
   margin-top: 15px;
 }
 
@@ -243,10 +239,20 @@ ion-toolbar {
 
 .heading-content {
   padding-bottom: 16px;
-  font-size: 28px;
-  color: #000;
+  font-size: var(--hh-text-title);
+  color: var(--hh-ink);
   // min-height: 140px;
-  font-family: var(--ion-font-family-nanami);
+}
+
+// The line under "Challenge Completed!".
+.congrates .heading-content {
+  margin-top: 8px;
+  font-size: var(--hh-text-body);
+  font-weight: 400;
+}
+
+.heading-content p:not(.large-bold) {
+  font-size: var(--hh-text-body);
 }
 
 .complete-game {
@@ -269,28 +275,28 @@ ion-footer {
 
 .page-btn-wrapper {
   --background: #fff;
-  --color: #000;
+  --color: var(--hh-ink);
   --border-radius: 12px !important;
-  font-size: 20px;
+  font-size: var(--hh-text-body);
   --border-color: var(--hh-surface);
   --box-shadow: var(--hh-surface) 0px 6px;
   width: 100%;
   --border-width: 2px;
   --border-style: solid;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .theme-btn-wrapper {
   --background: var(--ion-color-primary);
   --color: var(--hh-on-primary);
   --border-radius: 12px !important;
-  font-size: 20px;
+  font-size: var(--hh-text-body);
   --border-color: #def3fd;
   --box-shadow: #def3fd 0px 6px;
   width: 100%;
   --border-width: 2px;
   --border-style: solid;
-  font-weight: 600;
+  font-weight: 700;
 }
 
 .section-score-send {
@@ -306,11 +312,11 @@ ion-footer {
   }
   .text-edit-record {
     text-align: center;
-    font-size: 24px;
+    font-size: var(--hh-text-display);
   }
   .user-profile-game {
-    font-size: 16px;
-    font-weight: 500;
+    font-size: var(--hh-text-body);
+    font-weight: 700;
   }
 }
 
@@ -328,8 +334,9 @@ ion-footer {
 }
 
 .profile-form-label {
-  font-size: 22px;
-  font-weight: 600;
+  text-transform: capitalize;
+  font-size: var(--hh-text-heading);
+  font-weight: 700;
   margin: 0;
   padding: 0;
   background: var(--hh-surface-2);
@@ -376,7 +383,8 @@ ion-footer {
 }
 
 .large-bold {
-  font-size: 36px;
+  font-size: var(--hh-text-display);
+  text-transform: capitalize;
   font-weight: 700;
 }
 

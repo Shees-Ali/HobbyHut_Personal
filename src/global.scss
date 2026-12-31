@@ -53,10 +53,10 @@
       background: var(--ion-color-primary);
       --color-checked: var(--hh-on-primary);
       color: var(--hh-on-primary);
-      font-weight: 600;
+      font-weight: 700;
       --indicator-color: transparent;
       min-height: 40px;
-      font-size: 16px;
+      font-size: var(--hh-text-body);
       line-height: 40px;
       --border-width: 0;
       --border-radius: var(--hh-radius-sm);
@@ -65,7 +65,7 @@
     }
     ion-segment-button {
       min-height: 40px;
-      font-size: 16px;
+      font-size: var(--hh-text-body);
       line-height: 40px;
     }
   }
@@ -88,7 +88,7 @@
   }
   .item-has-focus {
     .label-floating {
-      font-size: 14px;
+      font-size: var(--hh-text-small);
       display: flex;
       width: auto;
       position: relative;
@@ -102,7 +102,7 @@
   }
   .item-has-value {
     .label-floating {
-      font-size: 14px;
+      font-size: var(--hh-text-small);
       display: flex;
       width: auto;
       position: relative;
@@ -115,8 +115,13 @@
     }
   }
   .item {
+    .label-stacked span {
+      font-size: var(--hh-text-small);
+      font-weight: 700;
+      color: var(--hh-text-muted);
+    }
     .label-floating {
-      font-size: 14px;
+      font-size: var(--hh-text-small);
       display: flex;
       width: auto;
       position: relative;
@@ -139,7 +144,7 @@
 .item-label-stacked .sc-ion-input-ios-h {
   --padding-start: 3px;
   --padding-top: 4px;
-  font-size: 18px;
+  font-size: var(--hh-text-body);
 }
 
 .long-text-area-wrapper {
@@ -155,7 +160,7 @@
   min-height: 56px;
   margin-bottom: 20px;
   ::placeholder {
-    font-size: 15px;
+    font-size: var(--hh-text-body);
   }
 }
 
@@ -174,8 +179,9 @@ ion-tab-bar {
       margin-top: 8px;
     }
     ion-label {
+      font-size: var(--hh-text-tab);
       color: var(--hh-text-muted);
-      font-weight: 600;
+      font-weight: 700;
       padding-top: 3px;
     }
   }
@@ -243,7 +249,7 @@ ion-tabs .profile::after {
 // Names a group of rows or cards.
 .hh-group-label {
   margin: 0 0 8px;
-  font-size: var(--hh-text-body);
+  font-size: var(--hh-text-heading);
   font-weight: 700;
   color: var(--hh-ink);
 }
@@ -282,7 +288,7 @@ button:focus-visible,
   align-items: center;
   gap: 4px;
   font-size: var(--hh-text-caption);
-  font-weight: 600;
+  font-weight: 700;
   line-height: 1.15;
   color: var(--hh-ink);
 }
@@ -311,10 +317,10 @@ button:focus-visible,
     box-shadow: rgb(115 115 115 / 20%) 0px 2px 5px 1px, rgb(96 96 96 / 40%) -6px -2px 8px 0px;
   }
   ion-header {
+    padding-top: 12px;
+    background: var(--hh-surface-2);
     ion-toolbar {
-      padding-top: 12px;
-      --padding-bottom: 0px;
-      --padding-top: 0px;
+      --background: transparent;
     }
   }
 }
@@ -333,10 +339,10 @@ button:focus-visible,
     box-shadow: rgb(115 115 115 / 20%) 0px 2px 5px 1px, rgb(96 96 96 / 40%) -6px -2px 8px 0px;
   }
   ion-header {
+    padding-top: 12px;
+    background: var(--hh-surface-2);
     ion-toolbar {
-      padding-top: 12px;
-      --padding-bottom: 0px;
-      --padding-top: 0px;
+      --background: transparent;
     }
   }
 }
@@ -370,7 +376,7 @@ button:focus-visible,
       }
     }
     .alert-title {
-      font-size: 22px;
+      font-size: var(--hh-text-title);
     }
   }
 }
@@ -379,6 +385,7 @@ ion-title {
   padding-inline: 50px;
   padding: 0px;
   font-size: var(--hh-text-title);
+  font-weight: 700;
 }
 
 .w-100 {
@@ -394,7 +401,7 @@ ion-title {
   color: white;
   background: red;
   margin: 0px !important;
-  font-size: 10px;
+  font-size: var(--hh-text-tab);
   margin-left: 5px !important;
   padding: 0 !important;
   span {
@@ -491,7 +498,7 @@ swiper-slide {
   width: 100%;
   height: 100%;
 
-  font-size: 18px;
+  font-size: var(--hh-text-heading);
 
   text-align: center;
   box-sizing: border-box;

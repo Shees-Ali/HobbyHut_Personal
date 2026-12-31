@@ -7,7 +7,7 @@ ion-header {
   position: relative;
   ion-toolbar {
     --background: transparent;
-    --min-height: 80px;
+    --min-height: 72px;
     // ion-title {
     //   font-size: 22px;
     //   .hobby-name {
@@ -33,17 +33,18 @@ ion-header {
 }
 
 .back-btn-bg {
-  background: #ffffff4d;
+  background: #fff;
   height: 40px;
   width: 40px;
-  border-radius: 8px;
+  border-radius: var(--hh-radius-md);
+  box-shadow: var(--hh-shadow-card);
   display: flex;
   justify-content: center;
   align-items: center;
-  color: #000;
+  color: var(--hh-ink);
   position: absolute;
-  top: 18px;
-  left: 20px;
+  top: 16px;
+  left: var(--hh-gutter);
 }
 
 .create-post {
@@ -53,14 +54,12 @@ ion-header {
   background-color: #fff;
   overflow: hidden;
   box-shadow: rgb(136 165 191 / 48%) 0px 2px 16px 1px, rgb(255 255 255 / 80%) -6px -2px 16px 0px;
-  margin-top: 10px;
-  overflow: hidden;
   padding: 16px;
-  margin-top: 30px;
+  margin-top: 8px;
 }
 
 .post-content {
-  margin-top: 15px;
+  margin-top: 0;
 }
 
 .post-detail {
@@ -78,8 +77,8 @@ ion-header {
   --border-radius: 20px;
   margin-bottom: 20px;
   height: 2.7em;
-  font-size: 18px;
-  font-weight: 600;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
   --background: #fff;
   color: var(--ion-color-primary);
 }

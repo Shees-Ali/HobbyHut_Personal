@@ -1,6 +1,6 @@
 .card-heading {
-  font-size: 22px;
-  font-weight: 600;
+  font-size: var(--hh-text-heading);
+  font-weight: 700;
 }
 
 .skills {
@@ -68,8 +68,8 @@
 }
 
 .header-title {
-  font-size: 16px;
-  font-weight: bold;
+  font-size: var(--hh-text-body);
+  font-weight: 700;
   margin: 0;
   min-width: 135px;
 }
@@ -89,8 +89,8 @@
 
 ion-header {
   ion-toolbar {
-    --padding-top: 10px;
-    --padding-bottom: 3px;
+    --padding-top: 4px;
+    --padding-bottom: 4px;
     --padding-start: 15px;
     --padding-end: 15px;
   }
@@ -100,12 +100,16 @@ ion-header {
   --padding-start: 0px;
   --inner-padding-end: 0px;
   ion-label {
-    font-weight: 700;
+    font-weight: 400;
   }
 }
 
 .c-theme-card-wrapper {
-  color: #000;
+  font-size: var(--hh-text-small);
+  ion-label {
+    font-size: inherit;
+  }
+  color: var(--hh-ink);
   overflow: hidden;
   padding: 5px 10px;
   box-shadow: var(--hh-surface) 0px 5px;
@@ -122,7 +126,7 @@ ion-segment-button {
   max-width: 360px;
   min-height: 100%;
   --padding-end: 0;
-  color: #000;
+  color: var(--hh-ink);
   font-weight: 700;
   letter-spacing: normal;
   margin-left: 8px;

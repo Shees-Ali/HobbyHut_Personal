@@ -69,7 +69,7 @@
   margin: 24px 16px;
   text-align: center;
   color: var(--hh-text-muted);
-  font-size: 15px;
+  font-size: var(--hh-text-body);
 }
 
 .loading-hooby-members {
@@ -134,7 +134,7 @@
 }
 
 .members-card-title {
-  font-weight: 600;
+  font-weight: 700;
 }
 .img-overlay-medal {
   background: #fff;
@@ -174,27 +174,27 @@
         right: -10px;
         border-bottom-left-radius: 15px;
         h4 {
-          font-size: 24px;
-          color: #000;
+          font-size: var(--hh-text-display);
+          color: var(--hh-ink);
           font-weight: 700;
-          line-height: 26px;
+          line-height: var(--hh-leading-tight);
           margin: 0;
           text-align: center;
         }
         h5 {
-          font-size: 14px;
-          color: #000;
-          font-weight: 600;
-          line-height: 18px;
+          font-size: var(--hh-text-small);
+          color: var(--hh-ink);
+          font-weight: 700;
+          line-height: var(--hh-leading);
           margin: 0;
           text-transform: uppercase;
           text-align: center;
         }
         p {
-          font-size: 12px;
-          color: #000;
-          font-weight: 600;
-          line-height: 16px;
+          font-size: var(--hh-text-caption);
+          color: var(--hh-ink);
+          font-weight: 700;
+          line-height: var(--hh-leading);
           margin: 0;
           text-transform: uppercase;
           text-align: center;
@@ -215,10 +215,10 @@
       margin-bottom: 8px;
       .title {
         p {
-          font-size: 18px;
-          color: #000;
+          font-size: var(--hh-text-heading);
+          color: var(--hh-ink);
           font-weight: 700;
-          line-height: 22px;
+          line-height: var(--hh-leading);
           margin: 0 0 0 5px;
           display: flex;
           flex-wrap: wrap;
@@ -228,9 +228,9 @@
     }
     .card-text {
       ion-text {
-        font-size: 14px;
-        line-height: 18px;
-        color: #000;
+        font-size: var(--hh-text-small);
+        line-height: var(--hh-leading);
+        color: var(--hh-ink);
         font-weight: 400;
       }
       .comment-number {
@@ -250,7 +250,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          font-size: 16px;
+          font-size: var(--hh-text-small);
           font-weight: 700;
         }
         img {
@@ -259,7 +259,7 @@
           display: flex;
           align-items: center;
           justify-content: center;
-          color: #000;
+          color: var(--hh-ink);
           position: absolute;
           top: 0;
           right: 0;
@@ -296,10 +296,10 @@
       display: -webkit-box !important;
       -webkit-line-clamp: 2 !important;
       overflow: hidden !important;
-      font-size: 15px;
-      color: #000;
+      font-size: var(--hh-text-body);
+      color: var(--hh-ink);
       font-weight: 700;
-      line-height: 20px;
+      line-height: var(--hh-leading);
       margin: 0 0 0 5px;
       display: flex;
       flex-wrap: wrap;
@@ -309,8 +309,8 @@
   .subheading-text {
     // white-space: pre;
     margin: 0 0 0 5px;
-    font-size: var(--hh-text-caption);
-    line-height: 18px;
+    font-size: var(--hh-text-small);
+    line-height: var(--hh-leading);
     display: -webkit-box !important;
     -webkit-line-clamp: 3 !important;
     overflow: hidden !important;
@@ -364,9 +364,9 @@
 .content-main {
   padding: 10px 10px;
   .members-card-title {
-    font-size: 18px;
+    font-size: var(--hh-text-heading);
     color: var(--hh-primary-strong);
-    font-weight: 600;
+    font-weight: 700;
     margin: 0;
   }
   .sub-content-inner {

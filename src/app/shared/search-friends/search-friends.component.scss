@@ -10,6 +10,10 @@
   text-align: center;
 }
 
+.empty-text {
+  color: var(--hh-text-muted);
+}
+
 .loading-state {
   display: flex;
   justify-content: center;
@@ -19,7 +23,7 @@
 
 .from-contact-button {
   --border-radius: 8px;
-  font-size: 12px;
+  font-size: var(--hh-text-small);
   height: 32px;
 }
 
@@ -31,5 +35,5 @@ ion-avatar {
 .private-lock {
   font-size: 12px;
   vertical-align: middle;
-  color: var(--ion-color-medium);
+  color: var(--hh-text-muted);
 }

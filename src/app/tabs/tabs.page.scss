@@ -31,7 +31,7 @@ ion-tabs {
   margin: 0px;
   padding: 3px;
   padding-top: 5px;
-  font-size: 10px;
+  font-size: var(--hh-text-tab);
 }
 
 .location-overlay {
@@ -45,12 +45,12 @@ ion-tabs {
   background-image: linear-gradient(141deg, #9fb8ad 0%, #1fc8db 51%, #2cb5e8 75%);
   color: white;
   display: flex;
-  font-size: 12px;
+  font-size: var(--hh-text-caption);
   span {
     width: 100%;
     text-align: center;
     color: #ff0000;
-    font-weight: bold;
+    font-weight: 700;
   }
   div {
     margin: auto;
@@ -71,7 +71,7 @@ ion-tab-bar {
   box-shadow: var(--hh-shadow-sheet);
   // Room for the Ready Now timer. The other tabs share the rest evenly.
   .timer-slot {
-    flex: 0 0 min(32vw, 140px);
+    flex: 0 0 min(27.2vw, 119px);
     max-width: none;
   }
   .home-wrapper {

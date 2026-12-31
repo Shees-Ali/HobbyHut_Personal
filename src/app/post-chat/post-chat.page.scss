@@ -19,14 +19,17 @@ ion-header {
         margin-bottom: 5px;
         // margin-right: 16px;
         .month {
-          font-size: 20px;
+          font-size: var(--hh-text-small);
+          font-weight: 700;
         }
         .date {
-          font-size: 30px;
+          font-size: var(--hh-text-display);
+          font-weight: 700;
+          line-height: var(--hh-leading-tight);
         }
       }
       .time{
-        font-size: 12px;
+        font-size: var(--hh-text-caption);
         text-align: center;
       }
     }
@@ -36,20 +39,20 @@ ion-header {
       left: 16px;
     }
     .name-wrapper {
-      font-size: 14px;
-      color: #000;
-      font-weight: 600;
-      line-height: 18px;
-      text-transform: uppercase;
+      font-size: var(--hh-text-small);
+      color: var(--hh-ink);
+      font-weight: 700;
+      line-height: var(--hh-leading);
+      text-transform: none;
       padding-left: 10px;
       white-space: pre-line;
     }
     .post-wrap {
       // white-space: pre;
-      font-size: 15px;
+      font-size: var(--hh-text-small);
       font-weight: 400;
-      color: #000;
-      line-height: 18px;
+      color: var(--hh-ink);
+      line-height: var(--hh-leading);
       white-space: pre-line;
     overflow-wrap: anywhere;
     }
@@ -58,16 +61,16 @@ ion-header {
       flex-direction: column;
       margin-left: 14px;
       .name-wrapper {
-        font-size: 16px;
-        line-height: 22px;
+        font-size: var(--hh-text-body);
+        line-height: var(--hh-leading);
       }
     }
     
     .post-message {
-      font-size: 14px;
-      color: #000;
-      line-height: 18px;
-      font-weight: 500;
+      font-size: var(--hh-text-small);
+      color: var(--hh-ink);
+      line-height: var(--hh-leading);
+      font-weight: 400;
       text-transform: capitalize;
     }
     .image-post {
@@ -78,9 +81,9 @@ ion-header {
       display: flex;
       align-items: center;
       ion-text {
-        font-size: 14px;
-        color: #000;
-        line-height: 16px;
+        font-size: var(--hh-text-small);
+        color: var(--hh-ink);
+        line-height: var(--hh-leading);
         font-weight: 400;
         margin: 0 10px;
       }
@@ -130,7 +133,7 @@ ion-header {
 
 .message-text {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--hh-text-body);
   padding: 5px 9px;
   white-space: normal;
 }
@@ -213,8 +216,8 @@ ion-footer {
   width: 100%;
 }
 .c-admin-text {
-  color: #999;
-  font-size: 14px;
+  color: var(--hh-text-muted);
+  font-size: var(--hh-text-small);
 }
 
 .admin-text-visible {

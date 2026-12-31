@@ -1,6 +1,10 @@
 .in-segment {
   ion-label {
     text-transform: capitalize;
+    font-size: var(--hh-text-small);
+    @media screen and (max-width: 374px) {
+      font-size: var(--hh-text-caption);
+    }
   }
 }
 
@@ -53,7 +57,7 @@ ion-segment-button {
   max-width: none;
   min-height: 100%;
   --padding-end: 0;
-  color: #000;
+  color: var(--hh-ink);
   font-weight: 700;
   letter-spacing: normal;
   --indicator-height: 4px;

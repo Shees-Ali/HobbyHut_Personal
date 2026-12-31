@@ -1,14 +1,12 @@
 .participant-name {
-  font-family: var(--ion-font-family-nanami-extralight);
 }
 
 .participant-name.unread {
-  font-family: var(--ion-font-family-nanami-regular);
 }
 
 .bold {
-  font-weight: 900;
-  color: #777;
+  font-weight: 700;
+  color: var(--hh-text-muted);
 }
 .item-detail-icon {
   transform: rotate(180deg) !important;
@@ -66,8 +64,8 @@ ion-item {
   min-height: 70px;
   ion-label {
     h2 {
-      font-size: 22px;
-      font-weight: 600;
+      font-size: var(--hh-text-body);
+      font-weight: 700;
       margin-bottom: 5px;
     }
   }
