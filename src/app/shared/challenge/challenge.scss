@@ -5,6 +5,7 @@
 
 .close-btn {
   position: absolute;
+  z-index: 1; // Above the title, which covers the whole toolbar on iOS.
   top: 16px;
   left: var(--hh-gutter);
   display: flex;
