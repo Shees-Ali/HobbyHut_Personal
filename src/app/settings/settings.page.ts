@@ -111,7 +111,7 @@ export class SettingsPage implements OnInit {
       header: makePrivate ? 'Make your profile private?' : 'Make your profile public?',
       message: makePrivate
         ? 'Only friends will see you in hobby rooms, "Anyone ready" and contacts. Others can ' +
-          'find you only by your exact username, and you approve every request. You will ' +
+          'find you only by your exact Nickname, and you approve every request. You will ' +
           'also only see your contacts.'
         : 'Anyone using the app will be able to find and view you.',
       buttons: [

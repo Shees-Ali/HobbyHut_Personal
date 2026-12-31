@@ -75,12 +75,12 @@
       <div class="outer-border text-input-wrapper">
         <ion-item lines="none">
           <ion-label position="floating">
-            <span>Username<ion-text color="danger">*</ion-text></span>
+            <span>Nickname<ion-text color="danger">*</ion-text></span>
           </ion-label>
           <ion-input
             formControlName="username"
             type="text"
-            placeholder="Choose your username"
+            placeholder="Choose your Nickname"
             [maxlength]="usernameMaxLength"
             autocapitalize="off"
             autocorrect="off"
@@ -90,21 +90,21 @@
       </div>
       <div *ngIf="showError('username')" class="error-message">
         <ion-text color="danger" *ngIf="hasError('username', 'required')">
-          <small>Username is required</small>
+          <small>Nickname is required</small>
         </ion-text>
         <ion-text
           color="danger"
           *ngIf="hasError('username', 'minlength') || hasError('username', 'maxlength')"
         >
           <small
-            >Username must be {{ usernameMinLength }} to {{ usernameMaxLength }} characters</small
+            >Nickname must be {{ usernameMinLength }} to {{ usernameMaxLength }} characters</small
           >
         </ion-text>
         <ion-text color="danger" *ngIf="hasError('username', 'pattern')">
-          <small>Username can only contain letters, numbers, and underscores</small>
+          <small>Nickname can only contain letters, numbers, and underscores</small>
         </ion-text>
         <ion-text color="danger" *ngIf="hasError('username', 'taken')">
-          <small>That username is already taken</small>
+          <small>That Nickname is already taken</small>
         </ion-text>
       </div>
 

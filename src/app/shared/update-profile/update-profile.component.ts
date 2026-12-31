@@ -109,7 +109,7 @@ export class UpdateProfileComponent implements OnInit {
       console.error('Error saving profile', err);
       if (err?.code === 'username-taken') {
         this.updateProfileForm.get('username').setErrors({ taken: true });
-        this.coreFacade.presentToast('That username is already taken. Please choose another.');
+        this.coreFacade.presentToast('That Nickname is already taken. Please choose another.');
       } else if (err?.code === 'photo-required') {
         this.photoUrl = null;
         this.coreFacade.presentToast('Please add a profile photo.');
