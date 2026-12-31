@@ -88,12 +88,7 @@
             <h1>Privacy</h1>
           </ion-label>
         </ion-item>
-        <ion-item class="privacy-row" lines="none">
-          <ion-icon
-            slot="start"
-            aria-hidden="true"
-            [name]="me.isPrivate ? 'lock-closed' : 'lock-open-outline'"
-          ></ion-icon>
+        <ion-item lines="none">
           <ion-label class="ion-text-wrap c-label">
             <h2>Private profile</h2>
             <p>Visibility is limited to only your contacts</p>
@@ -142,7 +137,7 @@
         Add Friends From Contacts
       </ion-button>
       <ion-button
-        class="secondary-btn account-btn footer-btn"
+        class="primary-btn account-btn footer-btn"
         expand="block"
         (click)="activeSection = 'account'"
       >

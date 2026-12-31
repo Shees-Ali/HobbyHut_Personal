@@ -44,8 +44,9 @@ ion-content {
 }
 
 .card-box-heading {
-    padding: 4px 16px;
+    padding: 12px 16px 0;
     --background: transparent !important;
+    --min-height: 28px;
     --inner-padding-start: 0px;
     --inner-padding-end: 0px;
     ion-label {
@@ -54,7 +55,8 @@ ion-content {
         h1 {
             font-size: var(--hh-text-heading);
             font-weight: 700;
-            color: var(--hh-ink);
+            color: var(--hh-label);
+            margin: 0;
         }
     }
 }
@@ -64,7 +66,13 @@ ion-content {
     white-space: normal !important; // long labels wrap on narrow phones instead of being cut off
 }
 
+// The heading row has its own padding, so its end lines up with the rows below.
+.theme-card-settings ion-item.card-box-heading {
+    --inner-padding-end: 0px;
+}
+
 .swipe-hint {
+    margin: 0;
     font-size: var(--hh-text-caption);
     color: var(--hh-text-muted);
 }
@@ -73,7 +81,7 @@ ion-content {
 .video-thumbs {
     display: flex;
     gap: 12px;
-    padding: 16px;
+    padding: 12px 16px 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-left: 16px;
@@ -147,20 +155,6 @@ ion-content {
     color: var(--hh-text-muted);
 }
 
-.theme-card-settings ion-item.privacy-row {
-    // Icon starts where the other rows' labels start; the toggle keeps the shared right edge.
-    --padding-start: 16px;
-    --inner-padding-start: 0px;
-
-    ion-icon[slot='start'] {
-        margin-inline-end: 16px;
-    }
-
-    p {
-        color: var(--hh-text-muted);
-    }
-}
-
 .footer-btn {
     --border-width: 1px;
     --border-style: solid;
@@ -176,11 +170,6 @@ ion-content {
 .primary-btn {
     --background: #fff;
     color: var(--hh-primary-strong);
-}
-
-.secondary-btn {
-    --background: var(--hh-surface-2);
-    color: var(--hh-ink);
 }
 
 // Destructive: red text and outline on white, so it reads as dangerous and stays legible.

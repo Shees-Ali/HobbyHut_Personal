@@ -42,12 +42,7 @@
       <div *ngIf="vm?.user && !vm.user.unavailable" class="user-profile-name">
         {{ isLocked(vm.user) ? vm.user.displayName : vm.user.displayName + ", " + getAge(vm.user) }}<br />
         <span class="username"> {{ vm?.user?.username ?? ""}} </span>
-        <ion-icon
-          *ngIf="(canEdit && vm.user.isPrivate) || isLocked(vm.user)"
-          class="private-lock"
-          name="lock-closed"
-          aria-label="Private profile"
-        ></ion-icon>
+        <em *ngIf="(canEdit && vm.user.isPrivate) || isLocked(vm.user)" class="private-tag">(private)</em>
         <div class="last-seen" *ngIf="!isLocked(vm.user)">{{lastActive}}</div>
       </div>
     </ion-toolbar>
