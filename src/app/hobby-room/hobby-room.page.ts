@@ -176,18 +176,19 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
             });
 
             // Get user name for the member - await the promise
-            let unavailable = false;
+            let hidden = false;
             try {
               const memberUser = await this.coreFacade.getUserObj(member.uid);
               member.username = memberUser?.username || '';
-              unavailable = !!memberUser?.unavailable;
+              // Private to this user, or has blocked them. The room's own list may not know yet.
+              hidden = !!memberUser?.restricted || !!memberUser?.unavailable;
             } catch (error) {
               member.username = '';
             }
 
             return {
               ...member,
-              unavailable,
+              hidden,
               isActive: activeList.find((activeMember: any) => {
                 return activeMember.uid === member.uid;
               }),
@@ -199,8 +200,8 @@ export class HobbyRoomPage implements OnInit, OnDestroy {
         }),
       )
       .subscribe(async (data) => {
-        // Someone who has blocked this user is not shown.
-        this.membersList = await this.vmMember(data.filter((member) => !member.unavailable));
+        // Private people who are not contacts, and people who blocked this user, are not shown.
+        this.membersList = await this.vmMember(data.filter((member) => !member.hidden));
         this.loadhobbyUsers = true;
       });
     subscriptions.add(membersSubscription);
